@@ -9,7 +9,8 @@ import { RnfAutocomplete, type RnfSuggestion } from './autocomplete.component';
       [(value)]="value"
       [suggestions]="suggestions()"
       [newLabel]="newLabel"
-      (query)="queries.push($event)" />
+      (query)="queries.push($event)"
+      (selected)="picks.push($event)" />
   `,
 })
 class AutocompleteHost {
@@ -17,6 +18,7 @@ class AutocompleteHost {
   newLabel: string | undefined = 'new';
   readonly suggestions = signal<readonly RnfSuggestion[]>([]);
   readonly queries: string[] = [];
+  readonly picks: string[] = [];
 }
 
 describe('RnfAutocomplete (F9.3, S9.3.2)', () => {
@@ -127,6 +129,15 @@ describe('RnfAutocomplete (F9.3, S9.3.2)', () => {
     await press('Enter');
     expect(host.value).toBe('rock');
     expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('emits selected with the picked value', async () => {
+    await type('ro');
+    await setSuggestions(two);
+    expect(host.picks).toEqual([]);
+    await press('Enter');
+    expect(host.picks).toEqual(['rock']);
+    expect(host.value).toBe('rock');
   });
 
   it('closes on Escape and keeps the typed text', async () => {

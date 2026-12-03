@@ -1,0 +1,68 @@
+@layer rnf {
+  :host {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-family: var(--rnf-font-ui);
+  }
+
+  .rnf-chips-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rnf-chips-list:empty {
+    display: none;
+  }
+
+  .rnf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+    border: 1px solid var(--rnf-border);
+    border-radius: var(--rnf-radius-pill);
+    background-color: var(--rnf-surface-2);
+    color: var(--rnf-text);
+    font-size: var(--rnf-text-xs);
+  }
+
+  .rnf-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    block-size: 1rem;
+    inline-size: 1rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rnf-radius-pill);
+    background-color: transparent;
+    color: var(--rnf-text-muted);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .rnf-chip-remove:hover {
+    background-color: var(--rnf-surface-3);
+  }
+
+  .rnf-chip-remove:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+  }
+
+  @media (forced-colors: active) {
+    .rnf-chip {
+      border-color: CanvasText;
+    }
+
+    .rnf-chip-remove:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

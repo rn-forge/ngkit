@@ -51,3 +51,4 @@ export {
   RnfAutocomplete,
   type RnfSuggestion,
 } from './lib/autocomplete/autocomplete.component';
+export { RnfChipsInput } from './lib/chips-input/chips-input.component';

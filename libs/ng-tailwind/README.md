@@ -310,6 +310,39 @@ search(text: string) {
 | `suggestions` | `RnfSuggestion[]`: `value`, optional `label`, optional `existing` | `[]` |
 | `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
 | `query` (output) | emits the text the user types |  |
+| `selected` (output) | emits the `value` of an option the user picks |  |
+
+### ChipsInput
+
+A multi-value field: the values show as removable chips before a text input that
+commits typed or suggested text as new chips. The input and its suggestions are
+an `rnf-autocomplete`. Enter or the `separator` commits the typed text,
+Backspace on an empty input removes the last chip, and pasted text is split on
+the `separator`. Blank and duplicate values are skipped. Inside an `rnf-field`
+it is labelled like any control.
+
+```ts
+import { RnfChipsInput } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-field label="Tags">
+  <rnf-chips-input
+    [(values)]="tags"
+    [suggestions]="found()"
+    removeLabel="Remove"
+    (query)="search($event)" />
+</rnf-field>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `values` | two-way; the chips' texts | `[]` |
+| `suggestions` | `RnfSuggestion[]`, as for the autocomplete | `[]` |
+| `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
+| `separator` | the key and pasted-text delimiter that commits | `','` |
+| `removeLabel` | required; accessible name of each remove button, described by its chip's text |  |
+| `query` (output) | emits the text the user types |  |
 
 ### Toasts
 

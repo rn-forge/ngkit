@@ -89,6 +89,8 @@ export class RnfAutocomplete {
   readonly newLabel = input<string>();
   /** Emits the text the user types, once per input event. */
   readonly query = output<string>();
+  /** Emits the `value` of an option the user picks, after `value` is set and the popup closes. */
+  readonly selected = output<string>();
 
   protected onInput(event: Event): void {
     this.query.emit((event.target as HTMLInputElement).value);
@@ -98,6 +100,7 @@ export class RnfAutocomplete {
     if (picked.length) {
       this.value.set(picked[0]);
       combobox.expanded.set(false);
+      this.selected.emit(picked[0]);
     }
   }
 }

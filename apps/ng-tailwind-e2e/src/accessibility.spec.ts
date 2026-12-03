@@ -18,6 +18,7 @@ const stateStories = [
 ];
 const fieldStories = ['components-field--states'];
 const autocompleteStory = 'components-autocomplete--default';
+const chipsStory = 'components-chipsinput--default';
 const progressStories = ['components-progressbar--sizes'];
 const skeletonStories = [
   'components-pageskeleton--loading',
@@ -131,6 +132,31 @@ for (const colorScheme of ['light', 'dark'] as const) {
         .withTags(['wcag2a', 'wcag2aa'])
         .analyze();
       expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the chips input', async ({ page }) => {
+      await open(page, chipsStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('the chips input adds chips from the keyboard', async ({ page }) => {
+      await open(page, chipsStory);
+      const input = page.locator('input[role="combobox"]');
+      await input.focus();
+      await page.keyboard.type('a');
+      await page.keyboard.press('Enter');
+      const texts = page.locator('.rnf-chip-text');
+      await expect(texts).toHaveCount(3);
+      await expect(input).toHaveValue('');
+      await page.keyboard.type('b');
+      await page.keyboard.press(',');
+      await expect(texts).toHaveCount(4);
+      await expect(texts.nth(2)).toHaveText('a');
+      await expect(texts.nth(3)).toHaveText('b');
     });
 
     test('each badge tone resolves to its token', async ({ page }) => {
