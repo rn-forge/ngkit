@@ -1,0 +1,45 @@
+@layer rnf {
+  :host {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    border: 1px dashed var(--rnf-border);
+    border-radius: var(--rnf-radius-lg);
+    font-family: var(--rnf-font-ui);
+    color: var(--rnf-text);
+    text-align: center;
+  }
+
+  .rnf-empty-icon {
+    color: var(--rnf-text-subtle);
+    margin-block-end: 0.75rem;
+  }
+
+  .rnf-empty-icon:empty {
+    display: none;
+  }
+
+  .rnf-state-body {
+    color: var(--rnf-text-muted);
+    font-size: var(--rnf-text-sm);
+  }
+
+  .rnf-state-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+  }
+
+  .rnf-state-actions:empty {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    :host {
+      border-color: CanvasText;
+    }
+  }
+}

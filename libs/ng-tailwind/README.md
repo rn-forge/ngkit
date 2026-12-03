@@ -142,6 +142,60 @@ import { RnfStatusBadge } from '@rn-forge/ng-tailwind';
 
 The tone is the host's `--rnf-tone`; see [Tones](#tones) to override it.
 
+### `rnf-state-block`
+
+A block-level message with a tone. Project an `rnfStateHeading` element, body
+content and an `rnfStateActions` element.
+
+```ts
+import {
+  RnfStateActions,
+  RnfStateBlock,
+  RnfStateHeading,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-state-block tone="danger" live="assertive">
+  <h3 rnfStateHeading>Save failed</h3>
+  <p>Try again.</p>
+  <div rnfStateActions><button rnfButton type="button">Retry</button></div>
+</rnf-state-block>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` (`RnfTone`) | `neutral` |
+| `live` | `off`, `polite` (`role="status"`), `assertive` (`role="alert"`) | `off` |
+
+Set `live` for a block shown in response to an action, such as a failed save;
+leave it `off` for a persistent block, such as an empty or error page.
+
+### `rnf-empty-state`
+
+A neutral, centred block for a screen with nothing to show. It takes the same
+`rnfStateHeading`, body and `rnfStateActions` slots, plus an `rnfEmptyIcon`
+element that is hidden from assistive technology. It has no inputs and is never
+a live region.
+
+```ts
+import {
+  RnfEmptyIcon,
+  RnfEmptyState,
+  RnfStateActions,
+  RnfStateHeading,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-empty-state>
+  <svg rnfEmptyIcon viewBox="0 0 24 24">...</svg>
+  <h3 rnfStateHeading>Nothing here yet</h3>
+  <p>Create your first item to get started.</p>
+  <div rnfStateActions><button rnfButton variant="primary">Create</button></div>
+</rnf-empty-state>
+```
+
 ### Modal and drawer
 
 `RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred

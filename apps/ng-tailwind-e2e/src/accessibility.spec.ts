@@ -12,6 +12,10 @@ const buttonStories = [
   'components-button--links-busy',
 ];
 const badgeStories = ['components-statusbadge--tones'];
+const stateStories = [
+  'components-stateblock--tones',
+  'components-emptystate--default',
+];
 const modalStories = [
   'components-modal--dialog',
   'components-modal--drawer',
@@ -65,7 +69,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`colorScheme ${colorScheme}`, () => {
     test.use({ colorScheme });
 
-    for (const id of [tokensStory, ...buttonStories, ...badgeStories]) {
+    for (const id of [
+      tokensStory,
+      ...buttonStories,
+      ...badgeStories,
+      ...stateStories,
+    ]) {
       test(`axe reports no color-contrast violation: ${id}`, async ({
         page,
       }) => {
