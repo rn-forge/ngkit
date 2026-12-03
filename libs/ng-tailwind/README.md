@@ -119,6 +119,29 @@ A disabled or busy `<button>` gets the native `disabled` attribute. A disabled
 or busy `<a>` gets `aria-disabled="true"` and `tabindex="-1"`, and its clicks
 are swallowed: neither `routerLink` nor a `(click)` handler on it runs.
 
+### `rnf-status-badge`
+
+An inline status pill with a tone, a visible label and an optional accessible
+description.
+
+```ts
+import { RnfStatusBadge } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-status-badge tone="success" label="Healthy" description="No issues" />
+<rnf-status-badge tone="danger" appearance="dot" label="Failed" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` (`RnfTone`) | `neutral` |
+| `label` | required; the visible text |  |
+| `description` | optional; announced as the badge's accessible description | none |
+| `appearance` | `default`, `bare`, `dot` | `default` |
+
+The tone is the host's `--rnf-tone`; see [Tones](#tones) to override it.
+
 ### Modal and drawer
 
 `RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred

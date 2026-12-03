@@ -11,6 +11,7 @@ const buttonStories = [
   'components-button--links-disabled',
   'components-button--links-busy',
 ];
+const badgeStories = ['components-statusbadge--tones'];
 const modalStories = [
   'components-modal--dialog',
   'components-modal--drawer',
@@ -64,7 +65,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`colorScheme ${colorScheme}`, () => {
     test.use({ colorScheme });
 
-    for (const id of [tokensStory, ...buttonStories]) {
+    for (const id of [tokensStory, ...buttonStories, ...badgeStories]) {
       test(`axe reports no color-contrast violation: ${id}`, async ({
         page,
       }) => {
@@ -91,6 +92,25 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(violations).toEqual([]);
       });
     }
+
+    test('each badge tone resolves to its token', async ({ page }) => {
+      await open(page, 'components-statusbadge--tones');
+      const pairs = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        return Array.from(
+          document.querySelectorAll<HTMLElement>('rnf-status-badge'),
+        ).map((el) => ({
+          tone: el.dataset['tone'] ?? '',
+          actual: getComputedStyle(el).getPropertyValue('--rnf-tone').trim(),
+          expected: root.getPropertyValue(`--rnf-${el.dataset['tone']}`).trim(),
+        }));
+      });
+      expect(new Set(pairs.map((p) => p.tone)).size).toBe(6);
+      for (const { tone, actual, expected } of pairs) {
+        expect(expected, tone).not.toBe('');
+        expect(actual, tone).toBe(expected);
+      }
+    });
 
     test('border-strong and focus reach 3:1 on every surface', async ({
       page,
