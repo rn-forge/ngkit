@@ -1,0 +1,80 @@
+@layer rnf {
+  :host {
+    position: relative;
+    display: block;
+    font-family: var(--rnf-font-ui);
+  }
+
+  .rnf-autocomplete-input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--rnf-control-md);
+    padding-inline: 0.5rem;
+    border: 1px solid var(--rnf-border-strong);
+    border-radius: var(--rnf-radius-control);
+    background-color: var(--rnf-surface-0);
+    color: var(--rnf-text);
+    font: inherit;
+    font-size: var(--rnf-text-sm);
+  }
+
+  .rnf-autocomplete-input:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+  }
+
+  .rnf-autocomplete-popup {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 10;
+    box-sizing: border-box;
+    margin-block-start: 0.25rem;
+    max-block-size: 16rem;
+    overflow: auto;
+    border: 1px solid var(--rnf-border);
+    border-radius: var(--rnf-radius);
+    background-color: var(--rnf-surface-3);
+    box-shadow: var(--rnf-shadow-overlay);
+  }
+
+  .rnf-autocomplete-popup[hidden] {
+    display: none;
+  }
+
+  .rnf-autocomplete-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem;
+    color: var(--rnf-text);
+    font-size: var(--rnf-text-sm);
+    cursor: pointer;
+  }
+
+  /* @angular/aria 22.2 sets data-active="true" on the active option. */
+  .rnf-autocomplete-option[data-active='true'] {
+    background-color: var(--rnf-accent-muted);
+  }
+
+  .rnf-autocomplete-new {
+    color: var(--rnf-text-muted);
+    font-size: var(--rnf-text-xs);
+  }
+
+  @media (forced-colors: active) {
+    .rnf-autocomplete-input,
+    .rnf-autocomplete-popup {
+      border-color: CanvasText;
+    }
+
+    .rnf-autocomplete-option[data-active='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .rnf-autocomplete-option[data-active='true'] .rnf-autocomplete-new {
+      color: HighlightText;
+    }
+  }
+}

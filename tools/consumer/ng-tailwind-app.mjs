@@ -41,11 +41,11 @@ import {
   provideZoneChangeDetection,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { RnfButton, RnfModals } from '@rn-forge/ng-tailwind';
+import { RnfAutocomplete, RnfButton, RnfModals } from '@rn-forge/ng-tailwind';
 
 @Component({
   selector: 'app-root',
-  imports: [RnfButton],
+  imports: [RnfButton, RnfAutocomplete],
   templateUrl: './app.html',
 })
 class App {
@@ -63,12 +63,14 @@ bootstrapApplication(App, {
 
 const PLAIN_HTML = `<button rnfButton>Save</button>
 <a rnfButton href="#">Link</a>
+<rnf-autocomplete />
 `;
 
 const TAILWIND_HTML = `<button rnfButton class="w-full">Save</button>
 <div style="width:400px" data-test="w400"><button rnfButton class="w-full" data-test="wfull">Full</button></div>
 <button rnfButton variant="primary" data-test="primary">Primary</button>
 <a rnfButton href="#">Link</a>
+<rnf-autocomplete />
 <div class="bg-surface-1 text-muted rounded-control">Panel</div>
 <div class="bg-slate-500">Default palette</div>
 `;

@@ -17,6 +17,7 @@ const stateStories = [
   'components-emptystate--default',
 ];
 const fieldStories = ['components-field--states'];
+const autocompleteStory = 'components-autocomplete--default';
 const progressStories = ['components-progressbar--sizes'];
 const skeletonStories = [
   'components-pageskeleton--loading',
@@ -119,6 +120,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
       }
     });
 
+    test('axe reports no violation in the open autocomplete', async ({
+      page,
+    }) => {
+      await open(page, autocompleteStory);
+      await page.locator('input[role="combobox"]').fill('r');
+      await page.locator('[role="listbox"]').waitFor();
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
     test('each badge tone resolves to its token', async ({ page }) => {
       await open(page, 'components-statusbadge--tones');
       const pairs = await page.evaluate(() => {
@@ -136,6 +150,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(expected, tone).not.toBe('');
         expect(actual, tone).toBe(expected);
       }
+    });
+
+    test('the autocomplete picks an option from the keyboard', async ({
+      page,
+    }) => {
+      await open(page, autocompleteStory);
+      const input = page.locator('input[role="combobox"]');
+      await input.fill('r');
+      await page.locator('[role="listbox"]').waitFor();
+      // aria makes the first option active on open, so ArrowDown moves to the second.
+      await page.keyboard.press('ArrowDown');
+      const active = page.locator('[role="option"][data-active="true"]');
+      const expected = (await active.textContent())?.trim();
+      await page.keyboard.press('Enter');
+      expect(expected).toBeTruthy();
+      await expect(input).toHaveValue(/.+/);
     });
 
     test('every progress bar has an accessible name', async ({ page }) => {

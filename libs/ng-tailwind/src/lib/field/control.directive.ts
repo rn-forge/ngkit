@@ -1,5 +1,6 @@
 import {
   computed,
+  DestroyRef,
   Directive,
   inject,
   InjectionToken,
@@ -15,6 +16,8 @@ export interface RnfFieldContext {
   readonly baseId: string;
   readonly hasHint: Signal<boolean>;
   readonly hasError: Signal<boolean>;
+  registerControl(control: RnfControl): void;
+  unregisterControl(control: RnfControl): void;
 }
 
 /** @internal */
@@ -39,6 +42,14 @@ export class RnfControl {
   readonly id = input<string>();
 
   private readonly field = inject(RNF_FIELD, { optional: true });
+
+  constructor() {
+    const field = this.field;
+    if (field) {
+      field.registerControl(this);
+      inject(DestroyRef).onDestroy(() => field.unregisterControl(this));
+    }
+  }
 
   /** The id the control renders, which the field's label points at. */
   readonly resolvedId = computed(() => {

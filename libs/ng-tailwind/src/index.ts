@@ -47,3 +47,7 @@ export {
 } from './lib/modal/confirm.service';
 export { RnfControl } from './lib/field/control.directive';
 export { RnfField } from './lib/field/field.component';
+export {
+  RnfAutocomplete,
+  type RnfSuggestion,
+} from './lib/autocomplete/autocomplete.component';

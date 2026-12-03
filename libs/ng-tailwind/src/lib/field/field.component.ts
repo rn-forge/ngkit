@@ -2,9 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  contentChild,
   forwardRef,
   input,
+  signal,
 } from '@angular/core';
 import {
   RNF_FIELD,
@@ -48,10 +48,18 @@ export class RnfField implements RnfFieldContext {
   protected readonly hintId = `${this.baseId}-hint`;
   protected readonly errorId = `${this.baseId}-error`;
 
-  private readonly control = contentChild(RnfControl);
+  private readonly control = signal<RnfControl | undefined>(undefined);
 
   readonly hasHint = computed(() => !!this.hint());
   readonly hasError = computed(() => !!this.error());
+  registerControl(control: RnfControl): void {
+    this.control.set(control);
+  }
+
+  unregisterControl(control: RnfControl): void {
+    if (this.control() === control) this.control.set(undefined);
+  }
+
   protected readonly controlId = computed(
     () => this.control()?.resolvedId() ?? null,
   );

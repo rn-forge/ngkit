@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RnfAutocomplete } from '../autocomplete/autocomplete.component';
 import { RnfControl } from './control.directive';
 import { RnfField } from './field.component';
 
@@ -31,6 +32,12 @@ class TwoFieldsHost {}
   template: `<input rnfControl />`,
 })
 class LooseHost {}
+
+@Component({
+  imports: [RnfField, RnfAutocomplete],
+  template: `<rnf-field label="Genre"><rnf-autocomplete /></rnf-field>`,
+})
+class AutocompleteFieldHost {}
 
 describe('RnfField (F9.3, S9.3.1)', () => {
   afterEach(() => TestBed.resetTestingModule());
@@ -110,5 +117,14 @@ describe('RnfField (F9.3, S9.3.1)', () => {
     const el = (loose.nativeElement as HTMLElement).querySelector('input');
     expect(el?.hasAttribute('aria-describedby')).toBe(false);
     expect(el?.hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('labels a control inside another component', () => {
+    const nested = TestBed.createComponent(AutocompleteFieldHost);
+    nested.detectChanges();
+    const el = nested.nativeElement as HTMLElement;
+    const inner = el.querySelector('input') as HTMLInputElement;
+    expect(inner.id).toMatch(/^rnf-field-/);
+    expect(el.querySelector('label')?.getAttribute('for')).toBe(inner.id);
   });
 });

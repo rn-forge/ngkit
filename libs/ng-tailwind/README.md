@@ -12,8 +12,11 @@ Angular app works without it. The package sets no preflight, reset, font,
 pnpm add @rn-forge/ng-tailwind
 ```
 
-`@angular/core` and `@angular/cdk` are peers. `tailwindcss` (`^4`) is an
-optional peer, needed only for the bridge.
+`@angular/core`, `@angular/cdk` and `@angular/aria` are peers. `@angular/cdk`
+and `@angular/aria` are at `^22.2.6`, above core's `^22.0.6`, because the
+autocomplete is built on `@angular/aria`'s combobox, which the library is built
+and tested against at 22.2. `tailwindcss` (`^4`) is an optional peer, needed
+only for the bridge.
 
 ## Plain Angular app
 
@@ -272,6 +275,41 @@ import { RnfControl, RnfField } from '@rn-forge/ng-tailwind';
 | `hint` | optional help text | none |
 | `error` | the error text; `null` or empty for none | none |
 | `rnfControl` `id` | optional id for the control | generated |
+
+### Autocomplete
+
+A text input with a listbox of suggestions, on `@angular/aria`'s combobox. The
+application fetches the suggestions: `query` emits what the user types and
+`suggestions` is what to show. Free text is kept as typed; picking an option
+sets `value` to its `value`. Inside an `rnf-field` it is labelled like any
+control.
+
+```ts
+import { RnfAutocomplete, type RnfSuggestion } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-field label="Genre">
+  <rnf-autocomplete
+    [(value)]="genre"
+    [suggestions]="genres()"
+    newLabel="New"
+    (query)="search($event)" />
+</rnf-field>
+```
+
+```ts
+search(text: string) {
+  this.api.genres(text).subscribe((found) => this.genres.set(found));
+}
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `value` | two-way; the input's text | `''` |
+| `suggestions` | `RnfSuggestion[]`: `value`, optional `label`, optional `existing` | `[]` |
+| `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
+| `query` (output) | emits the text the user types |  |
 
 ### Toasts
 
