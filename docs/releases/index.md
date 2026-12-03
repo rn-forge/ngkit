@@ -4,6 +4,7 @@ Releases, newest first.
 
 `0.1.0`–`0.1.2` predate this area; their tags and `CHANGELOG.md` are the record.
 
+- [Release 6](release-6/index.md): planned.
 - [Release 5](release-5/index.md): shipped as `v0.6.0` (2026-11-20).
 - [Release 4](release-4/index.md): shipped as `v0.5.0` (2026-11-18).
 - [Release 3](release-3/index.md): shipped as `v0.4.0` (2026-11-14).

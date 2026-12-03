@@ -117,6 +117,13 @@ nav:
               - F8.4 — Consumer and accessibility acceptance: specs/epics/E8-tailwind-package/F8.4-acceptance.md
           - E9 — Presentation primitives:
               - specs/epics/E9-presentation-primitives/index.md
+              - 'F9.1 — Overlays: modal, drawer and confirm': specs/epics/E9-presentation-primitives/F9.1-overlays.md
+              - 'F9.2 — Feedback: badges, states, skeleton, progress and toast': specs/epics/E9-presentation-primitives/F9.2-feedback.md
+              - F9.3 — Form controls: specs/epics/E9-presentation-primitives/F9.3-form-controls.md
+              - F9.4 — Toolbar, selection chip and tabs: specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md
+              - F9.5 — ThemeToggle: specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md
+              - F9.6 — Command palette: specs/epics/E9-presentation-primitives/F9.6-command-palette.md
+              - F9.7 — File drop zone: specs/epics/E9-presentation-primitives/F9.7-file-drop.md
           - E10 — Connected menu:
               - specs/epics/E10-connected-menu/index.md
       - E11–E20:
@@ -166,6 +173,8 @@ nav:
               - F19.7 — Settings notifications with consumer lifetimes: specs/epics/E19-ngkit-simplification/F19.7-settings-lifetimes.md
               - F19.8 — Executable package boundaries and consumer contracts: specs/epics/E19-ngkit-simplification/F19.8-boundaries-and-consumers.md
               - ngkit simplification — review and proposed design: specs/epics/E19-ngkit-simplification/design.md
+          - E20 — Virtual data grid:
+              - specs/epics/E20-data-grid/index.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

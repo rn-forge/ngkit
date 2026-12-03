@@ -20,7 +20,7 @@ Jump to: [E1–E10](#e1e10) · [E11–E20](#e11e20)
 | [E6 — Asynchronous resource](E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
 | [E7 — Theme controller](E7-theme-controller/index.md) | New (deferred) | — | — |
 | [E8 — `@rn-forge/ng-tailwind` package](E8-tailwind-package/index.md) | Closed | 4 Closed | release-2 |
-| [E9 — Presentation primitives](E9-presentation-primitives/index.md) | New (deferred) | — | — |
+| [E9 — Presentation primitives](E9-presentation-primitives/index.md) | New | 7 New | release-6 |
 | [E10 — Connected menu](E10-connected-menu/index.md) | New (deferred) | — | — |
 
 ## E11–E20
@@ -36,5 +36,6 @@ Jump to: [E1–E10](#e1e10) · [E11–E20](#e11e20)
 | [E17 — kiln adoption](E17-kiln-adoption/index.md) | Closed | 4 Closed · 1 Removed | release-3 |
 | [E18 — npm publishing and independent versions](E18-npm-publishing-and-independent-versions/index.md) | New (deferred) | — | — |
 | [E19 — ngkit simplification](E19-ngkit-simplification/index.md) | Closed | 8 Closed | release-5 |
+| [E20 — Virtual data grid](E20-data-grid/index.md) | New (deferred) | — | — |
 
 <!-- END derived epics -->

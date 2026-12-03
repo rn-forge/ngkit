@@ -3,79 +3,97 @@
 |  |  |
 | -- | -- |
 | **State** | New |
-| **Tags** | deferred |
-| **Entry criteria** | [E8](../E8-tailwind-package/index.md) is done and the owner schedules it |
 
-**Source:** former roadmap item T2.
+**Source:** former roadmap item T2; elaborated 2026-12-02 into features from the
+[survey](#survey-2026-10-24) and a consumer's request for overlays, feedback,
+form controls and tabs, in that order.
 
 Small presentation components for `ng-tailwind`, one component family per
-review.
+feature.
 
 [Back to the board](../../index.md)
 
-## Design
+<!-- BEGIN derived features -->
 
-1. StatusBadge: `tone: success|warning|danger|neutral`, required visible label,
-   optional description and `appearance: default|bare`. The app maps its own
-   status type to a tone; the badge imports no domain type.
-1. EmptyState: projected icon/content/actions with neutral layout. The app
-   supplies the prose and icon.
-1. StateBlock: heading/description/action projection, a `tone` input
-   (`neutral|success|warning|danger`, default `neutral`) and a `live` input
-   (see [Reconciliation](#reconciliation-statusbadge-and-stateblock)); no hard
-   Router dependency. Consumers use a native link or button.
-1. PageSkeleton: configurable line count and loading/stalled messages. Lines
-   aria-hidden; no animation by default. Timings come from
-   [E6](../E6-asynchronous-resource/index.md). No fixed copy; accessible
-   status announcement.
-1. ThemeToggle: controlled mode input and change output, configurable accessible
-   labels; it need not inject a global controller.
+| Feature | State | Iteration | Stories |
+| -- | -- | -- | -- |
+| [F9.1 — Overlays: modal, drawer and confirm](F9.1-overlays.md) | New | release-6 | 3 New |
+| [F9.2 — Feedback: badges, states, skeleton, progress and toast](F9.2-feedback.md) | New | release-6 | 5 New |
+| [F9.3 — Form controls](F9.3-form-controls.md) | New | release-6 | 4 New |
+| [F9.4 — Toolbar, selection chip and tabs](F9.4-toolbar-selection-and-tabs.md) | New | release-6 | 3 New |
+| [F9.5 — ThemeToggle](F9.5-theme-toggle.md) | New | deferred | 1 New |
+| [F9.6 — Command palette](F9.6-command-palette.md) | New | deferred | 1 New |
+| [F9.7 — File drop zone](F9.7-file-drop.md) | New | deferred | 1 New |
 
-Test light/dark, reduced motion, forced colors, visible text and native action
-semantics. Production consumer CSS must work without source scanning.
+<!-- END derived features -->
+
+## Rules every family follows
+
+These hold for every component in this epic, so each story's acceptance names
+only what is particular to it.
+
+- **E8's conventions.** Selector `rnf-<name>` (or an attribute selector on a
+  native element), host class `rnf-<name>`, one emulated-encapsulation
+  stylesheet inside `@layer rnf`, only `--rnf-*` custom properties, no colour
+  literal, no `::ng-deep` or `:host-context`, no Tailwind utility in a
+  template
+  ([E8 prior art](../E8-tailwind-package/index.md#prior-art-an-applications-ui-folder)).
+- **Behaviour from Angular.** Roles, focus and keyboard handling come from
+  `@angular/cdk` and `@angular/aria` ([ADR-0001](../../../adr/ADR-0001.md)
+  principle 1); a component adds tokens, styles and inputs. A hand-rolled
+  behaviour names its ADR-0001 exemption in its doc comment.
+- **Tones.** A `tone` input takes F8.2's vocabulary,
+  `neutral | accent | info | success | warning | danger`
+  ([F8.2](../E8-tailwind-package/F8.2-css-contract.md#tones)), unless a story
+  narrows it.
+- **No fixed copy.** Every visible or announced string is an input the
+  application supplies. A component ships no English text.
+- **No Router dependency.** Navigation is the application's: a native link, a
+  `rnfButton` anchor, or an output.
+- **Signals.** Inputs are `input()` or `model()`; outputs are `output()`;
+  components are `OnPush` and work zoneless.
+- **Proof.** Each component has Vitest specs (TestBed), Storybook stories for
+  every variant in light and dark, an entry in the `ng-tailwind-e2e`
+  accessibility check, and an export from `@rn-forge/ng-tailwind`. Forced
+  colours keep every boundary and state visible; transitions stop under
+  `prefers-reduced-motion`.
+
+## Peers
+
+`@angular/cdk` (overlays, F9.1) and `@angular/aria` (form controls and tabs,
+F9.3 and F9.4) become `ng-tailwind` peers in the first story that imports each,
+pinned in the root manifest and the consumer matrix as `ng-bootstrap` pins
+`@angular/cdk`. ADR-0001's wrapper rule keeps the underlying object reachable: a
+modal returns the CDK `DialogRef`.
 
 ## Further families
 
-A consumer application builds these in its own `ui/` folder to
-[E8's conventions](../E8-tailwind-package/index.md#prior-art-an-applications-ui-folder),
-so moving them here is a rename. Nothing here is built until E8 is done and the
-owner schedules this epic. Each family is a thin styled layer over Angular's own
-behaviour ([ADR-0001](../../../adr/ADR-0001.md) principle 1); the component adds
-tokens, styles and inputs, and does not reimplement roles, focus or keyboard
-handling.
+The families E9 has listed since 2026-10-24, and where each went:
 
-6. **Modal**: on `@angular/cdk/dialog` (focus trap, Escape, backdrop,
-   `role="dialog"` with `aria-modal` and a labelled title), with an actions
-   slot (`[rnfModalActions]`).
-6. **ConfirmDialog**: a Modal with a message and confirm and cancel actions; the
-   confirm action's label and tone are inputs.
-6. **Button**: moved to [E8's F8.3](../E8-tailwind-package/F8.3-button.md)
-   (2026-10-24) as the package's first component.
-6. **Toolbar**: on `@angular/aria`'s toolbar (one tab stop, arrow keys between
-   controls).
-6. **SelectionChip** and **ChipsInput**: chips as an `@angular/aria` listbox
-   with removable options; ChipsInput commits free text as chips.
-6. **AutocompleteInput**: on `@angular/aria`'s combobox with a listbox popup.
-6. **FieldControl**: a label, control and message wrapper that wires `for`,
-   `aria-describedby` and error state.
+| Family | Feature |
+| -- | -- |
+| StatusBadge, EmptyState, StateBlock, PageSkeleton | [F9.2](F9.2-feedback.md) |
+| ThemeToggle | [F9.5](F9.5-theme-toggle.md) |
+| Modal, ConfirmDialog | [F9.1](F9.1-overlays.md) |
+| Button | [E8's F8.3](../E8-tailwind-package/F8.3-button.md) (2026-10-24) |
+| Toolbar, SelectionChip | [F9.4](F9.4-toolbar-selection-and-tabs.md) |
+| ChipsInput, AutocompleteInput, FieldControl | [F9.3](F9.3-form-controls.md) |
+
+Added at elaboration, each needed by a consumer: Toast and ProgressBar (F9.2), a
+tri-state field (F9.3), Tabs (F9.4), the command palette renderer
+([F9.6](F9.6-command-palette.md)) and a file drop zone
+([F9.7](F9.7-file-drop.md)). The virtual data grid is its own epic,
+[E20](../E20-data-grid/index.md), because it is the largest piece and carries a
+performance gate.
 
 Not added: a Panel (a bordered surface is CSS the application owns) and
 table-specific spacing on Toolbar (layout belongs to the screen).
 
 ### Reconciliation: StatusBadge and StateBlock
 
-A block-level message with a tone is E9's **StateBlock**, not a separate Notice:
-StateBlock gains `tone: neutral | success | warning | danger` (default
-`neutral`), the same vocabulary as StatusBadge's `tone`. Inline pills and status
-labels are **StatusBadge**. EmptyState, PageSkeleton and ThemeToggle are built
-from items 1 to 5 as written.
-
-The tone vocabulary and mechanism are E8's
-([F8.2](../E8-tailwind-package/F8.2-css-contract.md#tones)), which adds `accent`
-and `info` to the four named here; StatusBadge and StateBlock take that
-vocabulary when this epic is elaborated.
-
-Live-region semantics are an input, not implied by tone:
+A block-level message with a tone is **StateBlock**, not a separate Notice.
+Inline pills and status labels are **StatusBadge**. Both take the tone
+vocabulary above. Live-region semantics are an input, not implied by tone:
 `live: 'off' | 'polite' | 'assertive'` (default `'off'`) sets `role="status"`
 for `polite` and `role="alert"` for `assertive`. A block shown in response to an
 action, such as a failed save, sets it; a persistent block, such as an empty or
@@ -85,9 +103,8 @@ error page, does not, so screen readers are not interrupted by static content.
 
 Consumer evidence from
 [E8's survey](../E8-tailwind-package/index.md#survey-2026-10-24) of three
-applications to be rebuilt on this package. It does not elaborate this epic; it
-records what the families above must support, and the patterns none of them
-covers, for when the owner schedules it.
+applications to be rebuilt on this package. The features above carry what it
+asks of each family.
 
 **Needs of the planned families.**
 
@@ -116,12 +133,12 @@ three or more sites in one:
 | -- | -- |
 | App shell and nav rail | A sidebar with sections, icons, `aria-current`, badges and a footer in two, a top bar with brand and status pills in the third; one sidebar collapses to an icon rail and then to bottom tabs, with a skip link. |
 | PageHeader, Breadcrumb | Title, eyebrow or meta, actions and status in all three; a breadcrumb `<ol>` with `aria-current` in one. |
-| Command palette | The renderer over [F12.8](../E12-on-demand-features/index.md#f128-commandregistry)'s registry, with a free-text fallback action; the surveyed palette had no focus trap or active descendant. |
+| Command palette | The renderer over [F12.8](../E12-on-demand-features/index.md#f128-commandregistry)'s registry, with a free-text fallback action; the surveyed palette had no focus trap or active descendant. Now [F9.6](F9.6-command-palette.md). |
 | Table styling | A sticky uppercase header, separators, hover and selected rows, right-aligned numbers and an empty row in all three; one splits header and body into two tables to keep the header over CDK virtual scroll. |
 | Sortable header | A header button rendering `aria-sort` and an arrow from [F12.4](../E12-on-demand-features/index.md#f124-client-side-collection-query)'s `SortState`, in four tables of one application. |
 | Segmented control | Single-choice chip groups and a view toggle in two applications, one without arrow keys, one without `aria-pressed`, one icon-only without labels. |
 | StatCard | A label, a large monospaced value with a unit, and a sub-line, in two applications (13 instances). |
-| ProgressBar | `role="progressbar"` or `<progress>` with a percentage, in two (five sites). |
+| ProgressBar | `role="progressbar"` or `<progress>` with a percentage, in two (five sites). Now in [F9.2](F9.2-feedback.md). |
 | Pager | Previous and Next with "page x of y", three screens of one application. |
 
 [E10](../E10-connected-menu/index.md)'s connected menu had no consumer in the
