@@ -21,6 +21,7 @@ const autocompleteStory = 'components-autocomplete--default';
 const chipsStory = 'components-chipsinput--default';
 const toolbarStory = 'components-toolbar--default';
 const selectionChipStory = 'components-selectionchip--in-toolbar';
+const tabsStory = 'components-tabs--default';
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];
 const skeletonStories = [
@@ -203,6 +204,32 @@ for (const colorScheme of ['light', 'dark'] as const) {
         .withTags(['wcag2a', 'wcag2aa'])
         .analyze();
       expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the tabs', async ({ page }) => {
+      await open(page, tabsStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('ArrowRight selects the next tab and shows its panel', async ({
+      page,
+    }) => {
+      await open(page, tabsStory);
+      const tabs = page.locator('[role="tab"]');
+      await tabs.nth(0).focus();
+      await expect(page.locator('[role="tabpanel"]:visible')).toHaveText(
+        'Tags panel',
+      );
+      await page.keyboard.press('ArrowRight');
+      await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.nth(1)).toBeFocused();
+      await expect(page.locator('[role="tabpanel"]:visible')).toHaveText(
+        'Checks panel',
+      );
     });
 
     test('axe reports no violation in the tri-state field', async ({

@@ -21,7 +21,7 @@ feature.
 | [F9.1 — Overlays: modal, drawer and confirm](F9.1-overlays.md) | Closed | release-6 | 3 Closed |
 | [F9.2 — Feedback: badges, states, skeleton, progress and toast](F9.2-feedback.md) | Closed | release-6 | 5 Closed |
 | [F9.3 — Form controls](F9.3-form-controls.md) | Closed | release-6 | 4 Closed |
-| [F9.4 — Toolbar, selection chip and tabs](F9.4-toolbar-selection-and-tabs.md) | Active | release-6 | 1 New · 2 Closed |
+| [F9.4 — Toolbar, selection chip and tabs](F9.4-toolbar-selection-and-tabs.md) | Closed | release-6 | 3 Closed |
 | [F9.5 — ThemeToggle](F9.5-theme-toggle.md) | New | deferred | 1 New |
 | [F9.6 — Command palette](F9.6-command-palette.md) | New | deferred | 1 New |
 | [F9.7 — File drop zone](F9.7-file-drop.md) | New | deferred | 1 New |

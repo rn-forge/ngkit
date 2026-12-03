@@ -1,0 +1,11 @@
+@layer rnf {
+  :host {
+    display: block;
+    padding-block-start: 1rem;
+  }
+
+  // aria marks an unselected panel `inert` and leaves hiding it to the styles.
+  :host([inert]) {
+    display: none;
+  }
+}

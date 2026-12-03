@@ -1,0 +1,33 @@
+@layer rnf {
+  :host {
+    margin-block-end: -1px;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--rnf-text-muted);
+    font: inherit;
+    font-size: var(--rnf-text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  :host(:hover) {
+    color: var(--rnf-text);
+  }
+
+  :host([aria-selected='true']) {
+    border-block-end-color: var(--rnf-accent);
+    color: var(--rnf-text);
+  }
+
+  :host(:focus-visible) {
+    outline: 2px solid var(--rnf-focus);
+  }
+
+  @media (forced-colors: active) {
+    :host([aria-selected='true']) {
+      border-block-end-color: Highlight;
+    }
+  }
+}

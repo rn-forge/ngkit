@@ -63,3 +63,8 @@ export {
   RnfToolbarItem,
 } from './lib/toolbar/toolbar.directives';
 export { RnfSelectionChip } from './lib/selection-chip/selection-chip.component';
+export { RnfTabs } from './lib/tabs/tabs.component';
+export { RnfTabList } from './lib/tabs/tab-list.component';
+export { RnfTab } from './lib/tabs/tab.component';
+export { RnfTabPanel } from './lib/tabs/tab-panel.component';
+export { RnfTabContent } from './lib/tabs/tab-content.directive';

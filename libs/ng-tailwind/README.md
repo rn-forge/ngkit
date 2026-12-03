@@ -458,6 +458,70 @@ import { RnfSelectionChip } from '@rn-forge/ng-tailwind';
 | `clearLabel` | required; accessible name of the clear button |  |
 | `cleared` (output) | emits when the clear button is pressed |  |
 
+### Tabs
+
+Tabs on `@angular/aria`'s tabs. `selected` is the value of the active tab, so an
+application can bind it to a URL query signal and let the URL own the active
+tab; the library does not use the Router. The application writes the
+`rnfTabList` element, because aria finds a tab's list through DI, which follows
+where an element is declared. A panel's `rnfTabContent` template renders only
+while its tab is selected. A `selected` that matches no tab, including the
+initial `''`, becomes the first tab's value.
+
+```ts
+import {
+  RnfTabs,
+  RnfTabList,
+  RnfTab,
+  RnfTabPanel,
+  RnfTabContent,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-tabs [(selected)]="tab">
+  <div rnfTabList ariaLabel="Editor">
+    <button rnfTab value="tags">Tags</button>
+    <button rnfTab value="checks">Checks</button>
+  </div>
+  <div rnfTabPanel value="tags">
+    <ng-template rnfTabContent>...</ng-template>
+  </div>
+  <div rnfTabPanel value="checks">
+    <ng-template rnfTabContent>...</ng-template>
+  </div>
+</rnf-tabs>
+```
+
+To let the URL own the tab, derive the signal from the query parameter and
+navigate on change:
+
+```ts
+readonly tab = signal('');
+
+constructor() {
+  inject(ActivatedRoute).queryParamMap.subscribe((params) =>
+    this.tab.set(params.get('tab') ?? ''),
+  );
+}
+
+go(tab: string) {
+  void this.router.navigate([], { queryParams: { tab } });
+}
+```
+
+```html
+<rnf-tabs [selected]="tab()" (selectedChange)="go($event)">...</rnf-tabs>
+```
+
+| Piece | Input | Values |
+| -- | -- | -- |
+| `rnf-tabs` | `selected` | two-way; the selected tab's value |
+| `rnfTabList` | `ariaLabel` | required; the list's accessible name |
+| `rnfTabList` | `orientation` | `'horizontal'` or `'vertical'` |
+| `rnfTab` | `value` | required; names its panel |
+| `rnfTabPanel` | `value` | required; the tab it belongs to |
+
 ### Toasts
 
 `RnfToasts` holds the open toasts; `rnf-toast-stack` renders them. Supply the
