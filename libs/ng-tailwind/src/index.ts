@@ -62,3 +62,4 @@ export {
   RnfToolbarEnd,
   RnfToolbarItem,
 } from './lib/toolbar/toolbar.directives';
+export { RnfSelectionChip } from './lib/selection-chip/selection-chip.component';

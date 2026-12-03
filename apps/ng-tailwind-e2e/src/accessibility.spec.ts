@@ -20,6 +20,7 @@ const fieldStories = ['components-field--states'];
 const autocompleteStory = 'components-autocomplete--default';
 const chipsStory = 'components-chipsinput--default';
 const toolbarStory = 'components-toolbar--default';
+const selectionChipStory = 'components-selectionchip--in-toolbar';
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];
 const skeletonStories = [
@@ -193,6 +194,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
       await page.keyboard.press('Tab');
       await expect(page.locator('#after-toolbar')).toBeFocused();
+    });
+
+    test('axe reports no violation in the selection chip', async ({ page }) => {
+      await open(page, selectionChipStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
     });
 
     test('axe reports no violation in the tri-state field', async ({

@@ -429,6 +429,35 @@ import {
 | `--rnf-toolbar-gap` | space between items | `0.5rem` |
 | `--rnf-toolbar-wrap` | the `flex-wrap` value | `wrap` |
 
+### SelectionChip
+
+An "N selected" chip with a clear button that emits `cleared`. It renders
+nothing, and carries `hidden`, while `count` is zero. Inside an `rnf-toolbar` it
+joins the toolbar by itself: its clear button becomes a toolbar item, so do not
+add `rnfToolbarItem` to the chip.
+
+```ts
+import { RnfSelectionChip } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-toolbar ariaLabel="Selection actions">
+  <button rnfButton rnfToolbarItem>Tag</button>
+  <rnf-selection-chip
+    [count]="selected().length"
+    [label]="selectedText()"
+    clearLabel="Clear selection"
+    (cleared)="selected.set([])" />
+</rnf-toolbar>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `count` | required; the chip is hidden at zero |  |
+| `label` | required; the chip's text |  |
+| `clearLabel` | required; accessible name of the clear button |  |
+| `cleared` (output) | emits when the clear button is pressed |  |
+
 ### Toasts
 
 `RnfToasts` holds the open toasts; `rnf-toast-stack` renders them. Supply the
