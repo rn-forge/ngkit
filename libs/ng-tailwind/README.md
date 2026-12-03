@@ -161,6 +161,37 @@ ref.closed.subscribe((result) => save(result));
 `rnf-modal` to change the dialog's width; the drawer's width is
 `--rnf-drawer-width`.
 
+### Confirm dialog
+
+`RnfConfirm.ask()` opens a confirm dialog built on `RnfModals` and resolves
+`true` on confirm, `false` on cancel, Escape or a backdrop click. Initial focus
+is on the cancel button. The package ships no copy: every string is an option.
+
+```ts
+import { RnfConfirm } from '@rn-forge/ng-tailwind';
+```
+
+```ts
+const ok = await inject(RnfConfirm).ask({
+  title: 'Delete order?',
+  message: 'This cannot be undone.',
+  confirmLabel: 'Delete',
+  cancelLabel: 'Keep',
+  tone: 'danger',
+});
+```
+
+| Option | Values | Default |
+| -- | -- | -- |
+| `title` | the dialog's heading | required |
+| `message` | the body text | required |
+| `confirmLabel` | the confirm button's text | required |
+| `cancelLabel` | the cancel button's text | required |
+| `tone` | `neutral`, `danger` | `neutral` |
+
+Opened from an open modal or drawer, the confirm stacks above it; Escape closes
+only the confirm, and focus returns to where it was.
+
 ## CSS variable namespacing
 
 Components read the global `--rnf-*` tokens from their own styles, so do not

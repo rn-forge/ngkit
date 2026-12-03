@@ -11,7 +11,12 @@ const buttonStories = [
   'components-button--links-disabled',
   'components-button--links-busy',
 ];
-const modalStories = ['components-modal--dialog', 'components-modal--drawer'];
+const modalStories = [
+  'components-modal--dialog',
+  'components-modal--drawer',
+  'components-confirm--neutral',
+  'components-confirm--danger',
+];
 
 async function open(page: Page, id: string): Promise<void> {
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);

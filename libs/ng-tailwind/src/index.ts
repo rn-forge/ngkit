@@ -12,3 +12,7 @@ export {
   type RnfModalOptions,
   type RnfModalSize,
 } from './lib/modal/modals.service';
+export {
+  RnfConfirm,
+  type RnfConfirmOptions,
+} from './lib/modal/confirm.service';

@@ -18,7 +18,7 @@ feature.
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F9.1 — Overlays: modal, drawer and confirm](F9.1-overlays.md) | Active | release-6 | 2 New · 1 Closed |
+| [F9.1 — Overlays: modal, drawer and confirm](F9.1-overlays.md) | Active | release-6 | 1 New · 2 Closed |
 | [F9.2 — Feedback: badges, states, skeleton, progress and toast](F9.2-feedback.md) | New | release-6 | 5 New |
 | [F9.3 — Form controls](F9.3-form-controls.md) | New | release-6 | 4 New |
 | [F9.4 — Toolbar, selection chip and tabs](F9.4-toolbar-selection-and-tabs.md) | New | release-6 | 3 New |

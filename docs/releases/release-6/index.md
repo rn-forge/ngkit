@@ -46,7 +46,7 @@ release notes say so.
 
 ## Progress
 
-Started 2026-12-03 on `feature/release-6`. S9.1.1 closed 2026-12-03.
+Started 2026-12-03 on `feature/release-6`. S9.1.1 and S9.1.2 closed 2026-12-03.
 
 ## Commits
 
