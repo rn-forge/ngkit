@@ -11,6 +11,7 @@ const buttonStories = [
   'components-button--links-disabled',
   'components-button--links-busy',
 ];
+const modalStories = ['components-modal--dialog', 'components-modal--drawer'];
 
 async function open(page: Page, id: string): Promise<void> {
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);
@@ -64,6 +65,21 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await open(page, id);
         const { violations } = await new AxeBuilder({ page })
           .include('#storybook-root')
+          .withRules(['color-contrast'])
+          .analyze();
+        expect(violations).toEqual([]);
+      });
+    }
+
+    for (const id of modalStories) {
+      test(`axe reports no color-contrast violation in the open modal: ${id}`, async ({
+        page,
+      }) => {
+        await open(page, id);
+        await page.locator('[data-test="open"]').click();
+        await page.locator('[role="dialog"]').waitFor();
+        const { violations } = await new AxeBuilder({ page })
+          .include('.cdk-overlay-container')
           .withRules(['color-contrast'])
           .analyze();
         expect(violations).toEqual([]);

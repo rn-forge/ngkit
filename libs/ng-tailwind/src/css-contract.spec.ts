@@ -53,6 +53,7 @@ describe('css contract: tokens.css (F8.2, S8.2.2)', () => {
     'text-md',
     'control-sm',
     'control-md',
+    'drawer-width',
     'duration-fast',
     'duration',
     'ease',

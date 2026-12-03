@@ -5,3 +5,10 @@ export {
   type RnfButtonSize,
   type RnfButtonVariant,
 } from './lib/button/button.component';
+export { RnfModal } from './lib/modal/modal.component';
+export { RnfModalActions, RnfModalTitle } from './lib/modal/modal.directives';
+export {
+  RnfModals,
+  type RnfModalOptions,
+  type RnfModalSize,
+} from './lib/modal/modals.service';

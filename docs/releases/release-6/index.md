@@ -2,7 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **Status** | planned |
+| **Status** | in progress |
+| **Start Date** | 2026-12-03 |
 
 [Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
 
@@ -24,7 +25,7 @@ owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F9.1 — Overlays: modal, drawer and confirm](../../specs/epics/E9-presentation-primitives/F9.1-overlays.md) | E9 | New |
+| [F9.1 — Overlays: modal, drawer and confirm](../../specs/epics/E9-presentation-primitives/F9.1-overlays.md) | E9 | Active |
 | [F9.2 — Feedback: badges, states, skeleton, progress and toast](../../specs/epics/E9-presentation-primitives/F9.2-feedback.md) | E9 | New |
 | [F9.3 — Form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md) | E9 | New |
 | [F9.4 — Toolbar, selection chip and tabs](../../specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md) | E9 | New |
@@ -45,7 +46,7 @@ release notes say so.
 
 ## Progress
 
-Not started. F9.1 comes first; its stories need briefs before they are built.
+Started 2026-12-03 on `feature/release-6`. S9.1.1 closed 2026-12-03.
 
 ## Commits
 

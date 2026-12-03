@@ -44,6 +44,7 @@
     /* Density */
     --rnf-control-sm: 1.75rem;
     --rnf-control-md: 2.25rem;
+    --rnf-drawer-width: 480px;
 
     /* Motion */
     --rnf-duration-fast: 120ms;

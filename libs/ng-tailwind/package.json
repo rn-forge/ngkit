@@ -20,6 +20,7 @@
     "*.css"
   ],
   "peerDependencies": {
+    "@angular/cdk": "^22.0.6",
     "@angular/core": "^22.0.6",
     "tailwindcss": "^4"
   },
@@ -40,68 +41,84 @@
       "cells": {
         "plain-22.0-zone": {
           "dependencies": {
+            "@angular/cdk": "22.0.6",
             "@angular/common": "22.0.6",
             "@angular/compiler": "22.0.6",
             "@angular/core": "22.0.6",
+            "@angular/forms": "22.0.6",
             "@angular/platform-browser": "22.0.6"
           }
         },
         "plain-22.0-zoneless": {
           "dependencies": {
+            "@angular/cdk": "22.0.6",
             "@angular/common": "22.0.6",
             "@angular/compiler": "22.0.6",
             "@angular/core": "22.0.6",
+            "@angular/forms": "22.0.6",
             "@angular/platform-browser": "22.0.6"
           }
         },
         "plain-22.1-zone": {
           "dependencies": {
+            "@angular/cdk": "22.1.7",
             "@angular/common": "22.1.7",
             "@angular/compiler": "22.1.7",
             "@angular/core": "22.1.7",
+            "@angular/forms": "22.1.7",
             "@angular/platform-browser": "22.1.7"
           }
         },
         "plain-22.1-zoneless": {
           "dependencies": {
+            "@angular/cdk": "22.1.7",
             "@angular/common": "22.1.7",
             "@angular/compiler": "22.1.7",
             "@angular/core": "22.1.7",
+            "@angular/forms": "22.1.7",
             "@angular/platform-browser": "22.1.7"
           }
         },
         "tailwind-22.0-zone": {
           "dependencies": {
+            "@angular/cdk": "22.0.6",
             "@angular/common": "22.0.6",
             "@angular/compiler": "22.0.6",
             "@angular/core": "22.0.6",
+            "@angular/forms": "22.0.6",
             "@angular/platform-browser": "22.0.6",
             "tailwindcss": "4.3.3"
           }
         },
         "tailwind-22.0-zoneless": {
           "dependencies": {
+            "@angular/cdk": "22.0.6",
             "@angular/common": "22.0.6",
             "@angular/compiler": "22.0.6",
             "@angular/core": "22.0.6",
+            "@angular/forms": "22.0.6",
             "@angular/platform-browser": "22.0.6",
             "tailwindcss": "4.3.3"
           }
         },
         "tailwind-22.1-zone": {
           "dependencies": {
+            "@angular/cdk": "22.1.7",
             "@angular/common": "22.1.7",
             "@angular/compiler": "22.1.7",
             "@angular/core": "22.1.7",
+            "@angular/forms": "22.1.7",
             "@angular/platform-browser": "22.1.7",
             "tailwindcss": "4.3.3"
           }
         },
         "tailwind-22.1-zoneless": {
           "dependencies": {
+            "@angular/cdk": "22.1.7",
             "@angular/common": "22.1.7",
             "@angular/compiler": "22.1.7",
             "@angular/core": "22.1.7",
+            "@angular/forms": "22.1.7",
             "@angular/platform-browser": "22.1.7",
             "tailwindcss": "4.3.3"
           }

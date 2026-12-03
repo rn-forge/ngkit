@@ -35,20 +35,22 @@ const changeDetectionMode = cellMatch[2];
 
 const APP_TS = (
   changeDetectionMode,
-) => `import { Component } from '@angular/core';
+) => `import { Component, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   provideZoneChangeDetection,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { RnfButton } from '@rn-forge/ng-tailwind';
+import { RnfButton, RnfModals } from '@rn-forge/ng-tailwind';
 
 @Component({
   selector: 'app-root',
   imports: [RnfButton],
   templateUrl: './app.html',
 })
-class App {}
+class App {
+  private readonly modals = inject(RnfModals);
+}
 
 bootstrapApplication(App, {
   providers: [${

@@ -12,8 +12,8 @@ Angular app works without it. The package sets no preflight, reset, font,
 pnpm add @rn-forge/ng-tailwind
 ```
 
-`@angular/core` is a peer. `tailwindcss` (`^4`) is an optional peer, needed only
-for the bridge.
+`@angular/core` and `@angular/cdk` are peers. `tailwindcss` (`^4`) is an
+optional peer, needed only for the bridge.
 
 ## Plain Angular app
 
@@ -118,6 +118,48 @@ import { RnfButton } from '@rn-forge/ng-tailwind';
 A disabled or busy `<button>` gets the native `disabled` attribute. A disabled
 or busy `<a>` gets `aria-disabled="true"` and `tabindex="-1"`, and its clicks
 are swallowed: neither `routerLink` nor a `(click)` handler on it runs.
+
+### Modal and drawer
+
+`RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred
+(`dialog`) or docked right (`drawer`), and returns the CDK `DialogRef`. The
+opened component lays itself out with `<rnf-modal>`, which closes the dialog on
+Escape and on a backdrop click.
+
+```ts
+import {
+  RnfModal,
+  RnfModalActions,
+  RnfModalTitle,
+  RnfModals,
+} from '@rn-forge/ng-tailwind';
+```
+
+```ts
+const ref = inject(RnfModals).open(EditTags, { size: 'drawer', data: tags });
+ref.closed.subscribe((result) => save(result));
+```
+
+```html
+<!-- EditTags template -->
+<rnf-modal>
+  <h2 rnfModalTitle>Edit tags</h2>
+  <p>Body</p>
+  <div rnfModalActions>
+    <button rnfButton (click)="ref.close()">Cancel</button>
+  </div>
+</rnf-modal>
+```
+
+| Option | Values | Default |
+| -- | -- | -- |
+| `size` | `dialog`, `drawer` | `dialog` |
+| `data` | read through the CDK `DIALOG_DATA` token | none |
+| `ariaLabel` | the accessible name when there is no `rnfModalTitle` | none |
+
+`rnfModalTitle` labels the dialog. Set `--rnf-modal-width` (default `32rem`) on
+`rnf-modal` to change the dialog's width; the drawer's width is
+`--rnf-drawer-width`.
 
 ## CSS variable namespacing
 
