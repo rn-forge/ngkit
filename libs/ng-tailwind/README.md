@@ -249,6 +249,46 @@ readonly slow = signal(false);
 | `stalled` | boolean attribute; the application says loading is slow | `false` |
 | `stalledLabel` | announced instead of `label` while `stalled`; ignored if empty | none |
 
+### Toasts
+
+`RnfToasts` holds the open toasts; `rnf-toast-stack` renders them. Supply the
+close button's accessible name once with `provideRnfToasts`, and place the stack
+once.
+
+```ts
+import {
+  provideRnfToasts,
+  RnfToasts,
+  RnfToastStack,
+} from '@rn-forge/ng-tailwind';
+
+// application providers
+provideRnfToasts({ closeLabel: 'Close' });
+```
+
+```html
+<rnf-toast-stack />
+```
+
+```ts
+inject(RnfToasts).show({
+  message: 'Track deleted',
+  tone: 'success',
+  action: { label: 'Undo', run: () => this.restore() },
+});
+```
+
+`show()` returns a ref whose `dismiss()` closes the toast. Without
+`provideRnfToasts`, injecting `RnfToasts` throws. A toast pauses while the
+pointer is over it or focus is inside it. Running its action closes it.
+
+| Option | Values | Default |
+| -- | -- | -- |
+| `message` | required; the text |  |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` |
+| `action` | `{ label, run() }`; shows a button | none |
+| `durationMs` | milliseconds before it closes; `0` keeps it open | `5000` |
+
 ### Modal and drawer
 
 `RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred

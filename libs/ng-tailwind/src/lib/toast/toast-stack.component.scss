@@ -1,0 +1,71 @@
+@layer rnf {
+  :host {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 1100;
+    display: block;
+    max-inline-size: min(24rem, 100vw - 2rem);
+    pointer-events: none;
+    font-family: var(--rnf-font-ui);
+  }
+
+  .rnf-toast-region {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .rnf-toast {
+    --rnf-tone: var(--rnf-neutral);
+
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+    border: 1px solid var(--rnf-border);
+    border-inline-start: 3px solid var(--rnf-tone);
+    border-radius: var(--rnf-radius);
+    background-color: var(--rnf-surface-0);
+    color: var(--rnf-text);
+    box-shadow: var(--rnf-shadow-raised);
+    font-size: var(--rnf-text-sm);
+    pointer-events: auto;
+  }
+
+  .rnf-toast[data-tone='neutral'] {
+    --rnf-tone: var(--rnf-neutral);
+  }
+
+  .rnf-toast[data-tone='accent'] {
+    --rnf-tone: var(--rnf-accent);
+  }
+
+  .rnf-toast[data-tone='info'] {
+    --rnf-tone: var(--rnf-info);
+  }
+
+  .rnf-toast[data-tone='success'] {
+    --rnf-tone: var(--rnf-success);
+  }
+
+  .rnf-toast[data-tone='warning'] {
+    --rnf-tone: var(--rnf-warning);
+  }
+
+  .rnf-toast[data-tone='danger'] {
+    --rnf-tone: var(--rnf-danger);
+  }
+
+  .rnf-toast-message {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  @media (forced-colors: active) {
+    .rnf-toast {
+      border-color: CanvasText;
+    }
+  }
+}

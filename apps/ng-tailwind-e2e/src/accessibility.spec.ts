@@ -135,6 +135,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(violations).toEqual([]);
     });
 
+    test('axe reports no color-contrast violation in the toasts', async ({
+      page,
+    }) => {
+      await open(page, 'components-toasts--tones');
+      await page.locator('[data-test="open"]').click();
+      await expect(page.locator('.rnf-toast')).toHaveCount(6);
+      const { violations } = await new AxeBuilder({ page })
+        .include('rnf-toast-stack')
+        .withRules(['color-contrast'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
     test('border-strong and focus reach 3:1 on every surface', async ({
       page,
     }) => {
