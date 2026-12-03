@@ -161,6 +161,21 @@ ref.closed.subscribe((result) => save(result));
 `rnf-modal` to change the dialog's width; the drawer's width is
 `--rnf-drawer-width`.
 
+A modal with unsaved changes can ask before it closes. Set `dirty` and give the
+copy in `discard` (the options of `RnfConfirm.ask()`); Escape and a backdrop
+click then emit `dismissAttempt` and open the confirm, and the modal closes only
+on a yes. `dirty` without `discard` throws an error that Angular's
+`ErrorHandler` reports.
+
+```html
+<rnf-modal
+  [dirty]="form.dirty"
+  [discard]="{ title: 'Discard?', message: 'Edits will be lost.', confirmLabel: 'Discard', cancelLabel: 'Keep editing' }"
+  (dismissAttempt)="track()">
+  ...
+</rnf-modal>
+```
+
 ### Confirm dialog
 
 `RnfConfirm.ask()` opens a confirm dialog built on `RnfModals` and resolves

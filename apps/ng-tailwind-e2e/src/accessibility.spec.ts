@@ -14,6 +14,7 @@ const buttonStories = [
 const modalStories = [
   'components-modal--dialog',
   'components-modal--drawer',
+  'components-modal--dirty',
   'components-confirm--neutral',
   'components-confirm--danger',
 ];

@@ -1,6 +1,7 @@
 import { DialogRef } from '@angular/cdk/dialog';
-import { Component } from '@angular/core';
+import { Component, ErrorHandler, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { RnfConfirmOptions } from './confirm.service';
 import { RnfModal } from './modal.component';
 import { RnfModalActions, RnfModalTitle } from './modal.directives';
 import { RnfModals } from './modals.service';
@@ -23,17 +24,53 @@ class Titled {}
 })
 class Untitled {}
 
+const discardOptions: RnfConfirmOptions = {
+  title: 'Discard changes?',
+  message: 'Unsaved edits will be lost.',
+  confirmLabel: 'Discard',
+  cancelLabel: 'Keep editing',
+};
+
+@Component({
+  imports: [RnfModal, RnfModalTitle],
+  template: `
+    <rnf-modal
+      [dirty]="dirty()"
+      [discard]="discard()"
+      (dismissAttempt)="attempts.set(attempts() + 1)">
+      <h2 rnfModalTitle>Edit</h2>
+      <input class="field" />
+    </rnf-modal>
+  `,
+})
+class Guarded {
+  static dirty = true;
+  static discard: RnfConfirmOptions | undefined = discardOptions;
+  static last: Guarded;
+  readonly dirty = signal(Guarded.dirty);
+  readonly discard = signal(Guarded.discard);
+  readonly attempts = signal(0);
+  constructor() {
+    Guarded.last = this;
+  }
+}
+
 describe('RnfModals (F9.1, S9.1.1)', () => {
   let modals: RnfModals;
   let opener: HTMLButtonElement;
 
   beforeEach(() => {
+    // The DOM here has no layout, so CDK would treat every element as hidden and not focus it.
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
+      {},
+    ] as unknown as DOMRectList);
     modals = TestBed.inject(RnfModals);
     opener = document.createElement('button');
     document.body.append(opener);
     opener.focus();
   });
   afterEach(() => {
+    vi.restoreAllMocks();
     document
       .querySelectorAll('.cdk-overlay-container')
       .forEach((e) => e.remove());
@@ -133,5 +170,110 @@ describe('RnfModals (F9.1, S9.1.1)', () => {
     expect(parts[0].querySelector('[rnfModalTitle]')).not.toBeNull();
     expect(parts[1].querySelector('.body')).not.toBeNull();
     expect(parts[2].querySelector('.act')).not.toBeNull();
+  });
+
+  describe('dirty guard (S9.1.3)', () => {
+    const dialogs = (): HTMLElement[] =>
+      Array.from(document.querySelectorAll('[role="dialog"]'));
+    const escape = (el: Element): void => {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          code: 'Escape',
+          bubbles: true,
+        }),
+      );
+    };
+    const button = (label: string): HTMLButtonElement =>
+      Array.from(document.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === label,
+      ) as HTMLButtonElement;
+    const field = (): HTMLInputElement =>
+      document.querySelector('.field') as HTMLInputElement;
+
+    beforeEach(() => {
+      Guarded.dirty = true;
+      Guarded.discard = discardOptions;
+    });
+
+    it('asks before closing; cancel keeps the modal and its input', async () => {
+      modals.open(Guarded);
+      await settle();
+      field().value = 'typed';
+      escape(dialogs()[0]);
+      await settle();
+      expect(Guarded.last.attempts()).toBe(1);
+      expect(dialogs().length).toBe(2);
+      expect(dialogs()[1].textContent).toContain('Discard changes?');
+      button('Keep editing').click();
+      await settle();
+      expect(dialogs().length).toBe(1);
+      expect(field().value).toBe('typed');
+    });
+
+    it('closes the modal when the discard is confirmed', async () => {
+      const ref = modals.open(Guarded);
+      await settle();
+      let result: unknown = 'unset';
+      ref.closed.subscribe((value) => (result = value));
+      escape(dialogs()[0]);
+      await settle();
+      button('Discard').click();
+      await settle();
+      expect(result).toBeUndefined();
+      expect(dialogs().length).toBe(0);
+    });
+
+    it('treats a backdrop press and click like Escape', async () => {
+      modals.open(Guarded);
+      await settle();
+      fire(backdrop(), 'pointerdown');
+      fire(backdrop(), 'click');
+      await settle();
+      expect(Guarded.last.attempts()).toBe(1);
+      expect(dialogs().length).toBe(2);
+    });
+
+    it('opens no second confirm while one is open', async () => {
+      modals.open(Guarded);
+      await settle();
+      escape(dialogs()[0]);
+      await settle();
+      // CDK sends Escape to the topmost dialog (the confirm), so a second dismiss of the modal
+      // itself comes from its own backdrop.
+      const modalBackdrop = document.querySelector(
+        '.cdk-overlay-backdrop',
+      ) as HTMLElement;
+      fire(modalBackdrop, 'pointerdown');
+      fire(modalBackdrop, 'click');
+      await settle();
+      expect(dialogs().length).toBe(2);
+    });
+
+    it('closes at once when not dirty', async () => {
+      Guarded.dirty = false;
+      modals.open(Guarded);
+      await settle();
+      escape(dialogs()[0]);
+      await settle();
+      expect(Guarded.last.attempts()).toBe(0);
+      expect(dialogs().length).toBe(0);
+    });
+
+    it('reports an error when dirty without discard options', async () => {
+      Guarded.discard = undefined;
+      const handleError = vi
+        .spyOn(TestBed.inject(ErrorHandler), 'handleError')
+        .mockImplementation(() => undefined);
+      modals.open(Guarded);
+      await settle();
+      escape(dialogs()[0]);
+      await settle();
+      expect(handleError).toHaveBeenCalledTimes(1);
+      const error = handleError.mock.calls[0][0] as Error;
+      expect(error.message.startsWith('[rn-forge.ng-tailwind]')).toBe(true);
+      expect(error.message).toContain('discard');
+      expect(dialogs().length).toBe(1);
+    });
   });
 });

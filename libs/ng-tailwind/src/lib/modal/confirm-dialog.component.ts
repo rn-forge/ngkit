@@ -1,5 +1,10 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  forwardRef,
+  inject,
+} from '@angular/core';
 import { RnfButton } from '../button/button.component';
 import type { RnfConfirmOptions } from './confirm.service';
 import { RnfModal } from './modal.component';
@@ -8,7 +13,13 @@ import { RnfModalActions, RnfModalTitle } from './modal.directives';
 /** The content `RnfConfirm.ask()` opens. Not part of the public API. */
 @Component({
   selector: 'rnf-confirm-dialog',
-  imports: [RnfModal, RnfModalTitle, RnfModalActions, RnfButton],
+  // forwardRef breaks the cycle RnfModal -> RnfConfirm -> RnfConfirmDialog -> RnfModal.
+  imports: [
+    forwardRef(() => RnfModal),
+    RnfModalTitle,
+    RnfModalActions,
+    RnfButton,
+  ],
   template: `
     <rnf-modal>
       <h2 rnfModalTitle>{{ options.title }}</h2>

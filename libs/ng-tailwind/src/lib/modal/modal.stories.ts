@@ -1,7 +1,8 @@
-import { Component, inject, input } from '@angular/core';
+import { booleanAttribute, Component, inject, input } from '@angular/core';
 import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
 import { DialogRef } from '@angular/cdk/dialog';
 import { RnfButton } from '../button/button.component';
+import type { RnfConfirmOptions } from './confirm.service';
 import { RnfModal } from './modal.component';
 import { RnfModalActions, RnfModalTitle } from './modal.directives';
 import { RnfModals, type RnfModalSize } from './modals.service';
@@ -32,6 +33,32 @@ class DemoModal {
 }
 
 @Component({
+  imports: [RnfModal, RnfModalTitle, RnfModalActions, RnfButton],
+  template: `
+    <rnf-modal [dirty]="true" [discard]="discard">
+      <h2 rnfModalTitle>Edit tags</h2>
+      <p>Press Escape to be asked before the changes are discarded.</p>
+      <div rnfModalActions>
+        <button rnfButton type="button" (click)="ref.close()">Cancel</button>
+        <button rnfButton variant="primary" type="button" (click)="ref.close()">
+          Save
+        </button>
+      </div>
+    </rnf-modal>
+  `,
+})
+class DirtyModal {
+  protected readonly ref = inject(DialogRef);
+  protected readonly discard: RnfConfirmOptions = {
+    title: 'Discard changes?',
+    message: 'Your edits will be lost.',
+    confirmLabel: 'Discard',
+    cancelLabel: 'Keep editing',
+    tone: 'danger',
+  };
+}
+
+@Component({
   selector: 'rnf-story-modal-opener',
   host: { style: 'display: block' },
   imports: [RnfButton],
@@ -46,6 +73,7 @@ class DemoModal {
 })
 class Opener {
   readonly size = input<RnfModalSize>('dialog');
+  readonly dirty = input(false, { transform: booleanAttribute });
   private readonly modals = inject(RnfModals);
 
   constructor() {
@@ -55,7 +83,9 @@ class Opener {
   }
 
   open(): void {
-    this.modals.open(DemoModal, { size: this.size() });
+    const size = this.size();
+    if (this.dirty()) this.modals.open(DirtyModal, { size });
+    else this.modals.open(DemoModal, { size });
   }
 }
 
@@ -76,5 +106,11 @@ export const Dialog: Story = {
 export const Drawer: Story = {
   render: () => ({
     template: '<rnf-story-modal-opener size="drawer" />',
+  }),
+};
+
+export const Dirty: Story = {
+  render: () => ({
+    template: '<rnf-story-modal-opener size="dialog" dirty />',
   }),
 };
