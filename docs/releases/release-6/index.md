@@ -27,7 +27,7 @@ owner approves.
 | -- | -- | -- |
 | [F9.1 — Overlays: modal, drawer and confirm](../../specs/epics/E9-presentation-primitives/F9.1-overlays.md) | E9 | Closed |
 | [F9.2 — Feedback: badges, states, skeleton, progress and toast](../../specs/epics/E9-presentation-primitives/F9.2-feedback.md) | E9 | Closed |
-| [F9.3 — Form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md) | E9 | New |
+| [F9.3 — Form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md) | E9 | Active |
 | [F9.4 — Toolbar, selection chip and tabs](../../specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md) | E9 | New |
 
 <!-- END derived scope -->

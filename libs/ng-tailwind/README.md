@@ -249,6 +249,30 @@ readonly slow = signal(false);
 | `stalled` | boolean attribute; the application says loading is slow | `false` |
 | `stalledLabel` | announced instead of `label` while `stalled`; ignored if empty | none |
 
+### Field
+
+A label, an optional hint and an optional error around one control. Mark the
+control `rnfControl`; the field links the label (`for`), the hint and error
+(`aria-describedby`) and the invalid state (`aria-invalid`) to it. It works with
+any control, with or without forms, and does not style the control.
+
+```ts
+import { RnfControl, RnfField } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-field label="Artist" hint="As on the sleeve" [error]="artistError()">
+  <input rnfControl />
+</rnf-field>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `label` | required; the visible text |  |
+| `hint` | optional help text | none |
+| `error` | the error text; `null` or empty for none | none |
+| `rnfControl` `id` | optional id for the control | generated |
+
 ### Toasts
 
 `RnfToasts` holds the open toasts; `rnf-toast-stack` renders them. Supply the

@@ -20,7 +20,7 @@ Jump to: [E1–E10](#e1e10) · [E11–E20](#e11e20)
 | [E6 — Asynchronous resource](E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
 | [E7 — Theme controller](E7-theme-controller/index.md) | New (deferred) | — | — |
 | [E8 — `@rn-forge/ng-tailwind` package](E8-tailwind-package/index.md) | Closed | 4 Closed | release-2 |
-| [E9 — Presentation primitives](E9-presentation-primitives/index.md) | Active | 5 New · 2 Closed | release-6 |
+| [E9 — Presentation primitives](E9-presentation-primitives/index.md) | Active | 1 Active · 4 New · 2 Closed | release-6 |
 | [E10 — Connected menu](E10-connected-menu/index.md) | New (deferred) | — | — |
 
 ## E11–E20

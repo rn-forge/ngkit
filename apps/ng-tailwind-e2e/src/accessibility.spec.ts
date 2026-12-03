@@ -16,6 +16,7 @@ const stateStories = [
   'components-stateblock--tones',
   'components-emptystate--default',
 ];
+const fieldStories = ['components-field--states'];
 const progressStories = ['components-progressbar--sizes'];
 const skeletonStories = [
   'components-pageskeleton--loading',
@@ -106,6 +107,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(violations).toEqual([]);
       });
     }
+
+    test('every field control has a label', async ({ page }) => {
+      for (const id of fieldStories) {
+        await open(page, id);
+        const { violations } = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withRules(['color-contrast', 'label'])
+          .analyze();
+        expect(violations).toEqual([]);
+      }
+    });
 
     test('each badge tone resolves to its token', async ({ page }) => {
       await open(page, 'components-statusbadge--tones');

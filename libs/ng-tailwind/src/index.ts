@@ -45,3 +45,5 @@ export {
   RnfConfirm,
   type RnfConfirmOptions,
 } from './lib/modal/confirm.service';
+export { RnfControl } from './lib/field/control.directive';
+export { RnfField } from './lib/field/field.component';
