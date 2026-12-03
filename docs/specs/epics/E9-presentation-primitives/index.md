@@ -67,6 +67,9 @@ pinned in the root manifest and the consumer matrix as `ng-bootstrap` pins
 `@angular/cdk`. ADR-0001's wrapper rule keeps the underlying object reachable: a
 modal returns the CDK `DialogRef`.
 
+Both peers are `^22.2.6`, above `@angular/core`'s `^22.0.6`, for the reason in
+[F9.3's Design](F9.3-form-controls.md#design).
+
 ## Further families
 
 The families E9 has listed since 2026-10-24, and where each went:
