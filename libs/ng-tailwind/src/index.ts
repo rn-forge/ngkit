@@ -20,6 +20,10 @@ export {
   RnfStateBlock,
   type RnfStateLive,
 } from './lib/state/state-block.component';
+export {
+  RnfProgressBar,
+  type RnfProgressBarSize,
+} from './lib/progress-bar/progress-bar.component';
 export { RnfModal } from './lib/modal/modal.component';
 export { RnfModalActions, RnfModalTitle } from './lib/modal/modal.directives';
 export {

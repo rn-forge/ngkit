@@ -16,6 +16,7 @@ const stateStories = [
   'components-stateblock--tones',
   'components-emptystate--default',
 ];
+const progressStories = ['components-progressbar--sizes'];
 const modalStories = [
   'components-modal--dialog',
   'components-modal--drawer',
@@ -119,6 +120,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(expected, tone).not.toBe('');
         expect(actual, tone).toBe(expected);
       }
+    });
+
+    test('every progress bar has an accessible name', async ({ page }) => {
+      await open(page, progressStories[0]);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withRules(['aria-progressbar-name'])
+        .analyze();
+      expect(violations).toEqual([]);
     });
 
     test('border-strong and focus reach 3:1 on every surface', async ({
@@ -288,5 +298,18 @@ test.describe('keyboard', () => {
         () => document.activeElement?.closest('a[rnfButton]') ?? null,
       ),
     ).toBeNull();
+  });
+});
+
+test.describe('progress bar in forced colors', () => {
+  test.use({ forcedColors: 'active' });
+
+  test('the track opts out of forced colour adjustment', async ({ page }) => {
+    await open(page, progressStories[0]);
+    const adjust = await page
+      .locator('.rnf-progress')
+      .first()
+      .evaluate((el) => getComputedStyle(el).forcedColorAdjust);
+    expect(adjust).toBe('none');
   });
 });

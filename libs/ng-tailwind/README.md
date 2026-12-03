@@ -196,6 +196,28 @@ import {
 </rnf-empty-state>
 ```
 
+### `rnf-progress-bar`
+
+A native `<progress>` styled from the tokens. A `null` value is indeterminate.
+The `label` is the accessible name only; the component renders no visible text,
+so show your own.
+
+```ts
+import { RnfProgressBar } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-progress-bar [value]="percent()" label="Import" />
+<rnf-progress-bar [value]="null" label="Loading" size="sm" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `value` | required; a number, or `null` for indeterminate |  |
+| `max` | the value that means complete | `100` |
+| `label` | required; the accessible name |  |
+| `size` | `md`, `sm` | `md` |
+
 ### Modal and drawer
 
 `RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred
