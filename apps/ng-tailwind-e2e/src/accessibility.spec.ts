@@ -19,6 +19,7 @@ const stateStories = [
 const fieldStories = ['components-field--states'];
 const autocompleteStory = 'components-autocomplete--default';
 const chipsStory = 'components-chipsinput--default';
+const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];
 const skeletonStories = [
   'components-pageskeleton--loading',
@@ -157,6 +158,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(texts).toHaveCount(4);
       await expect(texts.nth(2)).toHaveText('a');
       await expect(texts.nth(3)).toHaveText('b');
+    });
+
+    test('axe reports no violation in the tri-state field', async ({
+      page,
+    }) => {
+      await open(page, triStateStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
     });
 
     test('each badge tone resolves to its token', async ({ page }) => {

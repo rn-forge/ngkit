@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RnfAutocomplete } from '../autocomplete/autocomplete.component';
 import { RnfControl } from './control.directive';
+import { RnfTriStateField } from '../tri-state/tri-state.component';
 import { RnfField } from './field.component';
 
 @Component({
@@ -38,6 +39,18 @@ class LooseHost {}
   template: `<rnf-field label="Genre"><rnf-autocomplete /></rnf-field>`,
 })
 class AutocompleteFieldHost {}
+
+@Component({
+  imports: [RnfField, RnfControl, RnfTriStateField],
+  template: `
+    <rnf-field label="Artist" hint="Hint">
+      <rnf-tri-state [initial]="{ mixed: ['a', 'b'] }" clearLabel="Clear">
+        <input rnfControl />
+      </rnf-tri-state>
+    </rnf-field>
+  `,
+})
+class TriStateFieldHost {}
 
 describe('RnfField (F9.3, S9.3.1)', () => {
   afterEach(() => TestBed.resetTestingModule());
@@ -126,5 +139,21 @@ describe('RnfField (F9.3, S9.3.1)', () => {
     const inner = el.querySelector('input') as HTMLInputElement;
     expect(inner.id).toMatch(/^rnf-field-/);
     expect(el.querySelector('label')?.getAttribute('for')).toBe(inner.id);
+  });
+
+  it('appends a tri-state values list to the hint in aria-describedby', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [TriStateFieldHost] });
+    const f = TestBed.createComponent(TriStateFieldHost);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const hint = el.querySelector('.rnf-field-hint');
+    const values = el.querySelector('.rnf-tri-state-values');
+    expect(values).not.toBeNull();
+    expect(el.querySelector('input')?.getAttribute('aria-describedby')).toBe(
+      `${hint?.id} ${values?.id}`,
+    );
   });
 });

@@ -344,6 +344,55 @@ import { RnfChipsInput } from '@rn-forge/ng-tailwind';
 | `removeLabel` | required; accessible name of each remove button, described by its chip's text |  |
 | `query` (output) | emits the text the user types |  |
 
+### TriStateField
+
+`rnf-tri-state` wraps a control to edit one field across many records. It is
+`untouched` until the user enters a real value, then `set`; it becomes `delete`
+only through its clear button. A blank value never deletes: clearing the input
+returns it to `untouched`. With `initial: { mixed: [...] }` it lists the
+distinct values and describes the control by that list. Bind the control to
+`draft()` and its changes to `edit()`; use `placeholder()` for the mixed marker.
+
+```ts
+import { RnfTriStateField, type RnfTriState } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-tri-state
+  #ts="rnfTriState"
+  [initial]="{ mixed: ['Miles Davis', 'John Coltrane'] }"
+  [(state)]="artist"
+  mixedLabel="Mixed"
+  clearLabel="Clear">
+  <input
+    rnfControl
+    [value]="ts.draft() ?? ''"
+    (input)="ts.edit($any($event.target).value)"
+    [attr.placeholder]="ts.placeholder()" />
+</rnf-tri-state>
+
+<rnf-tri-state
+  #tags="rnfTriState"
+  [initial]="{ mixed: [['jazz'], ['jazz', 'live']] }"
+  [(state)]="tagState"
+  clearLabel="Clear">
+  <rnf-chips-input
+    removeLabel="Remove"
+    [values]="tags.draft() ?? []"
+    (valuesChange)="tags.edit($event)" />
+</rnf-tri-state>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `initial` | required; `{ value }` or `{ mixed: [...] }` |  |
+| `state` | two-way; `{ state: 'untouched' }`, `{ state: 'set', value }` or `{ state: 'delete' }` | `untouched` |
+| `mixedLabel` | `placeholder()` while mixed and untouched | none |
+| `clearLabel` | required; the clear button's text |  |
+| `isBlank` | whether an edit counts as blank | empty, `null`, `''`, `[]` |
+| `equals` | value equality | `Object.is`, element-wise for arrays |
+| `format` | how a mixed value is listed | `String`, arrays joined with `, ` |
+
 ### Toasts
 
 `RnfToasts` holds the open toasts; `rnf-toast-stack` renders them. Supply the

@@ -24,6 +24,15 @@ export interface RnfFieldContext {
 export const RNF_FIELD = new InjectionToken<RnfFieldContext>('RNF_FIELD');
 
 /**
+ * An extra element id a wrapper (such as `rnf-tri-state`) adds to its control's
+ * `aria-describedby`, after the field's hint and error ids. Internal.
+ * @internal
+ */
+export const RNF_CONTROL_DESCRIPTION = new InjectionToken<
+  Signal<string | null>
+>('RNF_CONTROL_DESCRIPTION');
+
+/**
  * Marks the control an `rnf-field` labels. Inside a field it binds the control's `id`,
  * `aria-describedby` (the hint and error that are present) and `aria-invalid` (while the
  * field has an error); outside a field it binds only `id`, and only when one is given.
@@ -42,6 +51,9 @@ export class RnfControl {
   readonly id = input<string>();
 
   private readonly field = inject(RNF_FIELD, { optional: true });
+  private readonly description = inject(RNF_CONTROL_DESCRIPTION, {
+    optional: true,
+  });
 
   constructor() {
     const field = this.field;
@@ -59,10 +71,10 @@ export class RnfControl {
 
   protected readonly describedBy = computed(() => {
     const field = this.field;
-    if (!field) return null;
     const ids = [
-      field.hasHint() ? `${field.baseId}-hint` : null,
-      field.hasError() ? `${field.baseId}-error` : null,
+      field?.hasHint() ? `${field.baseId}-hint` : null,
+      field?.hasError() ? `${field.baseId}-error` : null,
+      this.description?.() ?? null,
     ].filter((id) => id !== null);
     return ids.length ? ids.join(' ') : null;
   });
