@@ -19,6 +19,7 @@ const stateStories = [
 const fieldStories = ['components-field--states'];
 const autocompleteStory = 'components-autocomplete--default';
 const chipsStory = 'components-chipsinput--default';
+const toolbarStory = 'components-toolbar--default';
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];
 const skeletonStories = [
@@ -158,6 +159,40 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(texts).toHaveCount(4);
       await expect(texts.nth(2)).toHaveText('a');
       await expect(texts.nth(3)).toHaveText('b');
+    });
+
+    test('axe reports no violation in the toolbar', async ({ page }) => {
+      await open(page, toolbarStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('the toolbar moves focus from the keyboard', async ({ page }) => {
+      await open(page, toolbarStory);
+      const items = page.locator('rnf-toolbar button');
+      await page.keyboard.press('Tab');
+      await expect(items.nth(0)).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await expect(items.nth(2)).toBeFocused();
+      await page.keyboard.press('End');
+      await expect(items.nth(3)).toBeFocused();
+      await page.keyboard.press('Home');
+      await expect(items.nth(0)).toBeFocused();
+      await expect(items.nth(0)).toHaveAttribute('tabindex', '0');
+      await expect(items.nth(3)).toHaveAttribute('tabindex', '-1');
+      // The story has nothing after the toolbar, so add a stop for Tab to land on.
+      await page.evaluate(() => {
+        const after = document.createElement('button');
+        after.id = 'after-toolbar';
+        after.textContent = 'After';
+        document.querySelector('rnf-toolbar')?.after(after);
+      });
+      await page.keyboard.press('Tab');
+      await expect(page.locator('#after-toolbar')).toBeFocused();
     });
 
     test('axe reports no violation in the tri-state field', async ({

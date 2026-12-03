@@ -393,6 +393,42 @@ import { RnfTriStateField, type RnfTriState } from '@rn-forge/ng-tailwind';
 | `equals` | value equality | `Object.is`, element-wise for arrays |
 | `format` | how a mixed value is listed | `String`, arrays joined with `, ` |
 
+### Toolbar
+
+A row of controls with one tab stop, built on `@angular/aria`'s toolbar. Tab
+enters at the first item; the arrow keys, Home and End move between the
+`rnfToolbarItem` controls. Wrap a group of items in `rnfToolbarEnd` to push it
+to the end. The toolbar has no border, background or padding.
+
+```ts
+import {
+  RnfToolbar,
+  RnfToolbarEnd,
+  RnfToolbarItem,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-toolbar ariaLabel="Track actions">
+  <button rnfButton rnfToolbarItem>Edit</button>
+  <button rnfButton rnfToolbarItem>Tag</button>
+  <div rnfToolbarEnd>
+    <button rnfButton rnfToolbarItem>Export</button>
+  </div>
+</rnf-toolbar>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `ariaLabel` | required; the toolbar's accessible name |  |
+| `orientation` | `'horizontal'` or `'vertical'` | `'horizontal'` |
+| `disabled` | disables the toolbar | `false` |
+
+| Property | Meaning | Default |
+| -- | -- | -- |
+| `--rnf-toolbar-gap` | space between items | `0.5rem` |
+| `--rnf-toolbar-wrap` | the `flex-wrap` value | `wrap` |
+
 ### Toasts
 
 `RnfToasts` holds the open toasts; `rnf-toast-stack` renders them. Supply the

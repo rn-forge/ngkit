@@ -33,7 +33,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 6 — Presentation primitives](../releases/release-6/index.md) | in progress | 1 New · 3 Closed |
+| [Release 6 — Presentation primitives](../releases/release-6/index.md) | in progress | 1 Active · 3 Closed |
 | [Release 5](../releases/release-5/index.md) | shipped (2026-11-20) | 9 Closed |
 | [Release 4](../releases/release-4/index.md) | shipped (2026-11-18) | 4 Closed |
 | [Release 3](../releases/release-3/index.md) | shipped (2026-11-14) | 5 Closed · 1 Removed |

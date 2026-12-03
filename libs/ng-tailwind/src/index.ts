@@ -57,3 +57,8 @@ export {
   type RnfTriState,
   type RnfTriStateInitial,
 } from './lib/tri-state/tri-state.component';
+export { RnfToolbar } from './lib/toolbar/toolbar.component';
+export {
+  RnfToolbarEnd,
+  RnfToolbarItem,
+} from './lib/toolbar/toolbar.directives';
