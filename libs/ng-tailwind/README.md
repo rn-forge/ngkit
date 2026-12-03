@@ -218,6 +218,37 @@ import { RnfProgressBar } from '@rn-forge/ng-tailwind';
 | `label` | required; the accessible name |  |
 | `size` | `md`, `sm` | `md` |
 
+### `rnf-page-skeleton`
+
+Placeholder bars for a loading page, hidden from assistive technology and never
+animated, with one status element that announces `label` and switches to
+`stalledLabel` while `stalled` is set. The component has no timer: pass
+`stalled` from your own timing.
+
+```ts
+import { RnfPageSkeleton } from '@rn-forge/ng-tailwind';
+```
+
+```ts
+// Set by the application, for example from a timer started when loading begins.
+readonly slow = signal(false);
+```
+
+```html
+<rnf-page-skeleton
+  [lines]="6"
+  label="Loading tracks"
+  [stalled]="slow()"
+  stalledLabel="Still working…" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `lines` | number of placeholder bars | `3` |
+| `label` | required; announced while loading |  |
+| `stalled` | boolean attribute; the application says loading is slow | `false` |
+| `stalledLabel` | announced instead of `label` while `stalled`; ignored if empty | none |
+
 ### Modal and drawer
 
 `RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred

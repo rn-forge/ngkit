@@ -24,6 +24,7 @@ export {
   RnfProgressBar,
   type RnfProgressBarSize,
 } from './lib/progress-bar/progress-bar.component';
+export { RnfPageSkeleton } from './lib/page-skeleton/page-skeleton.component';
 export { RnfModal } from './lib/modal/modal.component';
 export { RnfModalActions, RnfModalTitle } from './lib/modal/modal.directives';
 export {

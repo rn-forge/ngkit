@@ -17,6 +17,10 @@ const stateStories = [
   'components-emptystate--default',
 ];
 const progressStories = ['components-progressbar--sizes'];
+const skeletonStories = [
+  'components-pageskeleton--loading',
+  'components-pageskeleton--stalled',
+];
 const modalStories = [
   'components-modal--dialog',
   'components-modal--drawer',
@@ -311,5 +315,27 @@ test.describe('progress bar in forced colors', () => {
       .first()
       .evaluate((el) => getComputedStyle(el).forcedColorAdjust);
     expect(adjust).toBe('none');
+  });
+});
+
+test.describe('page skeleton without reduced motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('no line animates or transitions', async ({ page }) => {
+    await open(page, skeletonStories[0]);
+    const styles = await page.locator('.rnf-skeleton-line').evaluateAll((els) =>
+      els.map((el) => {
+        const style = getComputedStyle(el);
+        return {
+          animation: style.animationName,
+          transition: style.transitionDuration,
+        };
+      }),
+    );
+    expect(styles.length).toBeGreaterThan(0);
+    for (const style of styles) {
+      expect(style.animation).toBe('none');
+      expect(style.transition).toBe('0s');
+    }
   });
 });

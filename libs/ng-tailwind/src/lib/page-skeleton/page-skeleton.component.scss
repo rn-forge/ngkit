@@ -1,0 +1,36 @@
+@layer rnf {
+  :host {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-family: var(--rnf-font-ui);
+  }
+
+  .rnf-skeleton-line {
+    display: block;
+    block-size: 0.75rem;
+    border-radius: var(--rnf-radius);
+    background-color: var(--rnf-surface-2);
+  }
+
+  .rnf-skeleton-line:nth-of-type(3n) {
+    inline-size: 80%;
+  }
+
+  .rnf-skeleton-line:last-of-type {
+    inline-size: 60%;
+  }
+
+  .rnf-skeleton-status {
+    margin-block-start: 0.25rem;
+    color: var(--rnf-text-muted);
+    font-size: var(--rnf-text-sm);
+  }
+
+  @media (forced-colors: active) {
+    .rnf-skeleton-line {
+      forced-color-adjust: none;
+      background-color: GrayText;
+    }
+  }
+}
