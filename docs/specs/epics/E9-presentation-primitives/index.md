@@ -26,7 +26,7 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.5 — ThemeToggle](F9.5-theme-toggle.md) | New | deferred | 1 New |
 | [F9.6 — Command palette](F9.6-command-palette.md) | New | release-6 | 1 New |
 | [F9.7 — File drop zone](F9.7-file-drop.md) | New | deferred | 1 New |
-| [F9.8 — Command registry](F9.8-command-registry.md) | Active | release-6 | 2 New |
+| [F9.8 — Command registry](F9.8-command-registry.md) | Active | release-6 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 
