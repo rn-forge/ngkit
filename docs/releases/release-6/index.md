@@ -33,7 +33,7 @@ owner approves.
 | [F9.2 — Feedback: badges, states, skeleton, progress and toast](../../specs/epics/E9-presentation-primitives/F9.2-feedback.md) | E9 | Closed |
 | [F9.3 — Form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md) | E9 | Closed |
 | [F9.4 — Toolbar, selection chip and tabs](../../specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md) | E9 | Closed |
-| [F9.6 — Command palette](../../specs/epics/E9-presentation-primitives/F9.6-command-palette.md) | E9 | New |
+| [F9.6 — Command palette](../../specs/epics/E9-presentation-primitives/F9.6-command-palette.md) | E9 | Active |
 | [F9.8 — Command registry](../../specs/epics/E9-presentation-primitives/F9.8-command-registry.md) | E9 | Closed |
 
 <!-- END derived scope -->
@@ -46,13 +46,14 @@ owner approves.
 - F9.6 and the command registry, moved from E12's F12.8 to E9 as F9.8, join
   Release 6 before it is tagged; the palette searches an application's layout
   and static content, and `@rn-forge/ng` gains `tinykeys` as a dependency for
-  key bindings (owner decision, 2026-12-04).
+  key bindings (owner decision, 2026-12-04). `@rn-forge/ng-tailwind` takes
+  `@rn-forge/ng` as a peer for the registry (owner decision, 2026-12-04).
 
 ## Breaking changes
 
 None expected: every component and the registry are additive. `ng-tailwind`
-gains `@angular/cdk` and `@angular/aria` as peers, which a consumer installs on
-upgrading; the release notes say so.
+gains `@angular/cdk`, `@angular/aria` and `@rn-forge/ng` as peers, which a
+consumer installs on upgrading; the release notes say so.
 
 ## Progress
 
