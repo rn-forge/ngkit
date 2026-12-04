@@ -46,8 +46,8 @@ release notes say so.
 
 ## Progress
 
-Started 2026-12-03 on `feature/release-6`. F9.1–F9.4 closed 2026-12-03; the
-release is not yet cut.
+Started 2026-12-03 on `feature/release-6`. F9.1–F9.4 closed 2026-12-03. The
+release was cut as `v0.7.0` (`task version -- minor` on `feature/release-6`).
 
 ## Commits
 

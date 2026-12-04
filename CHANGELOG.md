@@ -1,3 +1,32 @@
+## 0.7.0 (2026-12-04)
+
+Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4) to
+`@rn-forge/ng-tailwind`. Every component is additive; `@rn-forge/ng` and
+`@rn-forge/ng-bootstrap` are unchanged.
+
+### 🚀 Features
+
+- `@rn-forge/ng-tailwind`: overlays. `RnfModals.open` opens a modal or a
+  right-hand drawer (`RnfModal`, `RnfModalTitle`, `RnfModalActions`), with an
+  unsaved-changes guard (`dirty`, `discard`). `RnfConfirm.ask` opens a confirm
+  dialog.
+- `@rn-forge/ng-tailwind`: feedback. `RnfStatusBadge`, `RnfStateBlock` and
+  `RnfEmptyState`, `RnfPageSkeleton`, `RnfProgressBar`, and toasts
+  (`provideRnfToasts`, `RnfToasts`, `RnfToastStack`), all toned by the shared
+  `RnfTone`.
+- `@rn-forge/ng-tailwind`: form controls. `RnfField` with `RnfControl` (label,
+  hint and error wiring), `RnfAutocomplete`, `RnfChipsInput` and
+  `RnfTriStateField`.
+- `@rn-forge/ng-tailwind`: `RnfToolbar` (`RnfToolbarItem`, `RnfToolbarEnd`),
+  `RnfSelectionChip`, and tabs (`RnfTabs`, `RnfTabList`, `RnfTab`,
+  `RnfTabPanel`, `RnfTabContent`).
+
+### ⬆️ Upgrading
+
+- `@rn-forge/ng-tailwind` now has peer dependencies on `@angular/aria` and
+  `@angular/cdk` `^22.2.6`; install them, at the same version, when upgrading.
+  The `@angular/core` floor stays `^22.0.6`.
+
 ## 0.6.0 (2026-11-20)
 
 Release 5 simplifies ngkit (E19) without changing its public imports or wire
