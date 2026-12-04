@@ -10,7 +10,8 @@
 form controls and tabs, in that order.
 
 Small presentation components for `ng-tailwind`, one component family per
-feature.
+feature. [F9.8](F9.8-command-registry.md) is the exception: the command
+palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 
 [Back to the board](../../index.md)
 
@@ -23,8 +24,9 @@ feature.
 | [F9.3 — Form controls](F9.3-form-controls.md) | Closed | release-6 | 4 Closed |
 | [F9.4 — Toolbar, selection chip and tabs](F9.4-toolbar-selection-and-tabs.md) | Closed | release-6 | 3 Closed |
 | [F9.5 — ThemeToggle](F9.5-theme-toggle.md) | New | deferred | 1 New |
-| [F9.6 — Command palette](F9.6-command-palette.md) | New | deferred | 1 New |
+| [F9.6 — Command palette](F9.6-command-palette.md) | New | release-6 | 1 New |
 | [F9.7 — File drop zone](F9.7-file-drop.md) | New | deferred | 1 New |
+| [F9.8 — Command registry](F9.8-command-registry.md) | Active | release-6 | 2 New |
 
 <!-- END derived features -->
 
@@ -137,7 +139,7 @@ three or more sites in one:
 | -- | -- |
 | App shell and nav rail | A sidebar with sections, icons, `aria-current`, badges and a footer in two, a top bar with brand and status pills in the third; one sidebar collapses to an icon rail and then to bottom tabs, with a skip link. |
 | PageHeader, Breadcrumb | Title, eyebrow or meta, actions and status in all three; a breadcrumb `<ol>` with `aria-current` in one. |
-| Command palette | The renderer over [F12.8](../E12-on-demand-features/index.md#f128-commandregistry)'s registry, with a free-text fallback action; the surveyed palette had no focus trap or active descendant. Now [F9.6](F9.6-command-palette.md). |
+| Command palette | The renderer over a headless command registry, with a free-text fallback action; the surveyed palette had no focus trap or active descendant. Now [F9.6](F9.6-command-palette.md) over [F9.8](F9.8-command-registry.md). |
 | Table styling | A sticky uppercase header, separators, hover and selected rows, right-aligned numbers and an empty row in all three; one splits header and body into two tables to keep the header over CDK virtual scroll. |
 | Sortable header | A header button rendering `aria-sort` and an arrow from [F12.4](../E12-on-demand-features/index.md#f124-client-side-collection-query)'s `SortState`, in four tables of one application. |
 | Segmented control | Single-choice chip groups and a view toggle in two applications, one without arrow keys, one without `aria-pressed`, one icon-only without labels. |

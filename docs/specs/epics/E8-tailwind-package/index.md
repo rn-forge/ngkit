@@ -140,8 +140,8 @@ The component patterns the survey found beyond the button are recorded on
 elaborated. Headless findings fall to existing work: server-sent progress to
 [E15](../E15-event-stream/index.md), error envelopes to
 [E14](../E14-problem-client/index.md), keyboard shortcuts and the command
-palette to [F12.8](../E12-on-demand-features/index.md#f128-commandregistry),
-sort state and range selection to
+palette to [F9.8](../E9-presentation-primitives/F9.8-command-registry.md), sort
+state and range selection to
 [F12.4](../E12-on-demand-features/index.md#f124-client-side-collection-query),
 loading states to [E6](../E6-asynchronous-resource/index.md).
 

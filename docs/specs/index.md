@@ -33,7 +33,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 6 — Presentation primitives](../releases/release-6/index.md) | in progress | 4 Closed |
+| [Release 6 — Presentation primitives](../releases/release-6/index.md) | in progress | 1 Active · 1 New · 4 Closed |
 | [Release 5](../releases/release-5/index.md) | shipped (2026-11-20) | 9 Closed |
 | [Release 4](../releases/release-4/index.md) | shipped (2026-11-18) | 4 Closed |
 | [Release 3](../releases/release-3/index.md) | shipped (2026-11-14) | 5 Closed · 1 Removed |
@@ -51,9 +51,9 @@ Features with no Iteration, by State and epic.
 | [E5 — Session client auth](epics/E5-session-client-auth/index.md) | [F5.5](epics/E5-session-client-auth/F5.5-situational-client-extensions.md) | Per feature; see the epic. |
 | [E6 — Asynchronous resource](epics/E6-asynchronous-resource/index.md) | [F6.2](epics/E6-asynchronous-resource/F6.2-keep-previous.md) | Per feature; see the epic. |
 | [E7 — Theme controller](epics/E7-theme-controller/index.md) | — | the owner schedules it |
-| [E9 — Presentation primitives](epics/E9-presentation-primitives/index.md) | [F9.5](epics/E9-presentation-primitives/F9.5-theme-toggle.md), [F9.6](epics/E9-presentation-primitives/F9.6-command-palette.md), [F9.7](epics/E9-presentation-primitives/F9.7-file-drop.md) | Per feature; see the epic. |
+| [E9 — Presentation primitives](epics/E9-presentation-primitives/index.md) | [F9.5](epics/E9-presentation-primitives/F9.5-theme-toggle.md), [F9.7](epics/E9-presentation-primitives/F9.7-file-drop.md) | Per feature; see the epic. |
 | [E10 — Connected menu](epics/E10-connected-menu/index.md) | — | [E8](epics/E8-tailwind-package/index.md) is done and the owner schedules it |
-| [E12 — On-demand features](epics/E12-on-demand-features/index.md) | F12.1, F12.2, F12.3, F12.4, F12.5, F12.6, F12.7, F12.8, F12.9, F12.10, F12.11, F12.12 | the row's trigger occurs |
+| [E12 — On-demand features](epics/E12-on-demand-features/index.md) | F12.1, F12.2, F12.3, F12.4, F12.5, F12.6, F12.7, F12.9, F12.10, F12.11, F12.12 | the row's trigger occurs |
 | [E18 — npm publishing and independent versions](epics/E18-npm-publishing-and-independent-versions/index.md) | — | F17.2 is merged into `main`, and kiln's findings on node-lib release are met: per-package tags and independent release, an npm release mode with provenance, and SBOM and attestation steps |
 | [E20 — Virtual data grid](epics/E20-data-grid/index.md) | — | [F12.4](epics/E12-on-demand-features/index.md#f124-client-side-collection-query)'s sort state is done, E9's F9.2 is done, and the owner schedules it |
 
