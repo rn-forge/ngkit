@@ -26,6 +26,7 @@
     "ngx-quill": "^31.0.1",
     "quill": "^2.0.3",
     "rxjs": "~7.8.2",
+    "tinykeys": "^4.0.1",
     "uuid": "^14.0.3"
   },
   "devDependencies": {
