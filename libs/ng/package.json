@@ -13,7 +13,8 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "content-disposition": "^3.0.0"
+    "content-disposition": "^3.0.0",
+    "tinykeys": "^4.0.1"
   },
   "devDependencies": {
     "@angular/common": "^22.2.5",

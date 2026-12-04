@@ -34,7 +34,7 @@ owner approves.
 | [F9.3 — Form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md) | E9 | Closed |
 | [F9.4 — Toolbar, selection chip and tabs](../../specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md) | E9 | Closed |
 | [F9.6 — Command palette](../../specs/epics/E9-presentation-primitives/F9.6-command-palette.md) | E9 | New |
-| [F9.8 — Command registry](../../specs/epics/E9-presentation-primitives/F9.8-command-registry.md) | E9 | Active |
+| [F9.8 — Command registry](../../specs/epics/E9-presentation-primitives/F9.8-command-registry.md) | E9 | Closed |
 
 <!-- END derived scope -->
 

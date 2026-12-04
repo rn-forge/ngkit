@@ -1,4 +1,5 @@
 // external imports
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   computed,
   DestroyRef,
@@ -7,9 +8,11 @@ import {
   Injectable,
   InjectionToken,
   makeEnvironmentProviders,
+  PLATFORM_ID,
   signal,
   Signal,
 } from '@angular/core';
+import { createKeybindingsHandler } from 'tinykeys';
 
 // internal imports
 import { RNF_BROWSER_STORAGE } from './core.services';
@@ -29,9 +32,9 @@ export interface Command {
   readonly icon?: string;
   /** Extra words that match a query but are not shown. */
   readonly keywords?: readonly string[];
-  /** Key binding in tinykeys syntax; stored only, bound by a later story. */
+  /** Key binding in tinykeys syntax, for example `'$mod+k'`; runs the command through `run`. */
   readonly shortcut?: string;
-  /** Whether the shortcut fires in an editable element; stored only. */
+  /** Whether the shortcut fires while focus is in an editable element. Default false. */
   readonly allowInEditable?: boolean;
   /** Read at match and run time; false hides and blocks the command. */
   readonly enabled?: () => boolean;
@@ -84,6 +87,48 @@ function words(s: string): string[] {
 }
 
 const DEFAULT_RECENT_LIMIT = 5;
+const EDITABLE = 'input, textarea, select, [contenteditable]';
+
+interface ShortcutBinding {
+  readonly shortcut: string;
+  readonly handler: () => void;
+  readonly allowInEditable: boolean;
+}
+
+const MODIFIERS: Readonly<Record<string, readonly [string, string]>> = {
+  $mod: ['⌘', 'Ctrl'],
+  Meta: ['⌘', 'Meta'],
+  Control: ['⌃', 'Ctrl'],
+  Alt: ['⌥', 'Alt'],
+  Shift: ['⇧', 'Shift'],
+};
+
+/**
+ * Renders a tinykeys binding for display: `'$mod+Shift+k'` becomes `'⌘⇧K'` on
+ * macOS and `'Ctrl+Shift+K'` elsewhere. Presses separated by spaces stay
+ * separated by one space.
+ */
+export function formatShortcut(
+  shortcut: string,
+  mac: boolean = /Mac|iPod|iPhone|iPad/.test(
+    globalThis.navigator?.platform ?? '',
+  ),
+): string {
+  return shortcut
+    .trim()
+    .split(/\s+/)
+    .map((press) => {
+      const parts = press.split('+').map((part) => {
+        const mod = MODIFIERS[part];
+        if (mod) {
+          return mod[mac ? 0 : 1];
+        }
+        return part.length === 1 ? part.toUpperCase() : part;
+      });
+      return parts.join(mac ? '' : '+');
+    })
+    .join(' ');
+}
 
 /**
  * Holds an application's commands, matches a query against them and runs them.
@@ -107,6 +152,38 @@ export class CommandRegistry {
     [],
   );
   private readonly recentIds = signal<readonly string[]>([]);
+  private readonly shortcuts = signal<readonly ShortcutBinding[]>([]);
+
+  private readonly handler = computed(() => {
+    const map: Record<string, (event: KeyboardEvent) => void> = {};
+    const bindings: ShortcutBinding[] = [
+      ...this.commands()
+        .filter((c) => c.shortcut)
+        .map((c) => ({
+          shortcut: c.shortcut as string,
+          handler: () => void this.run(c.id),
+          allowInEditable: c.allowInEditable ?? false,
+        })),
+      ...this.shortcuts(),
+    ];
+    for (const b of bindings) {
+      map[b.shortcut] = (event) => {
+        const target = event.target;
+        if (
+          !b.allowInEditable &&
+          target instanceof Element &&
+          target.matches(EDITABLE)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        b.handler();
+      };
+    }
+    return createKeybindingsHandler(map, {
+      ignore: (e) => e.repeat || e.isComposing,
+    });
+  });
 
   /** Effective commands (the later of two duplicate ids), in registration order. */
   readonly commands: Signal<readonly Command[]> = computed(() => {
@@ -124,6 +201,13 @@ export class CommandRegistry {
   );
 
   constructor() {
+    const win = inject(DOCUMENT).defaultView;
+    const destroyRef = inject(DestroyRef);
+    if (isPlatformBrowser(inject(PLATFORM_ID)) && win) {
+      const listener = (event: KeyboardEvent): void => this.handler()(event);
+      win.addEventListener('keydown', listener);
+      destroyRef.onDestroy(() => win.removeEventListener('keydown', listener));
+    }
     const key = this.options.recent?.storageKey;
     if (key && this.storage) {
       try {
@@ -149,6 +233,30 @@ export class CommandRegistry {
     this.entries.update((list) => [...list, ...added]);
     const unregister = (): void => {
       this.entries.update((list) => list.filter((e) => !added.includes(e)));
+    };
+    destroyRef?.onDestroy(unregister);
+    return unregister;
+  }
+
+  /**
+   * Binds a tinykeys shortcut to a handler; returns an idempotent unregister
+   * function. With a DestroyRef the binding is also removed when it is
+   * destroyed. A later binding of the same shortcut wins.
+   */
+  registerShortcut(
+    shortcut: string,
+    handler: () => void,
+    options?: { allowInEditable?: boolean },
+    destroyRef?: DestroyRef,
+  ): () => void {
+    const binding: ShortcutBinding = {
+      shortcut,
+      handler,
+      allowInEditable: options?.allowInEditable ?? false,
+    };
+    this.shortcuts.update((list) => [...list, binding]);
+    const unregister = (): void => {
+      this.shortcuts.update((list) => list.filter((b) => b !== binding));
     };
     destroyRef?.onDestroy(unregister);
     return unregister;

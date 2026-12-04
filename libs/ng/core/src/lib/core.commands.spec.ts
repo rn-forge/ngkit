@@ -3,6 +3,7 @@ import {
   createEnvironmentInjector,
   DestroyRef,
   EnvironmentInjector,
+  PLATFORM_ID,
   signal,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -12,6 +13,7 @@ import {
   Command,
   CommandRegistry,
   CommandRegistryOptions,
+  formatShortcut,
   provideCommandRegistry,
   RNF_COMMAND_REGISTRY_OPTIONS,
 } from './core.commands';
@@ -295,5 +297,127 @@ describe('CommandRegistry', () => {
         RNF_COMMAND_REGISTRY_OPTIONS,
       );
     });
+  });
+});
+
+function press(
+  target: Element,
+  key: string,
+  init: KeyboardEventInit = {},
+): void {
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key,
+      code: `Key${key.toUpperCase()}`,
+      bubbles: true,
+      ...init,
+    }),
+  );
+}
+
+describe('CommandRegistry shortcuts', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  it('runs a command on its shortcut, not when disabled, and records recent', () => {
+    const r = setup({ recent: { group: 'Recent' } });
+    const run = vi.fn();
+    const on = signal(true);
+    r.register([cmd('k', { shortcut: '$mod+k', run, enabled: () => on() })]);
+    press(document.body, 'k', { ctrlKey: true });
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(ids(r.match(signal(''))()[0].commands)).toEqual(['k']);
+    expect(r.match(signal(''))()[0].group).toBe('Recent');
+    on.set(false);
+    press(document.body, 'k', { ctrlKey: true });
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores editable targets unless allowed', () => {
+    const r = setup();
+    const run = vi.fn();
+    const allowed = vi.fn();
+    r.register([
+      cmd('k', { shortcut: '$mod+k', run }),
+      cmd('j', { shortcut: '$mod+j', run: allowed, allowInEditable: true }),
+    ]);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    press(input, 'k', { ctrlKey: true });
+    expect(run).not.toHaveBeenCalled();
+    press(input, 'j', { ctrlKey: true });
+    expect(allowed).toHaveBeenCalledTimes(1);
+  });
+
+  it('registerShortcut binds until unregistered or destroyed', () => {
+    const r = setup();
+    const h = vi.fn();
+    const off = r.registerShortcut('$mod+j', h);
+    press(document.body, 'j', { ctrlKey: true });
+    expect(h).toHaveBeenCalledTimes(1);
+    off();
+    off();
+    press(document.body, 'j', { ctrlKey: true });
+    expect(h).toHaveBeenCalledTimes(1);
+
+    const injector = createEnvironmentInjector(
+      [],
+      TestBed.inject(EnvironmentInjector),
+    );
+    const h2 = vi.fn();
+    r.registerShortcut('$mod+m', h2, undefined, injector.get(DestroyRef));
+    press(document.body, 'm', { ctrlKey: true });
+    expect(h2).toHaveBeenCalledTimes(1);
+    injector.destroy();
+    press(document.body, 'm', { ctrlKey: true });
+    expect(h2).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the later of two identical bindings win', () => {
+    const r = setup();
+    const first = vi.fn();
+    const second = vi.fn();
+    r.registerShortcut('$mod+j', first);
+    r.registerShortcut('$mod+j', second);
+    press(document.body, 'j', { ctrlKey: true });
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
+  it('attaches one keydown listener and removes it on destroy', () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
+    const r = setup();
+    r.registerShortcut('$mod+a', () => undefined);
+    r.registerShortcut('$mod+b', () => undefined);
+    r.register([cmd('c', { shortcut: '$mod+c' })]);
+    const added = add.mock.calls.filter((c) => c[0] === 'keydown');
+    expect(added).toHaveLength(1);
+    TestBed.resetTestingModule();
+    expect(remove).toHaveBeenCalledWith('keydown', added[0][1]);
+  });
+
+  it('attaches nothing on the server', () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+    TestBed.inject(CommandRegistry).registerShortcut('$mod+a', () => undefined);
+    expect(add.mock.calls.filter((c) => c[0] === 'keydown')).toHaveLength(0);
+  });
+});
+
+describe('formatShortcut', () => {
+  it('renders macOS and other platforms', () => {
+    expect(formatShortcut('$mod+Shift+k', true)).toBe('⌘⇧K');
+    expect(formatShortcut('$mod+Shift+k', false)).toBe('Ctrl+Shift+K');
+    expect(formatShortcut('Alt+ArrowUp', true)).toBe('⌥ArrowUp');
+    expect(formatShortcut('g i', false)).toBe('G I');
+  });
+
+  it('is exported from the barrel', () => {
+    expect(entry.formatShortcut).toBe(formatShortcut);
   });
 });

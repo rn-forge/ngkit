@@ -5,7 +5,8 @@
     "^lodash-es$",
     "^build-url-ts$",
     "^content-disposition$",
-    "^jwt-decode$"
+    "^jwt-decode$",
+    "^tinykeys$"
   ],
   "lib": {
     "entryFile": "src/index.ts"
