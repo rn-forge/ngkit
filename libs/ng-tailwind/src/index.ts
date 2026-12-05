@@ -68,3 +68,8 @@ export { RnfTabList } from './lib/tabs/tab-list.component';
 export { RnfTab } from './lib/tabs/tab.component';
 export { RnfTabPanel } from './lib/tabs/tab-panel.component';
 export { RnfTabContent } from './lib/tabs/tab-content.directive';
+export { RnfCommandPalette } from './lib/command-palette/command-palette.component';
+export {
+  RnfCommandIcon,
+  RnfCommandPaletteTrigger,
+} from './lib/command-palette/command-palette.directives';

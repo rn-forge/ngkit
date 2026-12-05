@@ -28,6 +28,10 @@ const skeletonStories = [
   'components-pageskeleton--loading',
   'components-pageskeleton--stalled',
 ];
+const paletteStories = [
+  'components-commandpalette--default',
+  'components-commandpalette--with-fallback',
+];
 const modalStories = [
   'components-modal--dialog',
   'components-modal--drawer',
@@ -113,6 +117,45 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(violations).toEqual([]);
       });
     }
+
+    for (const id of paletteStories) {
+      test(`axe reports no violation in the open command palette: ${id}`, async ({
+        page,
+      }) => {
+        await open(page, id);
+        await page.locator('[data-test="open"]').click();
+        await page.locator('[role="dialog"]').waitFor();
+        const { violations } = await new AxeBuilder({ page })
+          .include('.cdk-overlay-container')
+          .withTags(['wcag2a', 'wcag2aa'])
+          .analyze();
+        expect(violations).toEqual([]);
+      });
+    }
+
+    test('the command palette runs a command from the keyboard', async ({
+      page,
+    }) => {
+      await open(page, paletteStories[0]);
+      await page.locator('[data-test="open"]').focus();
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.locator('[role="dialog"]').waitFor();
+      await page.keyboard.type('sett');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+      await expect(page.locator('[data-test="ran"]')).toHaveText('Settings');
+      await expect(page.locator('[data-test="open"]')).toBeFocused();
+    });
+
+    test('the command palette fills a narrow viewport', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 640 });
+      await open(page, paletteStories[0]);
+      await page.locator('[data-test="open"]').click();
+      const box = await page.locator('[role="dialog"]').boundingBox();
+      expect(box?.width).toBe(360);
+      expect(box?.height).toBe(640);
+    });
 
     test('every field control has a label', async ({ page }) => {
       for (const id of fieldStories) {

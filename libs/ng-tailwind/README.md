@@ -12,11 +12,12 @@ Angular app works without it. The package sets no preflight, reset, font,
 pnpm add @rn-forge/ng-tailwind
 ```
 
-`@angular/core`, `@angular/cdk` and `@angular/aria` are peers. `@angular/cdk`
-and `@angular/aria` are at `^22.2.6`, above core's `^22.0.6`, because the
-autocomplete is built on `@angular/aria`'s combobox, which the library is built
-and tested against at 22.2. `tailwindcss` (`^4`) is an optional peer, needed
-only for the bridge.
+`@angular/core`, `@angular/cdk`, `@angular/aria` and `@rn-forge/ng` are peers
+(`@rn-forge/ng` supplies the command registry behind the command palette).
+`@angular/cdk` and `@angular/aria` are at `^22.2.6`, above core's `^22.0.6`,
+because the autocomplete is built on `@angular/aria`'s combobox, which the
+library is built and tested against at 22.2. `tailwindcss` (`^4`) is an optional
+peer, needed only for the bridge.
 
 ## Plain Angular app
 
@@ -618,6 +619,46 @@ on a yes. `dirty` without `discard` throws an error that Angular's
   ...
 </rnf-modal>
 ```
+
+### Command palette
+
+`rnf-command-palette` is a dialog with a search field and grouped results over
+`CommandRegistry` from `@rn-forge/ng/core`. It renders nothing in place; a
+shortcut (`openShortcut`, default `$mod+k`, `''` for none), a trigger button or
+`open()` opens it. Register the commands on the registry; the palette matches,
+groups and runs them.
+
+```ts
+import {
+  RnfCommandIcon,
+  RnfCommandPalette,
+  RnfCommandPaletteTrigger,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-command-palette #palette
+  ariaLabel="Command palette" placeholder="Search pages and actions"
+  emptyText="No matches"
+  [fallbackLabel]="q => 'Search for “' + q + '”'" (fallback)="search($event)">
+  <ng-template rnfCommandIcon let-command><app-icon [name]="command.icon" /></ng-template>
+</rnf-command-palette>
+<button rnfButton [rnfCommandPaletteTrigger]="palette">Search…</button>
+```
+
+| Input or output | Meaning |
+| -- | -- |
+| `ariaLabel`, `placeholder` | required; the dialog's name and the field's placeholder and name |
+| `emptyText` | shown in a polite live region when nothing matches and there is no fallback |
+| `fallbackLabel` | `(query) => string`; with it, text that matches nothing is one option |
+| `(fallback)` | emits the typed text when the fallback option is chosen |
+| `openShortcut` | a tinykeys binding, allowed while typing in a field; default `$mod+k` |
+
+`rnfCommandPaletteTrigger` on a `button` opens the palette and sets
+`aria-haspopup="dialog"` and `aria-keyshortcuts`. The `rnfCommandIcon` template
+receives the command as `$implicit`. Choosing a command closes the palette,
+restores focus, then runs the command through the registry. The component ships
+no text: every string is an input.
 
 ### Confirm dialog
 

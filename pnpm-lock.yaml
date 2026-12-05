@@ -508,6 +508,10 @@ importers:
       tailwindcss:
         specifier: ^4
         version: 4.3.5
+    devDependencies:
+      '@rn-forge/ng':
+        specifier: workspace:^
+        version: link:../ng
 
   tools/ng-plugin:
     devDependencies:

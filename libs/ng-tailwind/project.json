@@ -36,10 +36,12 @@
     },
     "pack": {},
     "verify-dist": {},
-    "verify-consumer": {},
+    "verify-consumer": {
+      "dependsOn": ["pack", "^pack"]
+    },
     "consumer-fixture": {
       "executor": "nx:run-commands",
-      "dependsOn": ["pack"],
+      "dependsOn": ["pack", "^pack"],
       "inputs": [
         "default",
         "^default",
