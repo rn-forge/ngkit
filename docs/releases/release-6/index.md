@@ -59,7 +59,8 @@ consumer installs on upgrading; the release notes say so.
 
 Started 2026-12-03 on `feature/release-6`. F9.1–F9.4 closed 2026-12-03. The
 release was cut as `v0.7.0` (`task version -- minor` on `feature/release-6`).
-F9.8 and F9.6 were added on 2026-12-04, before the tag, under the same version.
+F9.8 and F9.6 were added on 2026-12-04, before the tag, under the same version,
+and closed the same day.
 
 ## Commits
 
