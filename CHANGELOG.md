@@ -1,8 +1,8 @@
 ## 0.7.0 (2026-12-04)
 
-Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4) to
-`@rn-forge/ng-tailwind`. Every component is additive; `@rn-forge/ng` and
-`@rn-forge/ng-bootstrap` are unchanged.
+Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4,
+F9.6) to `@rn-forge/ng-tailwind`, and a headless command registry (F9.8) to
+`@rn-forge/ng`. Everything is additive; `@rn-forge/ng-bootstrap` is unchanged.
 
 ### 🚀 Features
 
@@ -20,12 +20,25 @@ Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4) t
 - `@rn-forge/ng-tailwind`: `RnfToolbar` (`RnfToolbarItem`, `RnfToolbarEnd`),
   `RnfSelectionChip`, and tabs (`RnfTabs`, `RnfTabList`, `RnfTab`,
   `RnfTabPanel`, `RnfTabContent`).
+- `@rn-forge/ng/core`: `CommandRegistry` (`provideCommandRegistry`), a headless
+  registry of an application's navigation, actions and static pages: scoped
+  registration, multi-word matching that ignores case and accents, group
+  order, opt-in recent commands, keyboard shortcuts through `tinykeys`
+  (`registerShortcut`) and `formatShortcut` for display.
+- `@rn-forge/ng-tailwind`: a command palette over that registry
+  (`RnfCommandPalette`, `RnfCommandPaletteTrigger`, `RnfCommandIcon`), opened
+  by ⌘K or Ctrl-K or a trigger button, with a free-text fallback the
+  application handles.
 
 ### ⬆️ Upgrading
 
 - `@rn-forge/ng-tailwind` now has peer dependencies on `@angular/aria` and
   `@angular/cdk` `^22.2.6`; install them, at the same version, when upgrading.
   The `@angular/core` floor stays `^22.0.6`.
+- `@rn-forge/ng-tailwind` now also has a peer dependency on `@rn-forge/ng` (for
+  the command palette), which brings its own peers, including
+  `@angular/router`.
+- `@rn-forge/ng` gains `tinykeys` as a dependency.
 
 ## 0.6.0 (2026-11-20)
 
