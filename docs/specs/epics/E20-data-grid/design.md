@@ -124,14 +124,17 @@ rendered rows and sets neither.
 
 ## Rendering structure
 
-Open; [S20.1.2](F20.1-decisions.md#s2012-rendering-structure) settles it into an
-ADR. The choice is a `<table>` or a div with `role="grid"` laid out with CSS
-grid. The CDK table cannot be virtualised, and a translated `<table>` body loses
-the sticky header.
+A div with `role="grid"`, its header and rows laid out with CSS grid from one
+shared `grid-template-columns`; the header stays sticky by offsetting its `top`
+by the rendered start index ([ADR-0010](../../../adr/ADR-0010.md)). The CDK
+table cannot be virtualised.
 
 ## Performance gate
 
-Pass when at most 5% of frames exceed 16.7 ms, under these conditions:
+Pass when at most 5% of frames exceed 20 ms (a dropped frame at 60 Hz; headless
+Chromium reports on-time frames as 16.7 or 16.8 ms, so a 16.7 ms threshold
+counts them, per [ADR-0010](../../../adr/ADR-0010.md#background)), under these
+conditions:
 
 - a production build;
 - 12,000 rows from a fake token-paged source in 100-row pages;

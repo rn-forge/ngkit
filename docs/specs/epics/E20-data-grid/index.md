@@ -15,7 +15,7 @@ largest piece and carries a performance gate.
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F20.1 — Grid decisions](F20.1-decisions.md) | Active | release-6 | 1 New · 1 Closed |
+| [F20.1 — Grid decisions](F20.1-decisions.md) | Closed | release-6 | 2 Closed |
 | [F20.2 — Headless grid controller in ng/data](F20.2-headless-controller.md) | Closed | release-6 | 4 Closed |
 | [F20.3 — Grid renderer](F20.3-grid-renderer.md) | New | release-6 | 4 New |
 | [F20.4 — Column manager](F20.4-column-manager.md) | New | release-6 | 1 New |
@@ -49,8 +49,8 @@ the split.
   [survey](../E9-presentation-primitives/index.md#survey-2026-10-24): a sticky
   header kept over virtual scroll, separators, hover and selected rows,
   end-aligned numbers.
-- **Performance gate**: at most 5% of frames over 16.7 ms under the conditions
-  in the [design](design.md#performance-gate), measured by a benchmark page.
+- **Performance gate**: at most 5% of frames over 20 ms under the conditions in
+  the [design](design.md#performance-gate), measured by a benchmark page.
 
 ## Non-goals
 
