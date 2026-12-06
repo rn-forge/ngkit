@@ -176,6 +176,12 @@ nav:
               - ngkit simplification — review and proposed design: specs/epics/E19-ngkit-simplification/design.md
           - E20 — Virtual data grid:
               - specs/epics/E20-data-grid/index.md
+              - F20.1 — Grid decisions: specs/epics/E20-data-grid/F20.1-decisions.md
+              - F20.2 — Headless grid controller in ng/data: specs/epics/E20-data-grid/F20.2-headless-controller.md
+              - F20.3 — Grid renderer: specs/epics/E20-data-grid/F20.3-grid-renderer.md
+              - F20.4 — Column manager: specs/epics/E20-data-grid/F20.4-column-manager.md
+              - F20.5 — Performance gate, harness and docs: specs/epics/E20-data-grid/F20.5-gate-harness-docs.md
+              - E20 — Design: specs/epics/E20-data-grid/design.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md
