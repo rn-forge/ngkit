@@ -45,6 +45,12 @@
     }
   }
 
+  .rnf-grid-row:focus-visible,
+  .rnf-grid-table:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+    outline-offset: -2px;
+  }
+
   .rnf-grid-row-selected,
   .rnf-grid-row-selected:hover {
     background-color: var(--rnf-grid-row-selected);

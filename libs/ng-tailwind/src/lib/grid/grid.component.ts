@@ -4,6 +4,7 @@ import {
   CdkVirtualScrollViewport,
 } from '@angular/cdk/scrolling';
 import {
+  afterEveryRender,
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
@@ -15,12 +16,14 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import {
   ariaSort,
+  createFocusedRow,
   reconcileColumns,
   sortDirection,
   toggleSortState,
@@ -80,6 +83,8 @@ type Item<T> = T | typeof LOADER;
     '[style.--rnf-grid-columns]': 'template()',
     '[style.--rnf-grid-start]': 'start()',
     '(keydown)': 'onKeydown($event)',
+    '(focusin)': 'onFocusin()',
+    '(focusout)': 'onFocusout($event)',
   },
   template: `
     @if (banner(); as b) {
@@ -92,8 +97,17 @@ type Item<T> = T | typeof LOADER;
       #viewport
       class="rnf-grid-viewport"
       [itemSize]="rowHeight()">
-      <div role="grid" class="rnf-grid-table">
-        <div role="row" class="rnf-grid-header" #header>
+      <div
+        role="grid"
+        class="rnf-grid-table"
+        #grid
+        [attr.tabindex]="gridTabindex()"
+        [attr.aria-rowcount]="ariaRowCount()"
+        [attr.aria-multiselectable]="
+          selection()?.mode === 'multi' ? 'true' : null
+        "
+        (focus)="onGridFocus()">
+        <div role="row" class="rnf-grid-header" aria-rowindex="1" #header>
           @if (checkColumn()) {
             <div role="columnheader" class="rnf-grid-cell rnf-grid-check-cell">
               <input
@@ -141,11 +155,15 @@ type Item<T> = T | typeof LOADER;
             @if (isLoader(item)) {
               <div role="row" class="rnf-grid-row rnf-grid-loader"></div>
             } @else {
-              <!-- Keyboard row focus and activation arrive in S20.3.3 (ADR-0009). -->
-              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+              <!-- Keys are handled on the host (ADR-0009), so the row itself has no key handler. -->
+              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
               <div
                 role="row"
                 class="rnf-grid-row"
+                [attr.data-row-index]="i"
+                [attr.aria-rowindex]="i + 2"
+                [attr.aria-selected]="ariaSelected(item)"
+                [attr.tabindex]="i === focus().index() ? 0 : -1"
                 [class.rnf-grid-row-selected]="isSelected(item)"
                 (mousedown)="onMousedown($event)"
                 (click)="onRowClick($event, i)">
@@ -214,6 +232,8 @@ export class RnfGrid<T, K> {
   readonly sortCycle = input<'tri' | 'bi'>('tri');
   /** The selection model; its `mode` decides what a click and the checkbox column do. */
   readonly selection = input<GridSelectionModel<T, K>>();
+  /** Enter on the focused row. */
+  readonly rowActivate = output<{ readonly row: T; readonly index: number }>();
 
   protected readonly labels = LABELS;
 
@@ -221,9 +241,29 @@ export class RnfGrid<T, K> {
   private readonly viewport = viewChild.required(CdkVirtualScrollViewport);
   private readonly header =
     viewChild.required<ElementRef<HTMLElement>>('header');
+  private readonly gridEl = viewChild.required<ElementRef<HTMLElement>>('grid');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private hadFocus = false;
+  private pendingFocus: number | null = null;
 
   protected readonly rowHeight = signal(FALLBACK_ROW_HEIGHT);
   private readonly range = signal({ start: 0, end: 0 });
+  /** The owned row focus, rebuilt when the list changes. */
+  protected readonly focus = computed(() => createFocusedRow(this.list()));
+  private readonly focusRendered = computed(() => {
+    const index = this.focus().index();
+    const { start, end } = this.range();
+    return index >= start && index < end;
+  });
+  protected readonly gridTabindex = computed(() =>
+    this.focusRendered() ? -1 : 0,
+  );
+  protected readonly ariaRowCount = computed(() => {
+    const list = this.list();
+    const total = list.totalSize();
+    if (total !== undefined) return total + 1;
+    return list.hasMore() ? -1 : list.rows().length + 1;
+  });
   protected readonly start = computed(
     () => this.range().start * this.rowHeight(),
   );
@@ -310,11 +350,27 @@ export class RnfGrid<T, K> {
     afterNextRender(() => {
       const measured = this.header().nativeElement.offsetHeight;
       this.rowHeight.set(measured > 0 ? measured : FALLBACK_ROW_HEIGHT);
+      this.range.set(this.viewport().getRenderedRange());
       const sub = this.viewport().renderedRangeStream.subscribe((range) =>
         this.range.set(range),
       );
       destroyRef.onDestroy(() => sub.unsubscribe());
     });
+    afterEveryRender(() => {
+      this.syncCellControls();
+      this.focusPending();
+      this.restoreFocus();
+    });
+    const doc = this.host.nativeElement.ownerDocument;
+    const onPointerDown = (event: Event) => {
+      if (!this.host.nativeElement.contains(event.target as Node)) {
+        this.hadFocus = false;
+      }
+    };
+    doc.addEventListener('pointerdown', onPointerDown, true);
+    destroyRef.onDestroy(() =>
+      doc.removeEventListener('pointerdown', onPointerDown, true),
+    );
     effect(() => {
       const sort = this.sort();
       const list = this.list();
@@ -355,9 +411,13 @@ export class RnfGrid<T, K> {
   }
 
   protected onRowClick(event: MouseEvent, index: number): void {
+    this.focus().focus(index);
+    const target = event.target as Element | null;
+    if (!target?.closest('button, a, input, select, textarea')) {
+      (event.currentTarget as HTMLElement).focus();
+    }
     const selection = this.selection();
     if (!selection || selection.mode === 'none') return;
-    const target = event.target as Element | null;
     if (target?.closest('button, a, input')) return;
     selection.click(index, {
       toggle: event.metaKey || event.ctrlKey,
@@ -378,21 +438,153 @@ export class RnfGrid<T, K> {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (isTextTarget(target)) return;
     const selection = this.selection();
-    if (selection?.mode !== 'multi') return;
-    if (event.key.toLowerCase() !== 'a' || !(event.metaKey || event.ctrlKey)) {
+    if (event.key.toLowerCase() === 'a' && (event.metaKey || event.ctrlKey)) {
+      if (selection?.mode !== 'multi') return;
+      event.preventDefault();
+      selection.selectLoaded();
       return;
     }
-    const target = event.target as HTMLElement | null;
-    if (
-      target?.tagName === 'TEXTAREA' ||
-      target?.isContentEditable ||
-      (target instanceof HTMLInputElement && target.type !== 'checkbox')
-    ) {
-      return;
+    if (event.altKey || event.metaKey) return;
+    if (target?.closest('.rnf-grid-header, .rnf-grid-banner')) return;
+    const focus = this.focus();
+    const page = Math.max(
+      1,
+      Math.floor(this.viewport().getViewportSize() / this.rowHeight()),
+    );
+    switch (event.key) {
+      case 'ArrowDown':
+        focus.move(1);
+        break;
+      case 'ArrowUp':
+        focus.move(-1);
+        break;
+      case 'Home':
+        focus.first();
+        break;
+      case 'End':
+        focus.last();
+        break;
+      case 'PageDown':
+        focus.move(page);
+        break;
+      case 'PageUp':
+        focus.move(-page);
+        break;
+      case 'Enter':
+      case ' ':
+        // A control inside the row keeps its own Enter and Space.
+        if (target?.closest('button, a, input, select, textarea')) return;
+        this.onActivateKey(event);
+        return;
+      default:
+        return;
     }
     event.preventDefault();
-    selection.selectLoaded();
+    this.revealFocused();
+  }
+
+  private onActivateKey(event: KeyboardEvent): void {
+    const index = this.focus().index();
+    if (index < 0) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.rowActivate.emit({ row: this.list().rows()[index], index });
+      return;
+    }
+    const selection = this.selection();
+    if (!selection || selection.mode === 'none') return;
+    event.preventDefault();
+    if (selection.mode === 'multi') selection.toggle(index);
+    else selection.click(index, { toggle: false, range: false });
+  }
+
+  /** Scrolls the focused row in when it is not rendered, then moves DOM focus to it. */
+  private revealFocused(): void {
+    const index = this.focus().index();
+    if (index < 0) return;
+    if (this.isRendered(index) && this.focusRowElement(index)) return;
+    if (!this.isRendered(index)) this.viewport().scrollToIndex(index);
+    this.pendingFocus = index;
+  }
+
+  /** Moves DOM focus to the row a key moved to once the viewport has rendered it. */
+  private focusPending(): void {
+    const index = this.pendingFocus;
+    if (index === null) return;
+    if (index !== this.focus().index() || this.focusRowElement(index)) {
+      this.pendingFocus = null;
+    }
+  }
+
+  private isRendered(index: number): boolean {
+    const { start, end } = this.range();
+    return index >= start && index < end;
+  }
+
+  private focusRowElement(index: number): boolean {
+    const row = this.host.nativeElement.querySelector<HTMLElement>(
+      `[data-row-index="${index}"]`,
+    );
+    row?.focus();
+    return row !== null;
+  }
+
+  protected onGridFocus(): void {
+    const focus = this.focus();
+    if (focus.index() >= 0) return;
+    focus.first();
+    const index = focus.index();
+    if (index >= 0 && this.isRendered(index)) this.focusRowElement(index);
+  }
+
+  protected onFocusin(): void {
+    this.hadFocus = true;
+  }
+
+  protected onFocusout(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    // A removed focused row blurs with no related target, which is not the user leaving;
+    // a pointer press outside the host clears the flag instead.
+    if (next && !this.host.nativeElement.contains(next)) this.hadFocus = false;
+  }
+
+  /** Focus fell to the document when a scroll destroyed the focused row: take it back. */
+  private restoreFocus(): void {
+    const host = this.host.nativeElement;
+    if (
+      this.hadFocus &&
+      document.hasFocus() &&
+      !host.contains(document.activeElement)
+    ) {
+      this.gridEl().nativeElement.focus({ preventScroll: true });
+    }
+  }
+
+  /** Cell controls are tab stops only in the focused row. */
+  private syncCellControls(): void {
+    const focused = this.focus().index();
+    const rows =
+      this.host.nativeElement.querySelectorAll<HTMLElement>('[data-row-index]');
+    for (const row of Array.from(rows)) {
+      const isFocused = Number(row.dataset['rowIndex']) === focused;
+      for (const control of Array.from(
+        row.querySelectorAll<HTMLElement>(CELL_CONTROLS),
+      )) {
+        if (isFocused) control.removeAttribute('tabindex');
+        else if (control.getAttribute('tabindex') !== '-1') {
+          control.setAttribute('tabindex', '-1');
+        }
+      }
+    }
+  }
+
+  protected ariaSelected(row: T): 'true' | 'false' | null {
+    const selection = this.selection();
+    if (!selection || selection.mode === 'none') return null;
+    return selection.isSelected(row) ? 'true' : 'false';
   }
 
   protected isLoader(item: Item<T>): item is typeof LOADER {
@@ -406,6 +598,18 @@ export class RnfGrid<T, K> {
   protected text(row: T, id: string): string {
     return String((row as Record<string, unknown>)[id] ?? '');
   }
+}
+
+const CELL_CONTROLS = 'button, a[href], input, select, textarea, [tabindex]';
+
+/** A target that types text: Ctrl+A and the row keys leave it alone. */
+function isTextTarget(target: HTMLElement | null): boolean {
+  return (
+    target?.tagName === 'TEXTAREA' ||
+    target?.tagName === 'SELECT' ||
+    !!target?.isContentEditable ||
+    (target instanceof HTMLInputElement && target.type !== 'checkbox')
+  );
 }
 
 function sameSort(a: readonly SortState[], b: readonly SortState[]): boolean {

@@ -45,4 +45,53 @@ test.describe('grid', () => {
     expect(tops.header).toBe(tops.viewport);
     expect(await page.locator('[role=row]').count()).toBeLessThan(100);
   });
+
+  test('Tab, End and Home move row focus over the loaded rows', async ({
+    page,
+  }) => {
+    await page.goto(`/iframe.html?id=${storyId}&viewMode=story`);
+    await page.locator('[role=gridcell]').first().waitFor();
+    // Header sort buttons come first in the tab order, then the grid's one stop.
+    for (let i = 0; i < 10; i++) {
+      await page.keyboard.press('Tab');
+      if (
+        await page
+          .locator('[role=row][data-row-index="0"]')
+          .evaluate((el) => el === document.activeElement)
+      )
+        break;
+    }
+    await expect(page.locator('[role=row][data-row-index="0"]')).toBeFocused();
+
+    await page.keyboard.press('End');
+    // The last loaded row is far past the rendered window; the next page may already
+    // be loading, so only the jump and the DOM focus are asserted.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Number(document.activeElement?.getAttribute('data-row-index') ?? -1),
+        ),
+      )
+      .toBeGreaterThan(50);
+
+    await page.keyboard.press('Home');
+    await expect(page.locator('[role=row][data-row-index="0"]')).toBeFocused();
+  });
+
+  test('keys work from the grid element after a scroll destroys the focused row', async ({
+    page,
+  }) => {
+    await page.goto(`/iframe.html?id=${storyId}&viewMode=story`);
+    await page.locator('[role=gridcell]').first().waitFor();
+    await page.locator('[role=row][data-row-index="3"]').click();
+    await expect(page.locator('[role=row][data-row-index="3"]')).toBeFocused();
+
+    await page.locator('cdk-virtual-scroll-viewport').evaluate((el) => {
+      el.scrollTop = 3000;
+    });
+    await expect(page.locator('[role=grid]')).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('[role=row][data-row-index="4"]')).toBeFocused();
+  });
 });

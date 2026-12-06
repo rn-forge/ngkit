@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   createGridSelection,
@@ -115,6 +116,7 @@ class MoreHost {
       [(sort)]="sort"
       [sortCycle]="cycle()"
       [selection]="selection()"
+      (rowActivate)="activated.push($event)"
       style="height: 300px">
       <rnf-grid-column id="id" header="ID" sortable />
       <rnf-grid-column id="name" header="Name" sortKey="name" sortable />
@@ -132,6 +134,7 @@ class SortHost {
     undefined,
   );
   readonly buttonClicks = signal(0);
+  readonly activated: { row: Row; index: number }[] = [];
 }
 
 @Component({
@@ -309,11 +312,246 @@ describe('RnfGrid', () => {
     expect(rows[1].classList).toContain('rnf-grid-row-selected');
   });
 
-  it('sets no aria-rowcount, row tabindex or aria-sort on non-sortable headers', async () => {
+  it('sets no aria-sort on non-sortable headers', async () => {
     const { el } = await mount(Host);
-    expect(el.querySelector('[aria-rowcount]')).toBeNull();
     expect(el.querySelector('[aria-sort]')).toBeNull();
-    expect(el.querySelector('[tabindex]')).toBeNull();
+  });
+
+  describe('keyboard and ARIA', () => {
+    beforeAll(() => {
+      // jsdom has no Element.scrollTo, which the CDK viewport calls.
+      HTMLElement.prototype.scrollTo ??= () => undefined;
+    });
+    /** Spies scrollToIndex and renders the rows around the index, as a scroll would. */
+    const spyScroll = (fixture: ComponentFixture<unknown>) => {
+      const viewport = fixture.debugElement.query(
+        (d) => d.nativeElement.localName === 'cdk-virtual-scroll-viewport',
+      ).componentInstance as CdkVirtualScrollViewport;
+      return {
+        viewport,
+        spy: vi.spyOn(viewport, 'scrollToIndex').mockImplementation((i) =>
+          viewport.setRenderedRange({
+            start: Math.max(0, i - 5),
+            end: i + 1,
+          }),
+        ),
+      };
+    };
+    const gridEl = (el: HTMLElement) =>
+      el.querySelector('[role=grid]') as HTMLElement;
+    const focusedIndex = (el: HTMLElement) => {
+      const row = el.querySelector('[role=rowgroup] [tabindex="0"]');
+      return row ? Number(row.getAttribute('data-row-index')) : -1;
+    };
+    const press = (
+      target: Element,
+      key: string,
+      init: KeyboardEventInit = {},
+    ) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const focusGrid = async (
+      fixture: ComponentFixture<unknown>,
+      el: HTMLElement,
+    ) => {
+      gridEl(el).focus();
+      await settle(fixture);
+    };
+
+    it('has one tab stop: the grid until focused, then row 0', async () => {
+      const { fixture, el } = await mountSort('single');
+      expect(gridEl(el).getAttribute('tabindex')).toBe('0');
+      expect(bodyRows(el).some((r) => r.getAttribute('tabindex') === '0')).toBe(
+        false,
+      );
+      expect(bodyRows(el)[0].getAttribute('tabindex')).toBe('-1');
+      await focusGrid(fixture, el);
+      expect(bodyRows(el)[0].getAttribute('tabindex')).toBe('0');
+      expect(document.activeElement).toBe(bodyRows(el)[0]);
+      expect(gridEl(el).getAttribute('tabindex')).toBe('-1');
+      expect(bodyRows(el)[0].getAttribute('data-row-index')).toBe('0');
+    });
+
+    it('moves the focused row with the arrow, Home, End and paging keys', async () => {
+      const { fixture, el } = await mountSort('single');
+      const { viewport } = spyScroll(fixture);
+      vi.spyOn(viewport, 'getViewportSize').mockReturnValue(160);
+      await focusGrid(fixture, el);
+      const at = async (key: string, init: KeyboardEventInit = {}) => {
+        const event = press(document.activeElement as Element, key, init);
+        await settle(fixture);
+        expect(event.defaultPrevented).toBe(true);
+        return focusedIndex(el);
+      };
+      expect(await at('ArrowDown')).toBe(1);
+      expect(await at('ArrowDown')).toBe(2);
+      expect(await at('ArrowUp')).toBe(1);
+      expect(await at('PageDown')).toBe(6);
+      expect(await at('PageUp')).toBe(1);
+      expect(await at('Home')).toBe(0);
+      expect(await at('End', { ctrlKey: true })).toBe(29);
+      expect(await at('Home', { ctrlKey: true })).toBe(0);
+      expect(document.activeElement?.getAttribute('data-row-index')).toBe('0');
+    });
+
+    it('scrolls a row outside the rendered range in', async () => {
+      const { fixture, el } = await mountSort('single');
+      const { spy } = spyScroll(fixture);
+      await focusGrid(fixture, el);
+      const rendered = bodyRows(el).length;
+      expect(rendered).toBeLessThan(30);
+      press(document.activeElement as Element, 'End');
+      await settle(fixture);
+      expect(spy).toHaveBeenCalledWith(29);
+    });
+
+    it('emits rowActivate on Enter and selects on Space by mode', async () => {
+      const multi = await mountSort('multi');
+      await focusGrid(multi.fixture, multi.el);
+      press(document.activeElement as Element, 'ArrowDown');
+      await settle(multi.fixture);
+      press(document.activeElement as Element, 'Enter');
+      expect(multi.host.activated).toEqual([
+        { row: multi.host.list().rows()[1], index: 1 },
+      ]);
+      const space = press(document.activeElement as Element, ' ');
+      expect(space.defaultPrevented).toBe(true);
+      expect(multi.selection?.count()).toBe(1);
+      press(document.activeElement as Element, ' ');
+      expect(multi.selection?.count()).toBe(0);
+
+      const single = await mountSort('single');
+      await focusGrid(single.fixture, single.el);
+      press(document.activeElement as Element, ' ');
+      expect(single.selection?.count()).toBe(1);
+      press(document.activeElement as Element, ' ');
+      expect(single.selection?.count()).toBe(0);
+
+      const none = await mountSort('none');
+      await focusGrid(none.fixture, none.el);
+      press(document.activeElement as Element, ' ');
+      expect(none.selection?.count()).toBe(0);
+    });
+
+    it('keeps cell controls out of the tab order outside the focused row', async () => {
+      const fixture = TestBed.createComponent(ButtonHost);
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      const buttons = () =>
+        Array.from(el.querySelectorAll<HTMLElement>('button.inner'));
+      const boxes = () =>
+        bodyRows(el).map(
+          (r) => r.querySelector('.rnf-grid-check') as HTMLElement,
+        );
+      expect(buttons()[0].getAttribute('tabindex')).toBe('-1');
+      expect(boxes()[0].getAttribute('tabindex')).toBe('-1');
+      await focusGrid(fixture, el);
+      expect(buttons()[0].hasAttribute('tabindex')).toBe(false);
+      expect(boxes()[0].hasAttribute('tabindex')).toBe(false);
+      expect(buttons()[1].getAttribute('tabindex')).toBe('-1');
+      expect(boxes()[1].getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('ignores keys typed in a header sort button or the banner button', async () => {
+      const { fixture, el } = await mountSort('multi', () =>
+        makeList(1000, 100),
+      );
+      await focusGrid(fixture, el);
+      const before = focusedIndex(el);
+      const header = press(sortButton(el, 1), 'ArrowDown');
+      expect(header.defaultPrevented).toBe(false);
+      const select = press(sortButton(el, 1), ' ');
+      expect(select.defaultPrevented).toBe(false);
+      press(el.querySelector('rnf-grid') as Element, 'a', { ctrlKey: true });
+      await settle(fixture);
+      const banner = el.querySelector('.rnf-grid-banner button') as HTMLElement;
+      expect(banner).not.toBeNull();
+      expect(press(banner, 'ArrowDown').defaultPrevented).toBe(false);
+      expect(press(banner, 'Enter').defaultPrevented).toBe(false);
+      expect(focusedIndex(el)).toBe(before);
+    });
+
+    it('sets aria-rowcount, aria-rowindex and aria-multiselectable', async () => {
+      const all = await mountSort('multi');
+      expect(gridEl(all.el).getAttribute('aria-rowcount')).toBe('31');
+      expect(gridEl(all.el).getAttribute('aria-multiselectable')).toBe('true');
+      expect(
+        all.el
+          .querySelector('[role=grid] > [role=row]')
+          ?.getAttribute('aria-rowindex'),
+      ).toBe('1');
+      expect(bodyRows(all.el)[0].getAttribute('aria-rowindex')).toBe('2');
+      expect(bodyRows(all.el)[3].getAttribute('aria-rowindex')).toBe('5');
+
+      const paged = await mountSort('single', () => makeList(1000, 100));
+      expect(gridEl(paged.el).getAttribute('aria-rowcount')).toBe('1001');
+      expect(gridEl(paged.el).hasAttribute('aria-multiselectable')).toBe(false);
+
+      const unknown = await mountSort('single', () =>
+        createWindowedList<Row, number>(
+          {
+            // The first page has no total and more follows; the second never arrives.
+            load: (request) =>
+              ({
+                subscribe: (observer: {
+                  next: (page: GridPage<Row>) => void;
+                }) => {
+                  if (request.pageToken === undefined) {
+                    observer.next({
+                      items: makeRows(3),
+                      nextPageToken: '3',
+                    });
+                  }
+                  return { unsubscribe: () => undefined };
+                },
+              }) as unknown as ReturnType<GridSource<Row>['load']>,
+          },
+          { rowId: (r) => r.id, pageSize: 3 },
+        ),
+      );
+      const unknownEl = unknown.el;
+      expect(unknown.host.list().totalSize()).toBeUndefined();
+      expect(gridEl(unknownEl).getAttribute('aria-rowcount')).toBe('-1');
+      const loader = unknownEl.querySelector('.rnf-grid-loader') as HTMLElement;
+      expect(loader.hasAttribute('aria-rowindex')).toBe(false);
+      expect(loader.hasAttribute('aria-selected')).toBe(false);
+    });
+
+    it('sets aria-selected per row in single and multi mode only', async () => {
+      const multi = await mountSort('multi');
+      multi.selection?.toggle(1);
+      await settle(multi.fixture);
+      expect(bodyRows(multi.el)[0].getAttribute('aria-selected')).toBe('false');
+      expect(bodyRows(multi.el)[1].getAttribute('aria-selected')).toBe('true');
+      const single = await mountSort('single');
+      expect(bodyRows(single.el)[0].getAttribute('aria-selected')).toBe(
+        'false',
+      );
+      const none = await mountSort('none');
+      expect(bodyRows(none.el)[0].hasAttribute('aria-selected')).toBe(false);
+      const bare = await mountSort(null);
+      expect(bodyRows(bare.el)[0].hasAttribute('aria-selected')).toBe(false);
+      expect(gridEl(bare.el).hasAttribute('aria-multiselectable')).toBe(false);
+    });
+
+    it('focuses a row on click', async () => {
+      const { fixture, el } = await mountSort('none');
+      click(bodyRows(el)[3]);
+      await settle(fixture);
+      expect(focusedIndex(el)).toBe(3);
+      expect(document.activeElement).toBe(bodyRows(el)[3]);
+      const bare = await mountSort(null);
+      click(bodyRows(bare.el)[2]);
+      await settle(bare.fixture);
+      expect(focusedIndex(bare.el)).toBe(2);
+    });
   });
 
   describe('sort', () => {

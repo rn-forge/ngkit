@@ -558,6 +558,7 @@ import {
 | `rnf-grid` | `sort` | two-way; `SortState[]`; a value set from outside is applied to the list |
 | `rnf-grid` | `sortCycle` | `'tri'` (asc, desc, none; default) or `'bi'` (asc, desc) |
 | `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do |
+| `rnf-grid` | `rowActivate` | output; `{ row, index }` when Enter is pressed on the focused row |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
 | `rnf-grid-column` | `header` | the header text |
 | `rnf-grid-column` | `align` | `'start'`, `'end'` or `'center'` |
@@ -576,6 +577,17 @@ replaces); a click on a button, link or input inside a cell does not select. In
 select-all-loaded header checkbox, ⌘A or Ctrl+A selects the loaded rows, and a
 banner offers "Select all N matching" while more rows exist, then "Clear
 selection".
+
+The grid owns row focus with one tab stop after the sort buttons: Tab lands on
+the focused row (row 0 the first time), and controls inside other rows are out
+of the tab order. Arrow Up and Down move one row, Home and End (also with Ctrl)
+go to the first and last loaded row, Page Up and Page Down move a viewport; a
+row outside the rendered window is scrolled in. Enter emits `rowActivate`; Space
+toggles the row in `multi` mode and selects it in `single` mode. Keys typed in
+text fields, the header or the banner are left alone. The grid element sets
+`aria-rowcount` (the total plus the header row, or `-1` while the total is
+unknown and more pages exist) and `aria-multiselectable` in `multi` mode; rows
+set `aria-rowindex` and, with a selection, `aria-selected`.
 
 | Token | Default |
 | -- | -- |
