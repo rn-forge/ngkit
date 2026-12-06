@@ -23,7 +23,7 @@ approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F20.1 — Grid decisions](../../specs/epics/E20-data-grid/F20.1-decisions.md) | E20 | New |
+| [F20.1 — Grid decisions](../../specs/epics/E20-data-grid/F20.1-decisions.md) | E20 | Active |
 | [F20.2 — Headless grid controller in ng/data](../../specs/epics/E20-data-grid/F20.2-headless-controller.md) | E20 | Active |
 | [F20.3 — Grid renderer](../../specs/epics/E20-data-grid/F20.3-grid-renderer.md) | E20 | New |
 | [F20.4 — Column manager](../../specs/epics/E20-data-grid/F20.4-column-manager.md) | E20 | New |

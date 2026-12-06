@@ -113,13 +113,14 @@ Cell and header templates have a typed context guard.
 
 ## Accessibility
 
-Open; [S20.1.1](F20.1-decisions.md#s2011-focus-and-aria-under-virtual-scroll)
-settles it into an ADR. `@angular/aria`'s `ngGrid`, `ngGridRow` and `ngGridCell`
-navigate only the rendered rows and do not set `aria-rowcount` or
-`aria-rowindex`. The options are to bridge it, or to own the focus model under
-[ADR-0001](../../../adr/ADR-0001.md)'s exemption where nothing maintained covers
-the concern. Row focus against cell focus is also open: cells that hold buttons
-or links need cell navigation, through `GridCellWidget`.
+Settled by [ADR-0009](../../../adr/ADR-0009.md): the grid owns its focus model,
+with row focus. Arrows, Home, End, PageUp and PageDown move the focused row
+through the loaded rows, scrolling an unrendered target in with `scrollToIndex`
+first. The grid has one tab stop: the focused row, or the grid element when that
+row is not rendered. A cell's buttons and links are `tabindex="-1"` outside the
+focused row. `aria-rowcount` comes from `totalSize` and `aria-rowindex` from the
+loaded index; `@angular/aria`'s `ngGrid` is not used, because it navigates only
+rendered rows and sets neither.
 
 ## Rendering structure
 

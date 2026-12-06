@@ -15,7 +15,7 @@ largest piece and carries a performance gate.
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F20.1 — Grid decisions](F20.1-decisions.md) | New | release-7 | 2 New |
+| [F20.1 — Grid decisions](F20.1-decisions.md) | Active | release-7 | 1 New · 1 Closed |
 | [F20.2 — Headless grid controller in ng/data](F20.2-headless-controller.md) | Active | release-7 | 2 New · 2 Closed |
 | [F20.3 — Grid renderer](F20.3-grid-renderer.md) | New | release-7 | 4 New |
 | [F20.4 — Column manager](F20.4-column-manager.md) | New | release-7 | 1 New |
@@ -42,7 +42,8 @@ the split.
 - **Selection**: none, single or multi, with Shift-click ranges, ⌘-click toggles
   and ⌘A; "all matching" travels as a filter, not as ids.
 - **Keyboard**: arrows move the focused row, Enter activates it, Space toggles
-  its selection.
+  its selection; the grid owns its row focus model
+  ([ADR-0009](../../../adr/ADR-0009.md)).
 - **States**: empty, loading and error slots, using F9.2's components.
 - **Table styling** from the
   [survey](../E9-presentation-primitives/index.md#survey-2026-10-24): a sticky
@@ -65,8 +66,5 @@ the split.
 
 ## Open questions
 
-- Focus and ARIA under virtual scroll: bridge `@angular/aria`'s grid or own the
-  focus model, and row or cell focus. [F20.1](F20.1-decisions.md) settles it
-  into an ADR.
 - Rendering structure: `<table>` or a `role="grid"` div laid out with CSS grid.
   [F20.1](F20.1-decisions.md) settles it into an ADR.
