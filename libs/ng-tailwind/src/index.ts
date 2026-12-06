@@ -81,6 +81,15 @@ export {
 export {
   RnfGridCell,
   RnfGridHeader,
+  RnfGridEmpty,
+  RnfGridLoading,
+  RnfGridError,
   type RnfGridCellContext,
   type RnfGridHeaderContext,
+  type RnfGridErrorContext,
 } from './lib/grid/grid-templates.directive';
+export {
+  provideRnForgeGridConfig,
+  type RnfGridConfig,
+  type RnfGridLabels,
+} from './lib/grid/grid.config';

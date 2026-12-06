@@ -9,6 +9,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
   contentChildren,
   DestroyRef,
   effect,
@@ -33,29 +34,26 @@ import {
   type WindowedList,
 } from '@rn-forge/ng/data';
 import { RnfGridColumn } from './grid-column.directive';
-import { RnfGridOutlet } from './grid-templates.directive';
+import { RnfPageSkeleton } from '../page-skeleton/page-skeleton.component';
+import { RnfProgressBar } from '../progress-bar/progress-bar.component';
+import { RnfStateBlock } from '../state/state-block.component';
+import { RnfStateActions, RnfStateHeading } from '../state/state.directives';
+import {
+  RnfGridEmpty,
+  RnfGridError,
+  RnfGridLoading,
+  RnfGridOutlet,
+} from './grid-templates.directive';
+import {
+  RNF_GRID_CONFIG,
+  RNF_GRID_DEFAULT_LABELS,
+  type RnfGridLabels,
+} from './grid.config';
 
 /** How many rows before the end of the loaded rows the next page is requested. */
 const LOAD_AHEAD = 20;
 /** The row height in pixels when layout cannot be measured (jsdom). */
 const FALLBACK_ROW_HEIGHT = 32;
-
-/** The English strings; S20.3.4 moves them to `provideRnForgeGridConfig`. */
-const LABELS = {
-  selectRow: 'Select row',
-  selectAllLoaded: 'Select all loaded rows',
-  allLoadedSelected: (loaded: number) =>
-    `All ${loaded} loaded rows are selected.`,
-  selectAllMatching: (total: number | undefined) =>
-    total === undefined
-      ? 'Select all matching'
-      : `Select all ${total} matching`,
-  allMatchingSelected: (count: number | undefined) =>
-    count === undefined
-      ? 'All matching rows are selected.'
-      : `All ${count} matching rows are selected.`,
-  clearSelection: 'Clear selection',
-};
 
 const LOADER = Symbol('rnf-grid-loader');
 type Item<T> = T | typeof LOADER;
@@ -77,6 +75,11 @@ type Item<T> = T | typeof LOADER;
     CdkFixedSizeVirtualScroll,
     CdkVirtualForOf,
     RnfGridOutlet,
+    RnfStateBlock,
+    RnfStateHeading,
+    RnfStateActions,
+    RnfPageSkeleton,
+    RnfProgressBar,
   ],
   host: {
     class: 'rnf-grid',
@@ -102,6 +105,7 @@ type Item<T> = T | typeof LOADER;
         class="rnf-grid-table"
         #grid
         [attr.tabindex]="gridTabindex()"
+        [attr.aria-busy]="list().loading() ? 'true' : null"
         [attr.aria-rowcount]="ariaRowCount()"
         [attr.aria-multiselectable]="
           selection()?.mode === 'multi' ? 'true' : null
@@ -113,7 +117,7 @@ type Item<T> = T | typeof LOADER;
               <input
                 type="checkbox"
                 class="rnf-grid-check"
-                [attr.aria-label]="labels.selectAllLoaded"
+                [attr.aria-label]="strings().selectAllLoaded"
                 [checked]="allLoaded()"
                 [indeterminate]="someLoaded()"
                 (click)="onHeaderCheck()" />
@@ -153,7 +157,27 @@ type Item<T> = T | typeof LOADER;
               let i = index
             ">
             @if (isLoader(item)) {
-              <div role="row" class="rnf-grid-row rnf-grid-loader"></div>
+              <div role="row" class="rnf-grid-row rnf-grid-loader">
+                <div role="gridcell" class="rnf-grid-cell rnf-grid-loader-cell">
+                  @if (list().error() !== undefined) {
+                    <span class="rnf-grid-text">{{ strings().pageError }}</span>
+                    <button
+                      type="button"
+                      class="rnf-grid-retry"
+                      (click)="list().retry()">
+                      {{ strings().retry }}
+                    </button>
+                  } @else {
+                    <span class="rnf-grid-text">{{
+                      strings().loadingMore
+                    }}</span>
+                    <rnf-progress-bar
+                      size="sm"
+                      [value]="null"
+                      [label]="strings().loadingMore" />
+                  }
+                </div>
+              </div>
             } @else {
               <!-- Keys are handled on the host (ADR-0009), so the row itself has no key handler. -->
               <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
@@ -174,7 +198,7 @@ type Item<T> = T | typeof LOADER;
                     <input
                       type="checkbox"
                       class="rnf-grid-check"
-                      [attr.aria-label]="labels.selectRow"
+                      [attr.aria-label]="strings().selectRow"
                       [checked]="isSelected(item)"
                       (click)="onRowCheck($event, i)" />
                   </div>
@@ -203,6 +227,54 @@ type Item<T> = T | typeof LOADER;
           </ng-container>
         </div>
       </div>
+      @if (state(); as s) {
+        <div class="rnf-grid-state">
+          @switch (s) {
+            @case ('error') {
+              @if (errorSlot(); as tpl) {
+                <ng-container
+                  [rnfGridOutlet]="tpl.templateRef"
+                  [rnfGridOutletContext]="{
+                    $implicit: list().error(),
+                    retry: retry,
+                  }" />
+              } @else {
+                <rnf-state-block tone="danger" live="assertive">
+                  <h3 rnfStateHeading>{{ strings().error }}</h3>
+                  <div rnfStateActions>
+                    <button
+                      type="button"
+                      class="rnf-grid-retry"
+                      (click)="retry()">
+                      {{ strings().retry }}
+                    </button>
+                  </div>
+                </rnf-state-block>
+              }
+            }
+            @case ('loading') {
+              @if (loadingSlot(); as tpl) {
+                <ng-container
+                  [rnfGridOutlet]="tpl.templateRef"
+                  [rnfGridOutletContext]="{}" />
+              } @else {
+                <rnf-page-skeleton [label]="strings().loading" />
+              }
+            }
+            @case ('empty') {
+              @if (emptySlot(); as tpl) {
+                <ng-container
+                  [rnfGridOutlet]="tpl.templateRef"
+                  [rnfGridOutletContext]="{}" />
+              } @else {
+                <rnf-state-block tone="neutral">
+                  <h3 rnfStateHeading>{{ strings().empty }}</h3>
+                </rnf-state-block>
+              }
+            }
+          }
+        </div>
+      }
     </cdk-virtual-scroll-viewport>
 
     <ng-template #headContent let-column="column">
@@ -235,7 +307,19 @@ export class RnfGrid<T, K> {
   /** Enter on the focused row. */
   readonly rowActivate = output<{ readonly row: T; readonly index: number }>();
 
-  protected readonly labels = LABELS;
+  /** Overrides the labels of `provideRnForgeGridConfig` and the English defaults, key by key. */
+  readonly labels = input<Partial<RnfGridLabels>>();
+
+  private readonly config = inject(RNF_GRID_CONFIG, { optional: true });
+  protected readonly strings = computed<RnfGridLabels>(() => ({
+    ...RNF_GRID_DEFAULT_LABELS,
+    ...this.config?.labels,
+    ...this.labels(),
+  }));
+  private readonly emptySlot = contentChild(RnfGridEmpty);
+  private readonly loadingSlot = contentChild(RnfGridLoading);
+  private readonly errorSlot = contentChild(RnfGridError);
+  protected readonly retry = () => this.list().retry();
 
   private readonly definitions = contentChildren(RnfGridColumn);
   private readonly viewport = viewChild.required(CdkVirtualScrollViewport);
@@ -321,8 +405,8 @@ export class RnfGrid<T, K> {
     const total = list.totalSize();
     if (selection.state().mode === 'allMatching') {
       return {
-        text: LABELS.allMatchingSelected(selection.count()),
-        button: LABELS.clearSelection,
+        text: this.strings().allMatchingSelected(selection.count()),
+        button: this.strings().clearSelection,
         action: () => selection.clear(),
       };
     }
@@ -330,11 +414,22 @@ export class RnfGrid<T, K> {
     const more = list.hasMore() || (total !== undefined && total > loaded);
     if (!this.allLoaded() || loaded === 0 || !more) return null;
     return {
-      text: LABELS.allLoadedSelected(loaded),
-      button: LABELS.selectAllMatching(total),
+      text: this.strings().allLoadedSelected(loaded),
+      button: this.strings().selectAllMatching(total),
       action: () => selection.selectAllMatching(),
     };
   });
+
+  /** The state that fills the host below the header, when there are no rows. */
+  protected readonly state = computed<'error' | 'loading' | 'empty' | null>(
+    () => {
+      const list = this.list();
+      if (list.rows().length > 0) return null;
+      if (list.error() !== undefined) return 'error';
+      if (list.loading()) return 'loading';
+      return list.hasMore() ? null : 'empty';
+    },
+  );
 
   protected readonly items = computed<readonly Item<T>[]>(() => {
     const list = this.list();
@@ -382,7 +477,12 @@ export class RnfGrid<T, K> {
       const list = this.list();
       const { end } = this.range();
       const loaded = list.rows().length;
-      if (list.hasMore() && !list.loading() && end >= loaded - LOAD_AHEAD) {
+      if (
+        list.hasMore() &&
+        !list.loading() &&
+        list.error() === undefined &&
+        end >= loaded - LOAD_AHEAD
+      ) {
         untracked(() => list.loadMore());
       }
     });

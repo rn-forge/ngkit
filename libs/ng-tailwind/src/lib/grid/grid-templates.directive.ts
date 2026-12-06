@@ -89,3 +89,38 @@ export class RnfGridOutlet {
     });
   }
 }
+
+/** Replaces the grid's default empty state. */
+@Directive({ selector: 'ng-template[rnfGridEmpty]' })
+export class RnfGridEmpty {
+  /** The template the grid stamps when there are no rows. */
+  readonly templateRef = inject(TemplateRef);
+}
+
+/** Replaces the grid's default first-load state. */
+@Directive({ selector: 'ng-template[rnfGridLoading]' })
+export class RnfGridLoading {
+  /** The template the grid stamps while the first page loads. */
+  readonly templateRef = inject(TemplateRef);
+}
+
+/** The context of an `rnfGridError` template: the error and a function that retries. */
+export interface RnfGridErrorContext {
+  $implicit: unknown;
+  retry: () => void;
+}
+
+/** Replaces the grid's default first-load error state. */
+@Directive({ selector: 'ng-template[rnfGridError]' })
+export class RnfGridError {
+  /** The template the grid stamps when the first page failed. */
+  readonly templateRef = inject(TemplateRef);
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static ngTemplateContextGuard(
+    dir: RnfGridError,
+    ctx: unknown,
+  ): ctx is RnfGridErrorContext {
+    return true;
+  }
+}

@@ -14,7 +14,14 @@ import {
   type WindowedList,
 } from '@rn-forge/ng/data';
 import { RnfGridColumn } from './grid-column.directive';
-import { RnfGridCell, RnfGridHeader } from './grid-templates.directive';
+import {
+  RnfGridCell,
+  RnfGridEmpty,
+  RnfGridError,
+  RnfGridHeader,
+  RnfGridLoading,
+} from './grid-templates.directive';
+import { provideRnForgeGridConfig, type RnfGridLabels } from './grid.config';
 import { RnfGrid } from './grid.component';
 
 interface Row {
@@ -186,6 +193,88 @@ const click = (target: Element, init: MouseEventInit = {}) =>
   target.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }));
 const keys = (list: WindowedList<Row, number>) =>
   list.sort().map((s) => `${s.key}:${s.direction}`);
+
+/** A source whose requests stay pending until the test answers them. */
+function gated() {
+  const calls: {
+    token: string | undefined;
+    next: (page: GridPage<Row>) => void;
+    fail: (error: unknown) => void;
+  }[] = [];
+  const source: GridSource<Row> = {
+    load: (request) =>
+      ({
+        subscribe: (observer: {
+          next: (page: GridPage<Row>) => void;
+          error: (error: unknown) => void;
+        }) => {
+          calls.push({
+            token: request.pageToken,
+            next: (page) => observer.next(page),
+            fail: (error) => observer.error(error),
+          });
+          return { unsubscribe: () => undefined };
+        },
+      }) as unknown as ReturnType<GridSource<Row>['load']>,
+  };
+  return { calls, source };
+}
+
+function gatedList(pageSize = 3) {
+  const g = gated();
+  const list = createWindowedList<Row, number>(g.source, {
+    rowId: (r) => r.id,
+    pageSize,
+  });
+  return { ...g, list };
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <rnf-grid [list]="list()" [labels]="labels()" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+    </rnf-grid>
+  `,
+})
+class StatePlainHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+  readonly labels = signal<Partial<RnfGridLabels> | undefined>(undefined);
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridEmpty, RnfGridLoading, RnfGridError],
+  template: `
+    <rnf-grid [list]="list()" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+      <ng-template rnfGridEmpty
+        ><p class="my-empty">Nothing here</p></ng-template
+      >
+      <ng-template rnfGridLoading><p class="my-loading">Wait</p></ng-template>
+      <ng-template rnfGridError let-error let-retry="retry">
+        <p class="my-error">{{ error }}</p>
+        <button type="button" class="my-retry" (click)="retry()">Again</button>
+      </ng-template>
+    </rnf-grid>
+  `,
+})
+class StateSlotHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+}
+
+async function mountState<T extends { list: { set: (l: never) => void } }>(
+  type: new () => T,
+  list: WindowedList<Row, number>,
+) {
+  const fixture = TestBed.createComponent(type);
+  (fixture.componentInstance.list as { set: (l: unknown) => void }).set(list);
+  await settle(fixture);
+  return { fixture, el: fixture.nativeElement as HTMLElement };
+}
 
 /** Mounts and lets the CDK viewport attach, which it does in a microtask. */
 async function mount<T>(type: new () => T): Promise<{
@@ -804,6 +893,161 @@ describe('RnfGrid', () => {
       ctrlA(el, el.querySelector('rnf-grid') as Element);
       await settle(fixture);
       expect(el.querySelector('.rnf-grid-banner')).toBeNull();
+    });
+  });
+
+  describe('states, loader row and labels', () => {
+    const block = (el: HTMLElement) => el.querySelector('rnf-state-block');
+    const retryButton = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === 'Retry',
+      ) as HTMLButtonElement;
+
+    it('shows the empty state, replaceable by a slot, with the header kept', async () => {
+      const empty = TestBed.runInInjectionContext(() => makeList(0, 5));
+      const { el } = await mountState(StatePlainHost, empty);
+      expect(block(el)?.getAttribute('data-tone')).toBe('neutral');
+      expect(block(el)?.textContent).toContain('No rows to show');
+      expect(el.querySelectorAll('[role=columnheader]')).toHaveLength(1);
+      const slot = await mountState(StateSlotHost, empty);
+      expect(block(slot.el)).toBeNull();
+      expect(slot.el.querySelector('.my-empty')?.textContent).toBe(
+        'Nothing here',
+      );
+      expect(slot.el.querySelectorAll('[role=columnheader]')).toHaveLength(1);
+    });
+
+    it('shows the skeleton and aria-busy while the first page loads', async () => {
+      const g = TestBed.runInInjectionContext(() => gatedList());
+      const { fixture, el } = await mountState(StatePlainHost, g.list);
+      expect(el.querySelector('rnf-page-skeleton')).not.toBeNull();
+      expect(el.querySelector('rnf-page-skeleton')?.textContent).toContain(
+        'Loading rows…',
+      );
+      expect(block(el)).toBeNull();
+      expect(el.querySelector('[role=grid]')?.getAttribute('aria-busy')).toBe(
+        'true',
+      );
+      g.calls[0].next({ items: makeRows(3) });
+      await settle(fixture);
+      expect(el.querySelector('rnf-page-skeleton')).toBeNull();
+      const slot = await mountState(
+        StateSlotHost,
+        TestBed.runInInjectionContext(() => gatedList().list),
+      );
+      expect(slot.el.querySelector('rnf-page-skeleton')).toBeNull();
+      expect(slot.el.querySelector('.my-loading')?.textContent).toBe('Wait');
+    });
+
+    it('shows the error, retries, and gives a slot the error and retry', async () => {
+      const g = TestBed.runInInjectionContext(() => gatedList());
+      const { fixture, el } = await mountState(StatePlainHost, g.list);
+      g.calls[0].fail('boom');
+      await settle(fixture);
+      expect(block(el)?.getAttribute('data-tone')).toBe('danger');
+      expect(block(el)?.getAttribute('role')).toBe('alert');
+      expect(block(el)?.textContent).toContain('The rows could not be loaded');
+      click(retryButton(el));
+      await settle(fixture);
+      expect(g.calls).toHaveLength(2);
+      g.calls[1].next({ items: makeRows(2) });
+      await settle(fixture);
+      expect(block(el)).toBeNull();
+      expect(bodyRows(el)).toHaveLength(2);
+
+      const g2 = TestBed.runInInjectionContext(() => gatedList());
+      const slot = await mountState(StateSlotHost, g2.list);
+      g2.calls[0].fail('slot-boom');
+      await settle(slot.fixture);
+      expect(slot.el.querySelector('.my-error')?.textContent).toBe('slot-boom');
+      click(slot.el.querySelector('.my-retry') as Element);
+      await settle(slot.fixture);
+      expect(g2.calls).toHaveLength(2);
+    });
+
+    it('shows the loader row, then a page error with retry and no further loadMore', async () => {
+      const g = TestBed.runInInjectionContext(() => gatedList());
+      const { fixture, el } = await mountState(StatePlainHost, g.list);
+      g.calls[0].next({ items: makeRows(3), nextPageToken: 't' });
+      await settle(fixture);
+      const loader = () => el.querySelector('.rnf-grid-loader') as HTMLElement;
+      expect(loader().textContent).toContain('Loading more rows…');
+      expect(loader().querySelector('rnf-progress-bar')).not.toBeNull();
+      expect(loader().querySelectorAll('[role=gridcell]')).toHaveLength(1);
+      expect(g.calls).toHaveLength(2);
+      g.calls[1].fail('page');
+      await settle(fixture);
+      expect(loader().textContent).toContain('More rows could not be loaded');
+      expect(block(el)).toBeNull();
+      const spy = vi.spyOn(g.list, 'loadMore');
+      await settle(fixture);
+      expect(spy).not.toHaveBeenCalled();
+      click(retryButton(el));
+      await settle(fixture);
+      expect(g.calls).toHaveLength(3);
+      g.calls[2].next({ items: makeRows(6).slice(3) });
+      await settle(fixture);
+      expect(el.querySelector('.rnf-grid-loader')).toBeNull();
+      expect(g.list.rows()).toHaveLength(6);
+    });
+
+    describe('labels', () => {
+      it('uses English defaults without the provider', async () => {
+        const { el } = await mountState(
+          StatePlainHost,
+          TestBed.runInInjectionContext(() => makeList(0, 5)),
+        );
+        expect(block(el)?.textContent).toContain('No rows to show');
+      });
+
+      it('takes the provider, then the input, key by key', async () => {
+        TestBed.configureTestingModule({
+          providers: [
+            provideRnForgeGridConfig({
+              labels: { empty: 'Nothing', selectRow: 'Pick row' },
+            }),
+          ],
+        });
+        const list = TestBed.runInInjectionContext(() => makeList(0, 5));
+        const { fixture, el } = await mountState(StatePlainHost, list);
+        expect(block(el)?.textContent).toContain('Nothing');
+        fixture.componentInstance.labels.set({ empty: 'Zip' });
+        await settle(fixture);
+        expect(block(el)?.textContent).toContain('Zip');
+      });
+
+      it('applies labels to the checkbox column and the banner', async () => {
+        TestBed.configureTestingModule({
+          providers: [
+            provideRnForgeGridConfig({
+              labels: {
+                selectRow: 'Pick row',
+                selectAllLoaded: 'Pick all',
+                clearSelection: 'Reset',
+                allMatchingSelected: (n) => `Everything (${n})`,
+              },
+            }),
+          ],
+        });
+        const { fixture, el, selection } = await mountSort('multi', () =>
+          makeList(1000, 100),
+        );
+        expect(
+          el.querySelector('[role=row] input')?.getAttribute('aria-label'),
+        ).toBe('Pick all');
+        expect(
+          el
+            .querySelector('[data-row-index] input')
+            ?.getAttribute('aria-label'),
+        ).toBe('Pick row');
+        selection?.selectAllMatching();
+        await settle(fixture);
+        const banner = el.querySelector('.rnf-grid-banner') as HTMLElement;
+        expect(banner.textContent).toContain('Everything (1000)');
+        expect(banner.querySelector('button')?.textContent?.trim()).toBe(
+          'Reset',
+        );
+      });
     });
   });
 

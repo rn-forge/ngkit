@@ -11,6 +11,8 @@ import {
   createWindowedList,
   fromArray,
   type GridSelectionModel,
+  type GridSource,
+  type WindowedList,
   type SelectionMode,
 } from '@rn-forge/ng/data';
 import { type Meta, type StoryObj } from '@storybook/angular';
@@ -131,3 +133,104 @@ export const SingleSelection: Story = {
     template: '<rnf-grid-demo mode="single" />',
   }),
 };
+
+type StateRow = { id: number; name: string };
+const stateRows = (from: number, count: number): StateRow[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: from + i,
+    name: `Row ${from + i}`,
+  }));
+
+/** A source with hand-written subscribers, so the stories need no `rxjs`. */
+function stateSource(
+  answer: (
+    pageToken: string | undefined,
+    observer: {
+      next: (page: { items: StateRow[]; nextPageToken?: string }) => void;
+      error: (error: unknown) => void;
+    },
+  ) => void,
+): GridSource<StateRow> {
+  return {
+    load: (request) =>
+      ({
+        subscribe: (observer: Parameters<typeof answer>[1]) => {
+          answer(request.pageToken, observer);
+          return { unsubscribe: () => undefined };
+        },
+      }) as unknown as ReturnType<GridSource<StateRow>['load']>,
+  };
+}
+
+@Component({
+  selector: 'rnf-grid-state-demo',
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <rnf-grid [list]="list" style="height: 300px">
+        <rnf-grid-column id="id" header="ID" width="80px" />
+        <rnf-grid-column id="name" header="Name" />
+      </rnf-grid>
+    </div>
+  `,
+})
+class RnfGridStateDemo implements OnInit {
+  readonly kind = input<'empty' | 'loading' | 'error' | 'pageError'>('empty');
+  private readonly injector = inject(Injector);
+  protected list!: WindowedList<StateRow, number>;
+
+  ngOnInit(): void {
+    const kind = this.kind();
+    const source = stateSource((token, observer) => {
+      if (kind === 'empty') observer.next({ items: [] });
+      else if (kind === 'error') observer.error(new Error('Unavailable'));
+      else if (kind === 'pageError') {
+        if (token === undefined) {
+          observer.next({ items: stateRows(1, 3), nextPageToken: 'p2' });
+        } else observer.error(new Error('Unavailable'));
+      }
+      // `loading` never answers.
+    });
+    this.list = createWindowedList(source, {
+      rowId: (r) => r.id,
+      pageSize: 3,
+      injector: this.injector,
+    });
+  }
+}
+
+/** No rows and nothing more to load: the empty state. */
+export const Empty: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridStateDemo] },
+    template: '<rnf-grid-state-demo kind="empty" />',
+  }),
+};
+
+/** The first page never answers: the skeleton, with `aria-busy` on the grid. */
+export const Loading: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridStateDemo] },
+    template: '<rnf-grid-state-demo kind="loading" />',
+  }),
+};
+
+/** The first page fails: the error state with Retry. */
+const ErrorStory: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridStateDemo] },
+    template: '<rnf-grid-state-demo kind="error" />',
+  }),
+};
+
+/** The second page fails: the loader row shows the page error and Retry. */
+export const PageError: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridStateDemo] },
+    template: '<rnf-grid-state-demo kind="pageError" />',
+  }),
+};
+
+// Exported as `Error` for the story id; the local name keeps the global `Error` usable.
+export { ErrorStory as Error };

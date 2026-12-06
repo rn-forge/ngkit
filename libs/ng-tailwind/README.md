@@ -529,7 +529,6 @@ go(tab: string) {
 `@rn-forge/ng/data`: declared columns, typed cell and header templates, a sticky
 header and row styling. It renders a `role="grid"` div on CSS grid, so `px` and
 `fr` widths mix exactly. Give the host a height; the grid scrolls inside it.
-Keyboard, ARIA counts, and empty, loading and error states come later in E20.
 
 ```ts
 import {
@@ -558,6 +557,7 @@ import {
 | `rnf-grid` | `sort` | two-way; `SortState[]`; a value set from outside is applied to the list |
 | `rnf-grid` | `sortCycle` | `'tri'` (asc, desc, none; default) or `'bi'` (asc, desc) |
 | `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do |
+| `rnf-grid` | `labels` | `Partial<RnfGridLabels>`; overrides `provideRnForgeGridConfig` and the English defaults, key by key |
 | `rnf-grid` | `rowActivate` | output; `{ row, index }` when Enter is pressed on the focused row |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
 | `rnf-grid-column` | `header` | the header text |
@@ -588,6 +588,22 @@ text fields, the header or the banner are left alone. The grid element sets
 `aria-rowcount` (the total plus the header row, or `-1` while the total is
 unknown and more pages exist) and `aria-multiselectable` in `multi` mode; rows
 set `aria-rowindex` and, with a selection, `aria-selected`.
+
+With no rows the header stays and the rest of the grid shows one state: an error
+(danger `rnf-state-block` with Retry), the first load (`rnf-page-skeleton`, and
+`aria-busy` on the grid) or empty (neutral block). Replace any of them with a
+content template: `ng-template[rnfGridEmpty]`, `ng-template[rnfGridLoading]`, or
+`ng-template[rnfGridError]` (`let-error`, `let-retry="retry"`). While more rows
+exist the last row is a loader row spanning every column: "Loading more rows…"
+with an indeterminate progress bar, or after a failed page the page error and
+Retry; the grid asks for no more pages until Retry.
+
+Every string is a label. `provideRnForgeGridConfig({ labels })` overrides the
+English defaults for the application (the provider is optional), and the
+`labels` input overrides them for one grid. The keys are `selectRow`,
+`selectAllLoaded`, `allLoadedSelected(loaded)`, `selectAllMatching(total)`,
+`allMatchingSelected(count)`, `clearSelection`, `empty`, `error`, `retry`,
+`loading`, `loadingMore` and `pageError`.
 
 | Token | Default |
 | -- | -- |
