@@ -210,6 +210,11 @@ snippet in the PR description.
 
 ### Sort state and range selection
 
+The primitives below, `SortDirection`, `SortState`, `toggleSortState`,
+`sortDirection`, `ariaSort` and `rangeSelect`, land earlier, as specified here,
+with [F20.2](../E20-data-grid/F20.2-headless-controller.md), which creates the
+`@rn-forge/ng/data` entry point. This row builds its collection query on them.
+
 A keyboard-first application with a virtualized grid, which sorts on the server
 and keeps its sort in the URL, hand-rolls two more generic primitives that this
 entry point should own, so they are not tied to `createCollectionQuery`. Both
