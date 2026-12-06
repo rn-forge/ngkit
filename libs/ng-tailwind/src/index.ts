@@ -73,3 +73,14 @@ export {
   RnfCommandIcon,
   RnfCommandPaletteTrigger,
 } from './lib/command-palette/command-palette.directives';
+export { RnfGrid } from './lib/grid/grid.component';
+export {
+  RnfGridColumn,
+  type RnfGridAlign,
+} from './lib/grid/grid-column.directive';
+export {
+  RnfGridCell,
+  RnfGridHeader,
+  type RnfGridCellContext,
+  type RnfGridHeaderContext,
+} from './lib/grid/grid-templates.directive';

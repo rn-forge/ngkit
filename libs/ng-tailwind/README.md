@@ -523,6 +523,58 @@ go(tab: string) {
 | `rnfTab` | `value` | required; names its panel |
 | `rnfTabPanel` | `value` | required; the tab it belongs to |
 
+### Grid
+
+`rnf-grid` is a virtualised data grid over a windowed list from
+`@rn-forge/ng/data`: declared columns, typed cell and header templates, a sticky
+header and row styling. It renders a `role="grid"` div on CSS grid, so `px` and
+`fr` widths mix exactly. Give the host a height; the grid scrolls inside it.
+Sort, selection interaction, keyboard, ARIA counts, and empty, loading and error
+states come later in E20.
+
+```ts
+import {
+  RnfGrid,
+  RnfGridColumn,
+  RnfGridCell,
+  RnfGridHeader,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-grid [list]="list" style="height: 600px">
+  <rnf-grid-column id="id" header="ID" align="end" width="80px" />
+  <rnf-grid-column id="status" header="Status" width="120px">
+    <ng-template [rnfGridCell]="list" let-row>
+      <rnf-status-badge [tone]="row.tone" [label]="row.status" />
+    </ng-template>
+  </rnf-grid-column>
+</rnf-grid>
+```
+
+| Piece | Input | Meaning |
+| -- | -- | -- |
+| `rnf-grid` | `list` | required; the `WindowedList`; the grid loads the next page near the end |
+| `rnf-grid` | `columnState` | two-way; `GridColumnState[]` for order, visibility and width; `undefined` uses the columns' defaults |
+| `rnf-grid` | `selection` | a `GridSelectionModel`; styles the selected rows only |
+| `rnf-grid-column` | `id` | required; the row property the default cell shows |
+| `rnf-grid-column` | `header` | the header text |
+| `rnf-grid-column` | `align` | `'start'`, `'end'` or `'center'` |
+| `rnf-grid-column` | `width` | a CSS track size, `'120px'` or `'2fr'`; default `'1fr'` |
+| `rnf-grid-column` | `sortKey`, `sortable` | accepted now; they take effect with sorting |
+
+An `ng-template[rnfGridCell]` in a column receives the row (`let-row`) and
+`index`; bind the grid's list to it (`[rnfGridCell]="list"`) so `row` is typed.
+An `ng-template[rnfGridHeader]` receives the header text and `id`.
+
+| Token | Default |
+| -- | -- |
+| `--rnf-grid-row-height` | `2rem`; one fixed height for every row and the header |
+| `--rnf-grid-cell-padding-x` | `0.5rem` |
+| `--rnf-grid-header-bg` | `var(--rnf-surface-1)` |
+| `--rnf-grid-row-hover` | `var(--rnf-surface-2)` |
+| `--rnf-grid-row-selected` | `var(--rnf-accent-muted)` |
+
 ### Toasts
 
 `RnfToasts` holds the open toasts; `rnf-toast-stack` renders them. Supply the

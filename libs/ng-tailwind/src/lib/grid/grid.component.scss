@@ -1,0 +1,75 @@
+@layer rnf {
+  :host {
+    display: block;
+    height: 100%;
+    font-family: var(--rnf-font-ui);
+    font-size: var(--rnf-text-sm);
+    color: var(--rnf-text);
+  }
+
+  .rnf-grid-viewport {
+    height: 100%;
+    width: 100%;
+    scroll-padding-top: var(--rnf-grid-row-height);
+  }
+
+  .rnf-grid-table {
+    min-width: 100%;
+  }
+
+  .rnf-grid-header,
+  .rnf-grid-row {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: var(--rnf-grid-columns);
+    height: var(--rnf-grid-row-height);
+  }
+
+  .rnf-grid-header {
+    position: sticky;
+    top: calc(var(--rnf-grid-start, 0) * -1px);
+    z-index: 1;
+    background-color: var(--rnf-grid-header-bg);
+    color: var(--rnf-text-muted);
+    font-weight: 600;
+    border-block-end: 1px solid var(--rnf-border-strong);
+  }
+
+  .rnf-grid-row {
+    border-block-end: 1px solid var(--rnf-border);
+
+    &:hover {
+      background-color: var(--rnf-grid-row-hover);
+    }
+  }
+
+  .rnf-grid-row-selected,
+  .rnf-grid-row-selected:hover {
+    background-color: var(--rnf-grid-row-selected);
+  }
+
+  .rnf-grid-cell {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding-inline: var(--rnf-grid-cell-padding-x);
+    overflow: hidden;
+    white-space: nowrap;
+
+    &[data-align='end'] {
+      justify-content: flex-end;
+    }
+
+    &[data-align='center'] {
+      justify-content: center;
+    }
+  }
+
+  /* A flex item, so the ellipsis applies; bare text in a flex cell cannot take one. */
+  .rnf-grid-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
