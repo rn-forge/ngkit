@@ -11,6 +11,7 @@
     "auth/src/**/*.ts",
     "auth/testing/src/**/*.ts",
     "crud/src/**/*.ts",
+    "data/src/**/*.ts",
     "http/src/**/*.ts"
   ]
 }

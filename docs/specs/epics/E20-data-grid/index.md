@@ -2,7 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-05 |
 
 **Source:** a consumer's request, 2026-12-02; split from
 [E9](../E9-presentation-primitives/index.md#further-families) because it is the
@@ -15,7 +16,7 @@ largest piece and carries a performance gate.
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F20.1 — Grid decisions](F20.1-decisions.md) | New | release-7 | 2 New |
-| [F20.2 — Headless grid controller in ng/data](F20.2-headless-controller.md) | New | release-7 | 4 New |
+| [F20.2 — Headless grid controller in ng/data](F20.2-headless-controller.md) | Active | release-7 | 3 New · 1 Closed |
 | [F20.3 — Grid renderer](F20.3-grid-renderer.md) | New | release-7 | 4 New |
 | [F20.4 — Column manager](F20.4-column-manager.md) | New | release-7 | 1 New |
 | [F20.5 — Performance gate, harness and docs](F20.5-gate-harness-docs.md) | New | release-7 | 3 New |

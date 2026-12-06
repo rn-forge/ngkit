@@ -2,7 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **Status** | planned |
+| **Status** | in progress |
+| **Start Date** | 2026-12-05 |
 
 [Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
 
@@ -23,7 +24,7 @@ approves.
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F20.1 — Grid decisions](../../specs/epics/E20-data-grid/F20.1-decisions.md) | E20 | New |
-| [F20.2 — Headless grid controller in ng/data](../../specs/epics/E20-data-grid/F20.2-headless-controller.md) | E20 | New |
+| [F20.2 — Headless grid controller in ng/data](../../specs/epics/E20-data-grid/F20.2-headless-controller.md) | E20 | Active |
 | [F20.3 — Grid renderer](../../specs/epics/E20-data-grid/F20.3-grid-renderer.md) | E20 | New |
 | [F20.4 — Column manager](../../specs/epics/E20-data-grid/F20.4-column-manager.md) | E20 | New |
 | [F20.5 — Performance gate, harness and docs](../../specs/epics/E20-data-grid/F20.5-gate-harness-docs.md) | E20 | New |
@@ -42,7 +43,7 @@ None expected: `@rn-forge/ng/data` and the grid are additive.
 
 ## Progress
 
-Planned on `feature/release-7`, branched from `feature/release-6`.
+Started 2026-12-05 on `feature/release-7`, branched from `feature/release-6`.
 
 ## Commits
 

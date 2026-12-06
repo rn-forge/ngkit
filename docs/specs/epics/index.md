@@ -36,6 +36,6 @@ Jump to: [E1–E10](#e1e10) · [E11–E20](#e11e20)
 | [E17 — kiln adoption](E17-kiln-adoption/index.md) | Closed | 4 Closed · 1 Removed | release-3 |
 | [E18 — npm publishing and independent versions](E18-npm-publishing-and-independent-versions/index.md) | New (deferred) | — | — |
 | [E19 — ngkit simplification](E19-ngkit-simplification/index.md) | Closed | 8 Closed | release-5 |
-| [E20 — Virtual data grid](E20-data-grid/index.md) | New | 5 New | release-7 |
+| [E20 — Virtual data grid](E20-data-grid/index.md) | Active | 1 Active · 4 New | release-7 |
 
 <!-- END derived epics -->

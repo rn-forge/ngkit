@@ -1,0 +1,19 @@
+# @rn-forge/ng/data
+
+Secondary entry point of `@rn-forge/ng`. Import from `@rn-forge/ng/data`.
+
+Presentation-free, framework-free state for a data grid. Later stories add the
+windowed list, selection and column state here.
+
+| Export | What it is |
+| -- | -- |
+| `SortState<$T>`, `SortDirection` | One sort key and its direction. |
+| `toggleSortState(sorts, key, options?)` | The sort after a header toggle: `tri` (asc, desc, unsorted) or `bi` cycle, replacing or `additive`. Never mutates its input. |
+| `sortDirection(sorts, key)` | The key's direction, or `null`. |
+| `ariaSort(sorts, key)` | The `aria-sort` value: `ascending`, `descending` or `none`. |
+| `toOrderBy(sorts)` / `fromOrderBy(orderBy)` | Map to and from an AIP-132 `orderBy` string (`"name desc, id"`). `fromOrderBy` drops malformed parts and never throws. |
+
+```ts
+const sorts = toggleSortState([], 'name'); // [{ key: 'name', direction: 'asc' }]
+toOrderBy(toggleSortState(sorts, 'name')); // "name desc"
+```
