@@ -2,8 +2,7 @@
 
 Secondary entry point of `@rn-forge/ng`. Import from `@rn-forge/ng/data`.
 
-Presentation-free, framework-free state for a data grid. Later stories add the
-windowed list, selection and column state here.
+Presentation-free, framework-free state for a data grid.
 
 | Export | What it is |
 | -- | -- |
@@ -19,6 +18,8 @@ windowed list, selection and column state here.
 | `rangeSelect(selection, items, keyOf, index, modifiers)` | Pure range selection: Shift adds the range from the anchor, ⌘ toggles one key; returns the same object for no modifier. Never mutates its input. |
 | `createGridSelection(list, options)` | The grid's selection over a windowed list: modes `none`, `single`, `multi`; `click`, `toggle`, `selectLoaded`, `selectAllMatching` (sent as a filter with `except`), `clear`. A filter change clears it; a sort change resets the anchor. |
 | `GridSelection<K>`, `SelectionMode`, `RangeSelection<$K>` | The selection state (`ids` or `allMatching`), its mode and the pure range state. |
+| `GridColumnState`, `reconcileColumns(stored, defined)` | A column's persistable `id`, `visible` and `width`; the merge of stored state into the current definitions: stored order and settings kept, unknown and duplicate ids dropped, new columns appended with defaults. Never mutates its inputs. |
+| `createFocusedRow(list)` | The grid's focused row, held by id: `id`, `index`, `focus`, `focusId`, `move`, `first`, `last`, `clear`. It survives a `reload` when the first page still holds it, and clears when the row is gone. |
 
 ```ts
 const sorts = toggleSortState([], 'name'); // [{ key: 'name', direction: 'asc' }]
