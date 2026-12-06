@@ -1,4 +1,4 @@
-# Release 6 — Presentation primitives
+# Release 6 — Presentation primitives and data grid
 
 |  |  |
 | -- | -- |
@@ -16,7 +16,11 @@ and the
 [command palette](../../specs/epics/E9-presentation-primitives/F9.6-command-palette.md)
 over its headless
 [command registry](../../specs/epics/E9-presentation-primitives/F9.8-command-registry.md)
-in `@rn-forge/ng`.
+in `@rn-forge/ng`. It also carries
+[E20](../../specs/epics/E20-data-grid/index.md), the virtual data grid: a
+headless controller in a new `@rn-forge/ng/data` entry point and its renderer,
+`rnf-grid`, in `@rn-forge/ng-tailwind`, with a column manager, a performance
+gate, a test harness and docs.
 
 ## Entry criteria
 
@@ -35,6 +39,11 @@ owner approves.
 | [F9.4 — Toolbar, selection chip and tabs](../../specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md) | E9 | Closed |
 | [F9.6 — Command palette](../../specs/epics/E9-presentation-primitives/F9.6-command-palette.md) | E9 | Closed |
 | [F9.8 — Command registry](../../specs/epics/E9-presentation-primitives/F9.8-command-registry.md) | E9 | Closed |
+| [F20.1 — Grid decisions](../../specs/epics/E20-data-grid/F20.1-decisions.md) | E20 | Active |
+| [F20.2 — Headless grid controller in ng/data](../../specs/epics/E20-data-grid/F20.2-headless-controller.md) | E20 | Closed |
+| [F20.3 — Grid renderer](../../specs/epics/E20-data-grid/F20.3-grid-renderer.md) | E20 | New |
+| [F20.4 — Column manager](../../specs/epics/E20-data-grid/F20.4-column-manager.md) | E20 | New |
+| [F20.5 — Performance gate, harness and docs](../../specs/epics/E20-data-grid/F20.5-gate-harness-docs.md) | E20 | New |
 
 <!-- END derived scope -->
 
@@ -48,29 +57,37 @@ owner approves.
   and static content, and `@rn-forge/ng` gains `tinykeys` as a dependency for
   key bindings (owner decision, 2026-12-04). `@rn-forge/ng-tailwind` takes
   `@rn-forge/ng` as a peer for the registry (owner decision, 2026-12-04).
+- E20 is scheduled (owner decision, 2026-12-05) and joins Release 6 before it is
+  tagged, under the same version; the release planned for it alone is dropped,
+  and the next release starts after Release 6 merges into `main` (owner
+  decision, 2026-12-06). F20.1's two decisions and F20.2 start in parallel;
+  F20.3 waits on both, and F20.4 and F20.5 on F20.3.
 
 ## Breaking changes
 
-None expected: every component and the registry are additive. `ng-tailwind`
-gains `@angular/cdk`, `@angular/aria` and `@rn-forge/ng` as peers, which a
-consumer installs on upgrading; the release notes say so.
+None expected: every component, the registry, `@rn-forge/ng/data` and the grid
+are additive. `ng-tailwind` gains `@angular/cdk`, `@angular/aria` and
+`@rn-forge/ng` as peers, which a consumer installs on upgrading; the release
+notes say so.
 
 ## Progress
 
 Started 2026-12-03 on `feature/release-6`. F9.1–F9.4 closed 2026-12-03. The
 release was cut as `v0.7.0` (`task version -- minor` on `feature/release-6`).
 F9.8 and F9.6 were added on 2026-12-04, before the tag, under the same version,
-and closed the same day.
+and closed the same day. E20 started 2026-12-05 on a branch from
+`feature/release-6` and joined it on 2026-12-06 with F20.2 closed; the 0.7.0
+CHANGELOG section is amended for the grid when E20 closes.
 
 ## Commits
 
 ```console
-$ git log --oneline -E --grep 'F9\.[1-468]|S9\.[1-468]\.[0-9]'
+$ git log --oneline -E --grep 'F9\.[1-468]|S9\.[1-468]\.[0-9]|F20\.[1-5]|S20\.[1-5]\.[0-9]'
 ```
 
 ## Exit criteria
 
-- F9.1–F9.4, F9.6 and F9.8 are Closed and every line of their Acceptance blocks
-  exits 0.
+- F9.1–F9.4, F9.6, F9.8 and F20.1–F20.5 are Closed and every line of their
+  Acceptance blocks exits 0.
 - `task validate` passes on `main`, and the release is tagged and published with
   the tarballs of every `publishable` project, per the runbook.
