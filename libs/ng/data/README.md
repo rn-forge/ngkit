@@ -16,6 +16,9 @@ windowed list, selection and column state here.
 | `GridSource<T>`, `GridPage<T>`, `GridLoadRequest` | The page source a windowed list reads: `load(request)` returns an `Observable` of one page. |
 | `fromCrudDataSource(dataSource)` | A `GridSource` over a `CrudDataSource`'s `list` (the sort becomes `orderBy`). |
 | `fromArray(rows, options?)` | A `GridSource` over an in-memory `Signal` array: optional `filter` and per-key `comparators`, stable multi-key sort, offset tokens. |
+| `rangeSelect(selection, items, keyOf, index, modifiers)` | Pure range selection: Shift adds the range from the anchor, ⌘ toggles one key; returns the same object for no modifier. Never mutates its input. |
+| `createGridSelection(list, options)` | The grid's selection over a windowed list: modes `none`, `single`, `multi`; `click`, `toggle`, `selectLoaded`, `selectAllMatching` (sent as a filter with `except`), `clear`. A filter change clears it; a sort change resets the anchor. |
+| `GridSelection<K>`, `SelectionMode`, `RangeSelection<$K>` | The selection state (`ids` or `allMatching`), its mode and the pure range state. |
 
 ```ts
 const sorts = toggleSortState([], 'name'); // [{ key: 'name', direction: 'asc' }]
