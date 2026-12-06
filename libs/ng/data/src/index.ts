@@ -1,1 +1,3 @@
 export * from './lib/data.sort';
+export * from './lib/data.sources';
+export * from './lib/data.windowed-list';
