@@ -33,6 +33,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
+| [Release 7 — Virtual data grid](../releases/release-7/index.md) | planned | 5 New |
 | [Release 6 — Presentation primitives](../releases/release-6/index.md) | in progress | 6 Closed |
 | [Release 5](../releases/release-5/index.md) | shipped (2026-11-20) | 9 Closed |
 | [Release 4](../releases/release-4/index.md) | shipped (2026-11-18) | 4 Closed |
@@ -55,7 +56,6 @@ Features with no Iteration, by State and epic.
 | [E10 — Connected menu](epics/E10-connected-menu/index.md) | — | [E8](epics/E8-tailwind-package/index.md) is done and the owner schedules it |
 | [E12 — On-demand features](epics/E12-on-demand-features/index.md) | F12.1, F12.2, F12.3, F12.4, F12.5, F12.6, F12.7, F12.9, F12.10, F12.11, F12.12 | the row's trigger occurs |
 | [E18 — npm publishing and independent versions](epics/E18-npm-publishing-and-independent-versions/index.md) | — | F17.2 is merged into `main`, and kiln's findings on node-lib release are met: per-package tags and independent release, an npm release mode with provenance, and SBOM and attestation steps |
-| [E20 — Virtual data grid](epics/E20-data-grid/index.md) | [F20.1](epics/E20-data-grid/F20.1-decisions.md), [F20.2](epics/E20-data-grid/F20.2-headless-controller.md), [F20.3](epics/E20-data-grid/F20.3-grid-renderer.md), [F20.4](epics/E20-data-grid/F20.4-column-manager.md), [F20.5](epics/E20-data-grid/F20.5-gate-harness-docs.md) | the owner schedules it |
 
 <!-- END derived board -->
 
