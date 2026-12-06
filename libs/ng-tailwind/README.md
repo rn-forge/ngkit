@@ -529,8 +529,7 @@ go(tab: string) {
 `@rn-forge/ng/data`: declared columns, typed cell and header templates, a sticky
 header and row styling. It renders a `role="grid"` div on CSS grid, so `px` and
 `fr` widths mix exactly. Give the host a height; the grid scrolls inside it.
-Sort, selection interaction, keyboard, ARIA counts, and empty, loading and error
-states come later in E20.
+Keyboard, ARIA counts, and empty, loading and error states come later in E20.
 
 ```ts
 import {
@@ -556,16 +555,27 @@ import {
 | -- | -- | -- |
 | `rnf-grid` | `list` | required; the `WindowedList`; the grid loads the next page near the end |
 | `rnf-grid` | `columnState` | two-way; `GridColumnState[]` for order, visibility and width; `undefined` uses the columns' defaults |
-| `rnf-grid` | `selection` | a `GridSelectionModel`; styles the selected rows only |
+| `rnf-grid` | `sort` | two-way; `SortState[]`; a value set from outside is applied to the list |
+| `rnf-grid` | `sortCycle` | `'tri'` (asc, desc, none; default) or `'bi'` (asc, desc) |
+| `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
 | `rnf-grid-column` | `header` | the header text |
 | `rnf-grid-column` | `align` | `'start'`, `'end'` or `'center'` |
 | `rnf-grid-column` | `width` | a CSS track size, `'120px'` or `'2fr'`; default `'1fr'` |
-| `rnf-grid-column` | `sortKey`, `sortable` | accepted now; they take effect with sorting |
+| `rnf-grid-column` | `sortable` | the header becomes a sort button with `aria-sort`; Shift-click adds a key |
+| `rnf-grid-column` | `sortKey` | the `SortState` key; defaults to `id` |
 
 An `ng-template[rnfGridCell]` in a column receives the row (`let-row`) and
 `index`; bind the grid's list to it (`[rnfGridCell]="list"`) so `row` is typed.
 An `ng-template[rnfGridHeader]` receives the header text and `id`.
+
+Sortable header buttons are tab stops, the keyboard path to sorting. A row click
+selects the row (⌘ or Ctrl toggles, Shift selects the range; `single` mode
+replaces); a click on a button, link or input inside a cell does not select. In
+`multi` mode the grid adds a checkbox column (outside `columnState`) with a
+select-all-loaded header checkbox, ⌘A or Ctrl+A selects the loaded rows, and a
+banner offers "Select all N matching" while more rows exist, then "Clear
+selection".
 
 | Token | Default |
 | -- | -- |
@@ -574,6 +584,7 @@ An `ng-template[rnfGridHeader]` receives the header text and `id`.
 | `--rnf-grid-header-bg` | `var(--rnf-surface-1)` |
 | `--rnf-grid-row-hover` | `var(--rnf-surface-2)` |
 | `--rnf-grid-row-selected` | `var(--rnf-accent-muted)` |
+| `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode |
 
 ### Toasts
 

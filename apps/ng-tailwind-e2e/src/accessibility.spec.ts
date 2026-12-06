@@ -22,7 +22,10 @@ const chipsStory = 'components-chipsinput--default';
 const toolbarStory = 'components-toolbar--default';
 const selectionChipStory = 'components-selectionchip--in-toolbar';
 const tabsStory = 'components-tabs--default';
-const gridStory = 'components-grid--default';
+const gridStories = [
+  'components-grid--default',
+  'components-grid--single-selection',
+];
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];
 const skeletonStories = [
@@ -91,7 +94,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       ...buttonStories,
       ...badgeStories,
       ...stateStories,
-      gridStory,
+      ...gridStories,
     ]) {
       test(`axe reports no color-contrast violation: ${id}`, async ({
         page,

@@ -64,6 +64,7 @@ describe('css contract: tokens.css (F8.2, S8.2.2)', () => {
     'grid-header-bg',
     'grid-row-hover',
     'grid-row-selected',
+    'grid-check-width',
   ];
   const expected = [...colourTokens, ...otherTokens].map(
     (name) => `--rnf-${name}`,
