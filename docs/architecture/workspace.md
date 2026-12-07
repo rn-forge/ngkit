@@ -69,12 +69,16 @@ libraries only render. See [ADR-0002](../adr/ADR-0002.md).
 - `compodoc` (`ng`, `ng-bootstrap`, `ng-tailwind`): generates the API reference
   published on the docs site.
 - `build-storybook` (`ng-bootstrap`, `ng-tailwind`): builds the component
-  catalog published on the docs site.
+  catalog published on the docs site. Its inputs are `default`, not the
+  inferred `production`, which excludes `*.stories.ts` and `.storybook/`, so a
+  story change rebuilds it.
 - `e2e` and `e2e-ci` (`ng-tailwind-e2e`): one Playwright web server builds
   `ng-tailwind:build-storybook` and serves `dist/storybook/ng-tailwind` with
   `apps/ng-tailwind-e2e/serve.mjs`; a second runs
   `ng-tailwind:consumer-fixture` and serves the fixture's `out/browser` on
-  port 4403 (`ROOT`, `SPA`); Chromium only.
+  port 4403 (`ROOT`, `SPA`); Chromium only. Its inputs, and each atomized
+  `e2e-ci--*` target's, take `^default`, so a story change in `ng-tailwind`
+  misses the cache.
 - `e2e` and `e2e-ci` (`ng-bootstrap-e2e`): two Playwright web servers run
   `ng-bootstrap:consumer-fixture:floor` (`22.0-zone`, port 4404) and
   `ng-bootstrap:consumer-fixture` (`22.1-zoneless`, port 4405) and serve each

@@ -8,10 +8,45 @@
   "targets": {
     "e2e": {
       "dependsOn": [],
-      "parallelism": false
+      "parallelism": false,
+      "inputs": [
+        "default",
+        "^default",
+        "^{projectRoot}/tsconfig*.json",
+        {
+          "externalDependencies": ["@playwright/test"]
+        },
+        {
+          "env": "CI"
+        }
+      ]
     },
     "e2e-ci": {
-      "parallelism": false
+      "parallelism": false,
+      "inputs": [
+        "default",
+        "^default",
+        "^{projectRoot}/tsconfig*.json",
+        {
+          "externalDependencies": ["@playwright/test"]
+        },
+        {
+          "env": "CI"
+        }
+      ]
+    },
+    "e2e-ci--**/*": {
+      "inputs": [
+        "default",
+        "^default",
+        "^{projectRoot}/tsconfig*.json",
+        {
+          "externalDependencies": ["@playwright/test"]
+        },
+        {
+          "env": "CI"
+        }
+      ]
     }
   },
   "tags": ["scope:ngkit", "type:app"]
