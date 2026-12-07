@@ -64,7 +64,20 @@
     "test": {
       "executor": "@nx/angular:unit-test",
       "options": {
-        "watch": false
+        "watch": false,
+        "coverage": true,
+        "coverageReporters": ["text-summary", "lcov"],
+        "coverageInclude": [
+          "libs/ng-tailwind/src/**",
+          "libs/ng-tailwind/testing/src/**"
+        ],
+        "coverageExclude": ["libs/ng-tailwind/**/*.stories.ts"],
+        "coverageThresholds": {
+          "statements": 80,
+          "branches": 80,
+          "functions": 80,
+          "lines": 80
+        }
       }
     },
     "lint": {
