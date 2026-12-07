@@ -143,8 +143,12 @@ conditions:
 - a scripted scroll from top to bottom.
 
 It runs as a Playwright test in `ng-tailwind-e2e`
-(`pnpm exec nx e2e ng-tailwind-e2e`, and CI's e2e path)
 ([S20.5.1](F20.5-gate-harness-docs.md#s2051-benchmark-page-and-frame-gate)).
+Locally (`pnpm exec nx e2e ng-tailwind-e2e`) it fails when the share is over 5%.
+On CI's e2e path it runs and reports the measured share and p95 as a test
+annotation without failing. Shared CI agents (2 vCPU, no GPU, parallel tasks)
+measured 92–97% of frames over 20 ms with p95 at whole multiples of 16.7 ms,
+which is the compositor's frame rate, not the grid (owner decision, 2026-12-07).
 
 ## Reuse checklist
 

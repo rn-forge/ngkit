@@ -75,9 +75,11 @@ test.describe('grid performance gate', () => {
       const sorted = [...frames].sort((a, b) => a - b);
       const p95 =
         sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
-      console.log(
-        `grid-performance: frames=${frames.length} over${OVER_MS}ms=${(share * 100).toFixed(2)}% p95=${p95.toFixed(1)}ms total=${totalMs}ms`,
-      );
+      const summary = `grid-performance: frames=${frames.length} over${OVER_MS}ms=${(share * 100).toFixed(2)}% p95=${p95.toFixed(1)}ms total=${totalMs}ms`;
+      console.log(summary);
+      test
+        .info()
+        .annotations.push({ type: 'grid-performance', description: summary });
 
       const tops = await page.evaluate(() => ({
         viewport: document
@@ -88,7 +90,10 @@ test.describe('grid performance gate', () => {
           ?.getBoundingClientRect().top,
       }));
       expect(tops.header).toBe(tops.viewport);
-      expect(share).toBeLessThanOrEqual(MAX_SHARE);
+      // CI agents report only; see the design's Performance gate section.
+      if (!process.env['CI']) {
+        expect(share).toBeLessThanOrEqual(MAX_SHARE);
+      }
     } finally {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     }
