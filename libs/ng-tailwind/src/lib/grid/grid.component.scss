@@ -1,0 +1,165 @@
+@layer rnf {
+  :host {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: var(--rnf-font-ui);
+    font-size: var(--rnf-text-sm);
+    color: var(--rnf-text);
+  }
+
+  .rnf-grid-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    scroll-padding-top: var(--rnf-grid-row-height);
+  }
+
+  .rnf-grid-table {
+    min-width: 100%;
+  }
+
+  .rnf-grid-header,
+  .rnf-grid-row {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: var(--rnf-grid-columns);
+    height: var(--rnf-grid-row-height);
+  }
+
+  .rnf-grid-header {
+    position: sticky;
+    top: calc(var(--rnf-grid-start, 0) * -1px);
+    z-index: 1;
+    background-color: var(--rnf-grid-header-bg);
+    color: var(--rnf-text-muted);
+    font-weight: 600;
+    border-block-end: 1px solid var(--rnf-border-strong);
+  }
+
+  .rnf-grid-row {
+    border-block-end: 1px solid var(--rnf-border);
+
+    &:hover {
+      background-color: var(--rnf-grid-row-hover);
+    }
+  }
+
+  .rnf-grid-row:focus-visible,
+  .rnf-grid-table:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+    outline-offset: -2px;
+  }
+
+  .rnf-grid-row-selected,
+  .rnf-grid-row-selected:hover {
+    background-color: var(--rnf-grid-row-selected);
+  }
+
+  .rnf-grid-cell {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding-inline: var(--rnf-grid-cell-padding-x);
+    overflow: hidden;
+    white-space: nowrap;
+
+    &[data-align='end'] {
+      justify-content: flex-end;
+    }
+
+    &[data-align='center'] {
+      justify-content: center;
+    }
+  }
+
+  /* A flex item, so the ellipsis applies; bare text in a flex cell cannot take one. */
+  .rnf-grid-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rnf-grid-check-cell {
+    justify-content: center;
+  }
+
+  .rnf-grid-check {
+    accent-color: var(--rnf-accent);
+    margin: 0;
+  }
+
+  .rnf-grid-sort {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--rnf-focus);
+      outline-offset: 2px;
+    }
+
+    &[data-sort='asc']::after {
+      content: '\2191';
+    }
+
+    &[data-sort='desc']::after {
+      content: '\2193';
+    }
+  }
+
+  .rnf-grid-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem var(--rnf-grid-cell-padding-x);
+    background-color: var(--rnf-accent-muted);
+    color: var(--rnf-text);
+
+    button {
+      all: unset;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: underline;
+
+      &:focus-visible {
+        outline: 2px solid var(--rnf-focus);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .rnf-grid-loader-cell {
+    grid-column: 1 / -1;
+    gap: 0.75rem;
+    color: var(--rnf-text-muted);
+  }
+
+  .rnf-grid-loader-cell rnf-progress-bar {
+    flex: 0 0 6rem;
+  }
+
+  .rnf-grid-retry {
+    all: unset;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+
+    &:focus-visible {
+      outline: 2px solid var(--rnf-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  .rnf-grid-state {
+    padding: 1rem var(--rnf-grid-cell-padding-x);
+  }
+}

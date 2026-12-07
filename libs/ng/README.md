@@ -32,6 +32,9 @@ The pattern:
   over the wire standards, and pair it with `AbstractCrudManager` from
   `@rn-forge/ng-bootstrap/crud`. See `libs/ng/crud/README.md`, that package's
   README and `apps/ng-demo/src/app/products/` for the canonical example.
+- **Data grid primitives** (sort state, its toggle and ARIA value, and the
+  AIP-132 `orderBy` mapping) are in `@rn-forge/ng/data`. See
+  `libs/ng/data/README.md`.
 
 See
 [the HTTP guide](https://github.com/rn-forge/ngkit/blob/main/docs/guides/http.md)

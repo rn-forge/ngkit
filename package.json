@@ -5,7 +5,8 @@
   "scripts": {},
   "private": true,
   "dependencies": {
-    "@angular/cdk": "~22.2.6",
+    "@angular/aria": "~22.2.7",
+    "@angular/cdk": "~22.2.7",
     "@angular/common": "~22.2.5",
     "@angular/compiler": "~22.2.5",
     "@angular/core": "~22.2.5",
@@ -25,6 +26,7 @@
     "ngx-quill": "^31.0.1",
     "quill": "^2.0.3",
     "rxjs": "~7.8.2",
+    "tinykeys": "^4.0.1",
     "uuid": "^14.0.3"
   },
   "devDependencies": {

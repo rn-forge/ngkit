@@ -156,7 +156,9 @@ when packed:
 1. [libs/ng/project.json](https://github.com/rn-forge/ngkit/blob/main/libs/ng/project.json)
    → add to `targets.test.options.include` (`"../<name>/src/**/*.spec.ts"`)
    **and** `coverageInclude` (`"libs/ng/<name>/src/**"`). The 80% coverage
-   thresholds are enforced.
+   thresholds are enforced. `libs/ng/tsconfig.lib.json` and
+   `libs/ng/tsconfig.spec.json` take the same `<name>/src/**` patterns as the
+   existing entry points.
 1. `libs/ng/package.json` → add any new peer deps to **both** `devDependencies`
    and `peerDependencies`. Angular packages are the exception to keeping them
    equal: their peers stay at the published floor and `devDependencies` follow

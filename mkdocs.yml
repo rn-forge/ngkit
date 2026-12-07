@@ -72,6 +72,7 @@ nav:
       - guides/index.md
       - ngkit — Agent Guide for Building Apps on `@rn-forge/ng` + `@rn-forge/ng-bootstrap`: guides/building-an-app.md
       - HTTP: guides/http.md
+      - Data grid: guides/data-grid.md
       - Developing ngkit: guides/development.md
   - Runbooks:
       - runbooks/index.md
@@ -117,6 +118,14 @@ nav:
               - F8.4 — Consumer and accessibility acceptance: specs/epics/E8-tailwind-package/F8.4-acceptance.md
           - E9 — Presentation primitives:
               - specs/epics/E9-presentation-primitives/index.md
+              - 'F9.1 — Overlays: modal, drawer and confirm': specs/epics/E9-presentation-primitives/F9.1-overlays.md
+              - 'F9.2 — Feedback: badges, states, skeleton, progress and toast': specs/epics/E9-presentation-primitives/F9.2-feedback.md
+              - F9.3 — Form controls: specs/epics/E9-presentation-primitives/F9.3-form-controls.md
+              - F9.4 — Toolbar, selection chip and tabs: specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md
+              - F9.5 — ThemeToggle: specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md
+              - F9.6 — Command palette: specs/epics/E9-presentation-primitives/F9.6-command-palette.md
+              - F9.7 — File drop zone: specs/epics/E9-presentation-primitives/F9.7-file-drop.md
+              - F9.8 — Command registry: specs/epics/E9-presentation-primitives/F9.8-command-registry.md
           - E10 — Connected menu:
               - specs/epics/E10-connected-menu/index.md
       - E11–E20:
@@ -166,6 +175,14 @@ nav:
               - F19.7 — Settings notifications with consumer lifetimes: specs/epics/E19-ngkit-simplification/F19.7-settings-lifetimes.md
               - F19.8 — Executable package boundaries and consumer contracts: specs/epics/E19-ngkit-simplification/F19.8-boundaries-and-consumers.md
               - ngkit simplification — review and proposed design: specs/epics/E19-ngkit-simplification/design.md
+          - E20 — Virtual data grid:
+              - specs/epics/E20-data-grid/index.md
+              - F20.1 — Grid decisions: specs/epics/E20-data-grid/F20.1-decisions.md
+              - F20.2 — Headless grid controller in ng/data: specs/epics/E20-data-grid/F20.2-headless-controller.md
+              - F20.3 — Grid renderer: specs/epics/E20-data-grid/F20.3-grid-renderer.md
+              - F20.4 — Column manager: specs/epics/E20-data-grid/F20.4-column-manager.md
+              - F20.5 — Performance gate, harness and docs: specs/epics/E20-data-grid/F20.5-gate-harness-docs.md
+              - E20 — Design: specs/epics/E20-data-grid/design.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

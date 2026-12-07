@@ -52,7 +52,8 @@
           "../core/src/**/*.spec.ts",
           "../auth/src/**/*.spec.ts",
           "../auth/testing/src/**/*.spec.ts",
-          "../crud/src/**/*.spec.ts"
+          "../crud/src/**/*.spec.ts",
+          "../data/src/**/*.spec.ts"
         ],
         "coverage": true,
         "coverageReporters": ["text-summary", "lcov"],
@@ -60,7 +61,8 @@
           "libs/ng/core/src/**",
           "libs/ng/auth/src/**",
           "libs/ng/auth/testing/src/**",
-          "libs/ng/crud/src/**"
+          "libs/ng/crud/src/**",
+          "libs/ng/data/src/**"
         ],
         "coverageExclude": ["**/*.config.ts"],
         "coverageThresholds": {

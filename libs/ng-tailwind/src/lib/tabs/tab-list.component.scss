@@ -1,0 +1,7 @@
+@layer rnf {
+  :host {
+    display: flex;
+    gap: 0.25rem;
+    border-block-end: 1px solid var(--rnf-border);
+  }
+}

@@ -1,0 +1,49 @@
+@layer rnf {
+  :host {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.25rem 0.125rem 0.625rem;
+    border-radius: var(--rnf-radius-pill);
+    background-color: var(--rnf-accent-muted);
+    color: var(--rnf-accent);
+    font-size: var(--rnf-text-xs);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  :host([hidden]) {
+    display: none;
+  }
+
+  .rnf-selection-clear {
+    box-sizing: border-box;
+    block-size: 1.25rem;
+    inline-size: 1.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rnf-radius-pill);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .rnf-selection-clear:hover {
+    background-color: color-mix(in srgb, var(--rnf-accent) 15%, transparent);
+  }
+
+  .rnf-selection-clear:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+  }
+
+  @media (forced-colors: active) {
+    :host {
+      border: 1px solid CanvasText;
+    }
+
+    .rnf-selection-clear:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

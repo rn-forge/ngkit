@@ -1,0 +1,11 @@
+@layer rnf {
+  :host {
+    --rnf-toolbar-gap: 0.5rem;
+    --rnf-toolbar-wrap: wrap;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: var(--rnf-toolbar-wrap);
+    gap: var(--rnf-toolbar-gap);
+  }
+}

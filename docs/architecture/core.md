@@ -85,6 +85,44 @@ while callers that must react to a failure can inspect `status` or `ok`.
 `auth` and `ng-bootstrap` use the strict methods on purpose, so a failed
 auth-token write still throws rather than silently succeeding.
 
+## Command registry
+
+`CommandRegistry` (`libs/ng/core/src/lib/core.commands.ts`) holds an
+application's navigation, actions and static pages as `Command`s, matches a
+query against them and runs them. It is headless: a renderer reads its signals.
+Options (`groupOrder`, `recent`) come from `provideCommandRegistry(options)`.
+
+- **Registration is scoped.** `register(commands, destroyRef?)` returns an
+  idempotent unregister function; with a `DestroyRef` the commands are also
+  removed on destroy, so a page's commands never outlive it. When two commands
+  share an `id` the later one is effective until it is unregistered.
+  `commands` holds only effective commands, in registration order.
+- **Matching** normalises query and text (NFD, combining marks removed,
+  lower-cased) and takes the first tier that holds: the label starts with the
+  query; every query token prefixes a label word; every token prefixes a label
+  or keyword word or is a substring of the label. Within a group, commands
+  sort by tier, then registration order. A command whose `enabled()` is false
+  is left out; `enabled` is read inside the computed, so a signal it reads
+  re-runs the match. There is no fuzzy matching.
+- **Empty query** lists every enabled command, grouped. With `recent` set, a
+  group of that name comes first with up to `limit` (default 5) of the most
+  recently run, currently enabled commands, newest first; they are left out of
+  their own groups. Recent ids are kept in memory, and in
+  `RNF_BROWSER_STORAGE` under `storageKey` when given; storage errors are
+  ignored.
+- **Shortcuts** use `tinykeys` (a dependency of `@rn-forge/ng`). The registry
+  adds one `keydown` listener to the window, in the browser only, and removes
+  it when the registry is destroyed; it rebuilds the handler when bindings
+  change. A command's `shortcut` runs it through `run`;
+  `registerShortcut(shortcut, handler, options?, destroyRef?)` binds any
+  handler and unregisters like `register`. A later binding of the same
+  shortcut wins. Events from `input`, `textarea`, `select` and
+  `contenteditable` targets are ignored unless the binding sets
+  `allowInEditable`. `formatShortcut(shortcut, mac?)` renders a binding for
+  display (`'$mod+Shift+k'` is `⌘⇧K` on macOS, `Ctrl+Shift+K` elsewhere).
+- **Groups** follow `groupOrder`, then first-registration order; commands with
+  no `group` form the group `''`. `flat(query)` is `match(query)` flattened.
+
 ## Utilities
 
 - **`DateUtil`:** `isoFormatUtc`, `fromTimestampLocal`, `diffDateLocal`

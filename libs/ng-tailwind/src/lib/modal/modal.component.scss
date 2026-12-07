@@ -1,0 +1,55 @@
+@layer rnf {
+  :host {
+    --rnf-modal-width: 32rem;
+
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(var(--rnf-modal-width), 100vw - 2rem);
+    max-block-size: calc(100dvh - 2rem);
+    background-color: var(--rnf-surface-0);
+    color: var(--rnf-text);
+    border-radius: var(--rnf-radius-lg);
+    box-shadow: var(--rnf-shadow-overlay);
+    font-family: var(--rnf-font-ui);
+  }
+
+  :host([data-size='drawer']) {
+    inline-size: min(var(--rnf-drawer-width), 100vw);
+    block-size: 100dvh;
+    max-block-size: none;
+    border-radius: 0;
+  }
+
+  .rnf-modal-header,
+  .rnf-modal-footer {
+    flex: none;
+  }
+
+  .rnf-modal-header {
+    padding: 1rem 1.25rem 0.5rem;
+    font-size: var(--rnf-text-md);
+    font-weight: 600;
+  }
+
+  .rnf-modal-body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    padding: 0.5rem 1.25rem;
+    font-size: var(--rnf-text-md);
+  }
+
+  .rnf-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem 1rem;
+  }
+
+  @media (forced-colors: active) {
+    :host {
+      border: 1px solid CanvasText;
+    }
+  }
+}

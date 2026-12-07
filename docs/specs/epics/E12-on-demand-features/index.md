@@ -16,6 +16,10 @@ survey of an existing Angular Material application, treated as prior art
 
 [Back to the board](../../index.md)
 
+F12.8, the command registry, moved to E9 as
+[F9.8](../E9-presentation-primitives/F9.8-command-registry.md) on 2026-12-04;
+its ID is a gap here.
+
 | ID | State | Proposal | Trigger |
 | -- | -- | -- | -- |
 | [F12.1](#f121-telemetry-entry-point) | New | Optional `@rn-forge/ng/telemetry` entry point | Two apps need the same OpenTelemetry setup |
@@ -25,7 +29,6 @@ survey of an existing Angular Material application, treated as prior art
 | [F12.5](#f125-rn-forgeng-charts) | New | `@rn-forge/ng-charts` package | The owner schedules it |
 | [F12.6](#f126-headless-report-definitions) | New | `@rn-forge/ng/reporting`: headless report definitions | A second app needs report definitions |
 | [F12.7](#f127-audittrailservice) | New | `AuditTrailService` | The owner schedules it |
-| [F12.8](#f128-commandregistry) | New | `CommandRegistry`: a headless command palette | The owner schedules it |
 | [F12.9](#f129-configurablecomponent-into-ngcore) | New | Move `ConfigurableComponent` and `ConfigurerService` into `ng/core` | A second presentation package is scheduled (E8 or F12.10) |
 | [F12.10](#f1210-rn-forgeng-material) | New | `@rn-forge/ng-material` | The owner decides a Material kit is in scope |
 | [F12.11](#f1211-adapter-package-for-another-wire-convention) | New | A separately named adapter package for another published wire convention | Several backends share a published, versioned convention other than AIP + RFC |
@@ -36,7 +39,7 @@ Adding an entry point under `@rn-forge/ng/<name>` follows
 Adding a library follows
 [Adding a publishable library](../../../guides/development.md#adding-a-publishable-library).
 
-Rows F12.2–F12.8 are headless: they have no UI-framework coupling, so they fit
+Rows F12.2–F12.7 are headless: they have no UI-framework coupling, so they fit
 the existing `ng` library and are usable from Bootstrap and Material apps alike.
 The recommendation is to do them first, and to treat the Material kit (F12.10)
 as a separate, explicitly funded decision.
@@ -207,6 +210,11 @@ snippet in the PR description.
 
 ### Sort state and range selection
 
+The primitives below, `SortDirection`, `SortState`, `toggleSortState`,
+`sortDirection`, `ariaSort` and `rangeSelect`, land earlier, as specified here,
+with [F20.2](../E20-data-grid/F20.2-headless-controller.md), which creates the
+`@rn-forge/ng/data` entry point. This row builds its collection query on them.
+
 A keyboard-first application with a virtualized grid, which sorts on the server
 and keeps its sort in the URL, hand-rolls two more generic primitives that this
 entry point should own, so they are not tied to `createCollectionQuery`. Both
@@ -374,82 +382,6 @@ and `user`, and exposes `entries: Signal<AuditEntry[]>` newest first. It takes a
 pluggable id generator, clock and current-user resolver, and an optional sink
 callback for shipping entries to a backend.
 
-## F12.8 — `CommandRegistry`
-
-The survey found a command palette whose matching and ranking logic (navigation
-results, action results, item results and arrow-key handling) is headless in
-nature. Add the headless half to `@rn-forge/ng/core` (or `@rn-forge/ng/data` if
-F12.4 lands first); the dialog renderer belongs to a presentation package
-(F12.10).
-
-```ts
-export interface Command {
-  readonly id: string;
-  readonly label: string;
-  readonly group?: string;
-  readonly hint?: string;
-  readonly icon?: string;
-  readonly keywords?: readonly string[];
-  /** Key binding in the shortcut library's syntax, for example `'$mod+k'` (`meta` on macOS, `ctrl` elsewhere). */
-  readonly shortcut?: string;
-  /** Fire the shortcut while focus is in an editable element. Default false. */
-  readonly allowInEditable?: boolean;
-  readonly enabled?: () => boolean;
-  run(): void;
-}
-export interface CommandGroup {
-  readonly group: string;
-  readonly commands: readonly Command[];
-}
-@Injectable({ providedIn: 'root' })
-export class CommandRegistry {
-  readonly commands: Signal<readonly Command[]>;
-  readonly groups: Signal<readonly CommandGroup[]>;
-  /** Returns an unregister function; with `destroyRef`, also unregisters on destroy. */
-  register(commands: readonly Command[], destroyRef?: DestroyRef): () => void;
-  /** Runs an enabled command; false when the id is unknown or disabled. */
-  run(id: string): boolean;
-  match(query: Signal<string>): Signal<readonly CommandGroup[]>;
-  /** Flat order of `match(query)`, for arrow-key navigation across groups. */
-  flat(query: Signal<string>): Signal<readonly Command[]>;
-}
-```
-
-The surveyed palette attached a permanent `window` keydown listener with no
-removal; shortcut registration is scoped through `DestroyRef` instead.
-
-### Consumer ready
-
-A concrete consumer now exists, so the row's work is no longer speculative. A
-keyboard-first desktop-style application has a command palette opened with `⌘K`:
-its destinations come from the same model its sidebar renders, so the two cannot
-drift; pages register contextual actions that appear in an Actions group while
-the page is open and disappear when it is left; and pages register keyboard
-shortcuts the same way. The shape above is the one it builds against.
-
-**Consumer ready; recommend scheduling.** The entry criterion is the owner
-scheduling the row, so this does not change F12.8's status, and no code starts
-before the owner schedules it and the row becomes a feature with stories and
-acceptance ([E12](index.md)). When it does:
-
-- **Scoped registration.** A page passes its `DestroyRef` to `register`, so its
-  commands and shortcuts never outlive it; a duplicate `id` replaces the
-  earlier entry until that one's unregister runs.
-- **Shortcuts.** Key-binding parsing comes from a maintained library rather than
-  a hand-rolled parser ([ADR-0001](../../../adr/ADR-0001.md) principle 1);
-  `tinykeys` is the candidate to check. One registry-owned listener is
-  attached through `DestroyRef` and dispatches by `shortcut`, ignoring events
-  from editable targets unless `allowInEditable` is set. Adding the dependency
-  is decided when the row is scheduled.
-- **Matching.** Case-insensitive: label prefix, then label substring, then
-  `keywords`; disabled commands are left out, with `enabled()` read at match
-  time. Fuzzy matching is not part of the first version.
-- **Split of work.** The registry is headless and lives in `@rn-forge/ng/core`;
-  the palette dialog, input and arrow-key wiring is a presentation component
-  in `@rn-forge/ng-tailwind` ([E8](../E8-tailwind-package/index.md)), built on
-  `@angular/cdk/dialog` and `@angular/aria`'s combobox and listbox, or in
-  F12.10 for a Material kit.
-
 ## F12.9 — `ConfigurableComponent` into `ng/core`
 
 Today `libs/ng-bootstrap/src/lib/bootstrap.component.ts` owns `ConfigOptions`,
@@ -474,7 +406,7 @@ worth doing whether or not a Material kit is ever built.
 ## F12.10 — `@rn-forge/ng-material`
 
 Trigger: the owner decides a Material kit is in scope. Depends on F12.9 and
-F12.8.
+[E9's F9.8](../E9-presentation-primitives/F9.8-command-registry.md).
 
 The survey found components that neither ngkit nor `ng-bootstrap` supplies,
 implemented with Material. A sibling presentation library is the honest home for
@@ -507,7 +439,7 @@ for no functional gain, and a hybrid of the two is the worst of both.
 | `rnm-status-chip` | `status` is `'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'`; `label` is a required input, with no built-in label map, and no domain type is imported. |
 | `rnm-gauge` | SVG arc gauge. Inputs: `value`, `min`, `max`, `unit`, `thresholds?: { warning: number; danger: number }` and `tone?: Signal<Tone>`. Keep the 220 degree arc maths as it is; it is correct. |
 | `rnm-side-nav` | Grouped, collapsible and badged; it auto-expands the active group and carries full accessibility (`aria-expanded`, `aria-controls`, `aria-current`). `groups` and `home` are inputs, and the badge count comes from a `badgeResolver` input `(groupId: string) => number`. Keep every ARIA attribute. |
-| `rnm-command-palette` | A ⌘K palette: a Material dialog renderer over `CommandRegistry` (F12.8); the component owns only the dialog, the input and the arrow-key wiring. |
+| `rnm-command-palette` | A ⌘K palette: a Material dialog renderer over `CommandRegistry` ([F9.8](../E9-presentation-primitives/F9.8-command-registry.md)); the component owns only the dialog, the input and the arrow-key wiring. |
 | `@rn-forge/ng-material/assets/tokens` | A design-token stylesheet: spacing, radius, status, surface and shadow tokens, a card class, entrance animations and shimmer keyframes. Use a namespaced prefix (`--rnf-sp-*`) with the unprefixed names kept as aliases, so importing the sheet can't collide with an application's own tokens. |
 
 Components stay free of domain types: anything the survey found tied to one

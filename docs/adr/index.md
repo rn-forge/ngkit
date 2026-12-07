@@ -13,3 +13,5 @@ consequences and the options that were rejected.
 | [ADR-0006: The browser holds a backend session, never a token; the backend runs every login protocol](ADR-0006.md) | `ng/auth` and `ng-bootstrap/auth` | accepted |
 | [ADR-0007: ngkit's docs follow the shared rn-forge docs standard](ADR-0007.md) | `docs/`, READMEs, `CLAUDE.md`, `AGENTS.md` | accepted |
 | [ADR-0008: `ng-tailwind` ships prebuilt, scoped CSS on namespaced tokens; Tailwind is an optional bridge](ADR-0008.md) | `@rn-forge/ng-tailwind` | accepted |
+| [ADR-0009: The virtualised grid owns its focus model, with row focus](ADR-0009.md) | `rnf-grid` and the focused row in `ng/data` | accepted |
+| [ADR-0010: The virtualised grid renders as a `role="grid"` div on CSS grid](ADR-0010.md) | `rnf-grid` | accepted |

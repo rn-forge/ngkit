@@ -35,20 +35,49 @@ const changeDetectionMode = cellMatch[2];
 
 const APP_TS = (
   changeDetectionMode,
-) => `import { Component } from '@angular/core';
+) => `import { Component, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   provideZoneChangeDetection,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { RnfButton } from '@rn-forge/ng-tailwind';
+import {
+  RnfAutocomplete,
+  RnfButton,
+  RnfCommandPalette,
+  RnfGrid,
+  RnfGridCell,
+  RnfGridColumn,
+  RnfModals,
+} from '@rn-forge/ng-tailwind';
+import { createWindowedList, fromArray } from '@rn-forge/ng/data';
 
 @Component({
   selector: 'app-root',
-  imports: [RnfButton],
+  imports: [
+    RnfButton,
+    RnfAutocomplete,
+    RnfCommandPalette,
+    RnfGrid,
+    RnfGridColumn,
+    RnfGridCell,
+  ],
   templateUrl: './app.html',
 })
-class App {}
+class App {
+  private readonly modals = inject(RnfModals);
+  private readonly rows = signal(
+    Array.from({ length: 50 }, (_, i) => ({
+      id: i,
+      name: 'Name ' + i,
+      qty: i * 2,
+    })),
+  );
+  protected readonly list = createWindowedList(fromArray(this.rows), {
+    rowId: (row) => row.id,
+    pageSize: 100,
+  });
+}
 
 bootstrapApplication(App, {
   providers: [${
@@ -61,12 +90,30 @@ bootstrapApplication(App, {
 
 const PLAIN_HTML = `<button rnfButton>Save</button>
 <a rnfButton href="#">Link</a>
+<rnf-autocomplete />
+<rnf-command-palette ariaLabel="Command palette" placeholder="Search" />
+<rnf-grid [list]="list" style="display:block;height:300px" data-test="grid">
+  <rnf-grid-column id="id" header="ID" align="end" width="80px" />
+  <rnf-grid-column id="name" header="Name" width="1fr" />
+  <rnf-grid-column id="qty" header="Qty" width="120px">
+    <ng-template [rnfGridCell]="list" let-row>Qty {{ row.qty }}</ng-template>
+  </rnf-grid-column>
+</rnf-grid>
 `;
 
 const TAILWIND_HTML = `<button rnfButton class="w-full">Save</button>
 <div style="width:400px" data-test="w400"><button rnfButton class="w-full" data-test="wfull">Full</button></div>
 <button rnfButton variant="primary" data-test="primary">Primary</button>
 <a rnfButton href="#">Link</a>
+<rnf-autocomplete />
+<rnf-command-palette ariaLabel="Command palette" placeholder="Search" />
+<rnf-grid [list]="list" style="display:block;height:300px" data-test="grid">
+  <rnf-grid-column id="id" header="ID" align="end" width="80px" />
+  <rnf-grid-column id="name" header="Name" width="1fr" />
+  <rnf-grid-column id="qty" header="Qty" width="120px">
+    <ng-template [rnfGridCell]="list" let-row>Qty {{ row.qty }}</ng-template>
+  </rnf-grid-column>
+</rnf-grid>
 <div class="bg-surface-1 text-muted rounded-control">Panel</div>
 <div class="bg-slate-500">Default palette</div>
 `;
@@ -224,6 +271,7 @@ function assertPlainBuild(dir) {
     /@layer\s+rnf\s*\{/.test(js) && /--(?:%NS%)?rnf-button-bg/.test(js),
     'plain build ships the button @layer rnf rules (--rnf-button-bg)',
   );
+  assert(js.includes('rnf-grid'), 'plain build contains rnf-grid');
   assert(
     !existsSync(join(dir, 'node_modules', 'tailwindcss')),
     'plain fixture has no node_modules/tailwindcss',
@@ -232,6 +280,10 @@ function assertPlainBuild(dir) {
 
 function assertTailwindBuild(dir) {
   const css = readBuilt(dir, '.css');
+  assert(
+    readBuilt(dir, '.js').includes('rnf-grid'),
+    'Tailwind build contains rnf-grid',
+  );
   for (const [utility, token] of [
     ['.bg-surface-1', '--rnf-surface-1'],
     ['.text-muted', '--rnf-text-muted'],

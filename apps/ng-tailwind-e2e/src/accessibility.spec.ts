@@ -11,6 +11,43 @@ const buttonStories = [
   'components-button--links-disabled',
   'components-button--links-busy',
 ];
+const badgeStories = ['components-statusbadge--tones'];
+const stateStories = [
+  'components-stateblock--tones',
+  'components-emptystate--default',
+];
+const fieldStories = ['components-field--states'];
+const autocompleteStory = 'components-autocomplete--default';
+const chipsStory = 'components-chipsinput--default';
+const toolbarStory = 'components-toolbar--default';
+const selectionChipStory = 'components-selectionchip--in-toolbar';
+const tabsStory = 'components-tabs--default';
+const gridStories = [
+  'components-grid--default',
+  'components-grid--single-selection',
+  'components-grid--empty',
+  'components-grid--loading',
+  'components-grid--error',
+  'components-grid--page-error',
+  'components-grid--column-manager',
+];
+const triStateStory = 'components-tristatefield--mixed';
+const progressStories = ['components-progressbar--sizes'];
+const skeletonStories = [
+  'components-pageskeleton--loading',
+  'components-pageskeleton--stalled',
+];
+const paletteStories = [
+  'components-commandpalette--default',
+  'components-commandpalette--with-fallback',
+];
+const modalStories = [
+  'components-modal--dialog',
+  'components-modal--drawer',
+  'components-modal--dirty',
+  'components-confirm--neutral',
+  'components-confirm--danger',
+];
 
 async function open(page: Page, id: string): Promise<void> {
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);
@@ -57,7 +94,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`colorScheme ${colorScheme}`, () => {
     test.use({ colorScheme });
 
-    for (const id of [tokensStory, ...buttonStories]) {
+    for (const id of [
+      tokensStory,
+      ...buttonStories,
+      ...badgeStories,
+      ...stateStories,
+      ...gridStories,
+    ]) {
       test(`axe reports no color-contrast violation: ${id}`, async ({
         page,
       }) => {
@@ -69,6 +112,246 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(violations).toEqual([]);
       });
     }
+
+    for (const id of modalStories) {
+      test(`axe reports no color-contrast violation in the open modal: ${id}`, async ({
+        page,
+      }) => {
+        await open(page, id);
+        await page.locator('[data-test="open"]').click();
+        await page.locator('[role="dialog"]').waitFor();
+        const { violations } = await new AxeBuilder({ page })
+          .include('.cdk-overlay-container')
+          .withRules(['color-contrast'])
+          .analyze();
+        expect(violations).toEqual([]);
+      });
+    }
+
+    for (const id of paletteStories) {
+      test(`axe reports no violation in the open command palette: ${id}`, async ({
+        page,
+      }) => {
+        await open(page, id);
+        await page.locator('[data-test="open"]').click();
+        await page.locator('[role="dialog"]').waitFor();
+        const { violations } = await new AxeBuilder({ page })
+          .include('.cdk-overlay-container')
+          .withTags(['wcag2a', 'wcag2aa'])
+          .analyze();
+        expect(violations).toEqual([]);
+      });
+    }
+
+    test('the command palette runs a command from the keyboard', async ({
+      page,
+    }) => {
+      await open(page, paletteStories[0]);
+      await page.locator('[data-test="open"]').focus();
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.locator('[role="dialog"]').waitFor();
+      await page.keyboard.type('sett');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+      await expect(page.locator('[data-test="ran"]')).toHaveText('Settings');
+      await expect(page.locator('[data-test="open"]')).toBeFocused();
+    });
+
+    test('the command palette fills a narrow viewport', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 640 });
+      await open(page, paletteStories[0]);
+      await page.locator('[data-test="open"]').click();
+      const box = await page.locator('[role="dialog"]').boundingBox();
+      expect(box?.width).toBe(360);
+      expect(box?.height).toBe(640);
+    });
+
+    test('every field control has a label', async ({ page }) => {
+      for (const id of fieldStories) {
+        await open(page, id);
+        const { violations } = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withRules(['color-contrast', 'label'])
+          .analyze();
+        expect(violations).toEqual([]);
+      }
+    });
+
+    test('axe reports no violation in the open autocomplete', async ({
+      page,
+    }) => {
+      await open(page, autocompleteStory);
+      await page.locator('input[role="combobox"]').fill('r');
+      await page.locator('[role="listbox"]').waitFor();
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the chips input', async ({ page }) => {
+      await open(page, chipsStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('the chips input adds chips from the keyboard', async ({ page }) => {
+      await open(page, chipsStory);
+      const input = page.locator('input[role="combobox"]');
+      await input.focus();
+      await page.keyboard.type('a');
+      await page.keyboard.press('Enter');
+      const texts = page.locator('.rnf-chip-text');
+      await expect(texts).toHaveCount(3);
+      await expect(input).toHaveValue('');
+      await page.keyboard.type('b');
+      await page.keyboard.press(',');
+      await expect(texts).toHaveCount(4);
+      await expect(texts.nth(2)).toHaveText('a');
+      await expect(texts.nth(3)).toHaveText('b');
+    });
+
+    test('axe reports no violation in the toolbar', async ({ page }) => {
+      await open(page, toolbarStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('the toolbar moves focus from the keyboard', async ({ page }) => {
+      await open(page, toolbarStory);
+      const items = page.locator('rnf-toolbar button');
+      await page.keyboard.press('Tab');
+      await expect(items.nth(0)).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await expect(items.nth(2)).toBeFocused();
+      await page.keyboard.press('End');
+      await expect(items.nth(3)).toBeFocused();
+      await page.keyboard.press('Home');
+      await expect(items.nth(0)).toBeFocused();
+      await expect(items.nth(0)).toHaveAttribute('tabindex', '0');
+      await expect(items.nth(3)).toHaveAttribute('tabindex', '-1');
+      // The story has nothing after the toolbar, so add a stop for Tab to land on.
+      await page.evaluate(() => {
+        const after = document.createElement('button');
+        after.id = 'after-toolbar';
+        after.textContent = 'After';
+        document.querySelector('rnf-toolbar')?.after(after);
+      });
+      await page.keyboard.press('Tab');
+      await expect(page.locator('#after-toolbar')).toBeFocused();
+    });
+
+    test('axe reports no violation in the selection chip', async ({ page }) => {
+      await open(page, selectionChipStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the tabs', async ({ page }) => {
+      await open(page, tabsStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('ArrowRight selects the next tab and shows its panel', async ({
+      page,
+    }) => {
+      await open(page, tabsStory);
+      const tabs = page.locator('[role="tab"]');
+      await tabs.nth(0).focus();
+      await expect(page.locator('[role="tabpanel"]:visible')).toHaveText(
+        'Tags panel',
+      );
+      await page.keyboard.press('ArrowRight');
+      await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.nth(1)).toBeFocused();
+      await expect(page.locator('[role="tabpanel"]:visible')).toHaveText(
+        'Checks panel',
+      );
+    });
+
+    test('axe reports no violation in the tri-state field', async ({
+      page,
+    }) => {
+      await open(page, triStateStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('each badge tone resolves to its token', async ({ page }) => {
+      await open(page, 'components-statusbadge--tones');
+      const pairs = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        return Array.from(
+          document.querySelectorAll<HTMLElement>('rnf-status-badge'),
+        ).map((el) => ({
+          tone: el.dataset['tone'] ?? '',
+          actual: getComputedStyle(el).getPropertyValue('--rnf-tone').trim(),
+          expected: root.getPropertyValue(`--rnf-${el.dataset['tone']}`).trim(),
+        }));
+      });
+      expect(new Set(pairs.map((p) => p.tone)).size).toBe(6);
+      for (const { tone, actual, expected } of pairs) {
+        expect(expected, tone).not.toBe('');
+        expect(actual, tone).toBe(expected);
+      }
+    });
+
+    test('the autocomplete picks an option from the keyboard', async ({
+      page,
+    }) => {
+      await open(page, autocompleteStory);
+      const input = page.locator('input[role="combobox"]');
+      await input.fill('r');
+      await page.locator('[role="listbox"]').waitFor();
+      // aria makes the first option active on open, so ArrowDown moves to the second.
+      await page.keyboard.press('ArrowDown');
+      const active = page.locator('[role="option"][data-active="true"]');
+      const expected = (await active.textContent())?.trim();
+      await page.keyboard.press('Enter');
+      expect(expected).toBeTruthy();
+      await expect(input).toHaveValue(/.+/);
+    });
+
+    test('every progress bar has an accessible name', async ({ page }) => {
+      await open(page, progressStories[0]);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withRules(['aria-progressbar-name'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no color-contrast violation in the toasts', async ({
+      page,
+    }) => {
+      await open(page, 'components-toasts--tones');
+      await page.locator('[data-test="open"]').click();
+      await expect(page.locator('.rnf-toast')).toHaveCount(6);
+      const { violations } = await new AxeBuilder({ page })
+        .include('rnf-toast-stack')
+        .withRules(['color-contrast'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
 
     test('border-strong and focus reach 3:1 on every surface', async ({
       page,
@@ -237,5 +520,40 @@ test.describe('keyboard', () => {
         () => document.activeElement?.closest('a[rnfButton]') ?? null,
       ),
     ).toBeNull();
+  });
+});
+
+test.describe('progress bar in forced colors', () => {
+  test.use({ forcedColors: 'active' });
+
+  test('the track opts out of forced colour adjustment', async ({ page }) => {
+    await open(page, progressStories[0]);
+    const adjust = await page
+      .locator('.rnf-progress')
+      .first()
+      .evaluate((el) => getComputedStyle(el).forcedColorAdjust);
+    expect(adjust).toBe('none');
+  });
+});
+
+test.describe('page skeleton without reduced motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('no line animates or transitions', async ({ page }) => {
+    await open(page, skeletonStories[0]);
+    const styles = await page.locator('.rnf-skeleton-line').evaluateAll((els) =>
+      els.map((el) => {
+        const style = getComputedStyle(el);
+        return {
+          animation: style.animationName,
+          transition: style.transitionDuration,
+        };
+      }),
+    );
+    expect(styles.length).toBeGreaterThan(0);
+    for (const style of styles) {
+      expect(style.animation).toBe('none');
+      expect(style.transition).toBe('0s');
+    }
   });
 });

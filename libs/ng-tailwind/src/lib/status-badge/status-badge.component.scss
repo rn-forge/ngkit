@@ -1,0 +1,74 @@
+@layer rnf {
+  :host {
+    --rnf-tone: var(--rnf-neutral);
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--rnf-tone) 40%, transparent);
+    border-radius: var(--rnf-radius-pill);
+    background-color: color-mix(in srgb, var(--rnf-tone) 14%, transparent);
+    color: var(--rnf-tone);
+    font-family: var(--rnf-font-ui);
+    font-size: var(--rnf-text-xs);
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  :host([data-tone='neutral']) {
+    --rnf-tone: var(--rnf-neutral);
+  }
+
+  :host([data-tone='accent']) {
+    --rnf-tone: var(--rnf-accent);
+  }
+
+  :host([data-tone='info']) {
+    --rnf-tone: var(--rnf-info);
+  }
+
+  :host([data-tone='success']) {
+    --rnf-tone: var(--rnf-success);
+  }
+
+  :host([data-tone='warning']) {
+    --rnf-tone: var(--rnf-warning);
+  }
+
+  :host([data-tone='danger']) {
+    --rnf-tone: var(--rnf-danger);
+  }
+
+  :host([data-appearance='bare']),
+  :host([data-appearance='dot']) {
+    padding-inline: 0;
+    border: 0;
+    background-color: transparent;
+  }
+
+  :host([data-appearance='dot']) {
+    color: var(--rnf-text);
+  }
+
+  .rnf-status-badge-dot {
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--rnf-tone);
+  }
+
+  @media (forced-colors: active) {
+    :host([data-appearance='default']) {
+      border-color: CanvasText;
+    }
+
+    .rnf-status-badge-dot {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}

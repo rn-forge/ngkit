@@ -44,6 +44,7 @@
     /* Density */
     --rnf-control-sm: 1.75rem;
     --rnf-control-md: 2.25rem;
+    --rnf-drawer-width: 480px;
 
     /* Motion */
     --rnf-duration-fast: 120ms;
@@ -55,5 +56,13 @@
       0 1px 2px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.12);
     --rnf-shadow-overlay:
       0 8px 24px rgb(0 0 0 / 0.24), 0 2px 6px rgb(0 0 0 / 0.16);
+
+    /* Grid */
+    --rnf-grid-row-height: 2rem;
+    --rnf-grid-cell-padding-x: 0.5rem;
+    --rnf-grid-header-bg: var(--rnf-surface-1);
+    --rnf-grid-row-hover: var(--rnf-surface-2);
+    --rnf-grid-row-selected: var(--rnf-accent-muted);
+    --rnf-grid-check-width: 2.5rem;
   }
 }

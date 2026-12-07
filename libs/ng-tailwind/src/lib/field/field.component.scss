@@ -1,0 +1,28 @@
+@layer rnf {
+  :host {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-family: var(--rnf-font-ui);
+  }
+
+  .rnf-field-label {
+    font-size: var(--rnf-text-sm);
+    font-weight: 500;
+    color: var(--rnf-text);
+  }
+
+  .rnf-field-hint,
+  .rnf-field-error {
+    margin: 0;
+    font-size: var(--rnf-text-xs);
+  }
+
+  .rnf-field-hint {
+    color: var(--rnf-text-muted);
+  }
+
+  .rnf-field-error {
+    color: var(--rnf-danger);
+  }
+}

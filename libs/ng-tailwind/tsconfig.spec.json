@@ -4,6 +4,6 @@
     "outDir": "../../dist/out-tsc",
     "types": ["vitest/globals"]
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "testing/src/**/*.ts"],
   "exclude": ["**/*.stories.ts", "**/*.stories.js"]
 }

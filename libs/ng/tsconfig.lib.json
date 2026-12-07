@@ -13,6 +13,7 @@
     "auth/src/**/*.ts",
     "auth/testing/src/**/*.ts",
     "crud/src/**/*.ts",
+    "data/src/**/*.ts",
     "http/src/**/*.ts"
   ],
   "exclude": [
@@ -24,8 +25,10 @@
     "auth/testing/src/**/*.spec.ts",
     "auth/testing/src/**/*.test.ts",
     "crud/src/**/*.spec.ts",
+    "data/src/**/*.spec.ts",
     "auth/src/**/*.test.ts",
     "crud/src/**/*.test.ts",
+    "data/src/**/*.test.ts",
     "http/src/**/*.spec.ts",
     "http/src/**/*.test.ts"
   ]

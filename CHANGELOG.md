@@ -1,3 +1,61 @@
+## 0.7.0 (2026-12-07)
+
+Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4,
+F9.6) and a virtual data grid (E20) to `@rn-forge/ng-tailwind`, and a headless
+command registry (F9.8) and the grid's data layer (`@rn-forge/ng/data`) to
+`@rn-forge/ng`. Everything is additive; `@rn-forge/ng-bootstrap` is unchanged.
+
+### 🚀 Features
+
+- `@rn-forge/ng-tailwind`: overlays. `RnfModals.open` opens a modal or a
+  right-hand drawer (`RnfModal`, `RnfModalTitle`, `RnfModalActions`), with an
+  unsaved-changes guard (`dirty`, `discard`). `RnfConfirm.ask` opens a confirm
+  dialog.
+- `@rn-forge/ng-tailwind`: feedback. `RnfStatusBadge`, `RnfStateBlock` and
+  `RnfEmptyState`, `RnfPageSkeleton`, `RnfProgressBar`, and toasts
+  (`provideRnfToasts`, `RnfToasts`, `RnfToastStack`), all toned by the shared
+  `RnfTone`.
+- `@rn-forge/ng-tailwind`: form controls. `RnfField` with `RnfControl` (label,
+  hint and error wiring), `RnfAutocomplete`, `RnfChipsInput` and
+  `RnfTriStateField`.
+- `@rn-forge/ng-tailwind`: `RnfToolbar` (`RnfToolbarItem`, `RnfToolbarEnd`),
+  `RnfSelectionChip`, and tabs (`RnfTabs`, `RnfTabList`, `RnfTab`,
+  `RnfTabPanel`, `RnfTabContent`).
+- `@rn-forge/ng/core`: `CommandRegistry` (`provideCommandRegistry`), a headless
+  registry of an application's navigation, actions and static pages: scoped
+  registration, multi-word matching that ignores case and accents, group
+  order, opt-in recent commands, keyboard shortcuts through `tinykeys`
+  (`registerShortcut`) and `formatShortcut` for display.
+- `@rn-forge/ng-tailwind`: a command palette over that registry
+  (`RnfCommandPalette`, `RnfCommandPaletteTrigger`, `RnfCommandIcon`), opened
+  by ⌘K or Ctrl-K or a trigger button, with a free-text fallback the
+  application handles.
+- `@rn-forge/ng/data`: a new entry point with the grid's headless layer:
+  `createWindowedList` over a token-paged `GridSource` (`fromArray`,
+  `fromCrudDataSource`), sort state (`toggleSortState`, `ariaSort`,
+  `toOrderBy`, `fromOrderBy`), selection (`createGridSelection`, with
+  select-all-matching), column state (`GridColumnState`, `reconcileColumns`)
+  and the row focus model (`createFocusedRow`).
+- `@rn-forge/ng-tailwind`: `rnf-grid`, a virtualised `role="grid"` data grid
+  (`RnfGrid`, `RnfGridColumn`, typed `rnfGridCell` and `rnfGridHeader`
+  templates) with sort, single and multi selection, one-tab-stop keyboard row
+  focus, empty, loading and error slots, a loader row, and labels through
+  `provideRnForgeGridConfig`; and `rnf-grid-column-manager` to show, hide and
+  reorder columns. It holds at most 5% of frames over 20 ms scrolling 12,000
+  rows under a 4× CPU throttle.
+- `@rn-forge/ng-tailwind/testing`: a new entry point with `GridHarness` and
+  `ColumnManagerHarness` on `@angular/cdk/testing`.
+
+### ⬆️ Upgrading
+
+- `@rn-forge/ng-tailwind` now has peer dependencies on `@angular/aria` and
+  `@angular/cdk` `^22.2.6`; install them, at the same version, when upgrading.
+  The `@angular/core` floor stays `^22.0.6`.
+- `@rn-forge/ng-tailwind` now also has a peer dependency on `@rn-forge/ng` (for
+  the command palette), which brings its own peers, including
+  `@angular/router`.
+- `@rn-forge/ng` gains `tinykeys` as a dependency.
+
 ## 0.6.0 (2026-11-20)
 
 Release 5 simplifies ngkit (E19) without changing its public imports or wire

@@ -1,0 +1,724 @@
+import {
+  CdkFixedSizeVirtualScroll,
+  CdkVirtualForOf,
+  CdkVirtualScrollViewport,
+} from '@angular/cdk/scrolling';
+import {
+  afterEveryRender,
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  contentChildren,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import {
+  ariaSort,
+  createFocusedRow,
+  reconcileColumns,
+  sortDirection,
+  toggleSortState,
+  type GridColumnState,
+  type GridSelectionModel,
+  type SortState,
+  type WindowedList,
+} from '@rn-forge/ng/data';
+import { RnfGridColumn } from './grid-column.directive';
+import { RnfPageSkeleton } from '../page-skeleton/page-skeleton.component';
+import { RnfProgressBar } from '../progress-bar/progress-bar.component';
+import { RnfStateBlock } from '../state/state-block.component';
+import { RnfStateActions, RnfStateHeading } from '../state/state.directives';
+import {
+  RnfGridEmpty,
+  RnfGridError,
+  RnfGridLoading,
+  RnfGridOutlet,
+} from './grid-templates.directive';
+import {
+  RNF_GRID_CONFIG,
+  RNF_GRID_DEFAULT_LABELS,
+  type RnfGridLabels,
+} from './grid.config';
+
+/** How many rows before the end of the loaded rows the next page is requested. */
+const LOAD_AHEAD = 20;
+/** The row height in pixels when layout cannot be measured (jsdom). */
+const FALLBACK_ROW_HEIGHT = 32;
+
+const LOADER = Symbol('rnf-grid-loader');
+type Item<T> = T | typeof LOADER;
+
+/**
+ * A virtualised data grid over an `@rn-forge/ng/data` `WindowedList`: declared columns, typed
+ * cell and header templates, a sticky header, row styling and `--rnf-grid-*` tokens. Sort,
+ * selection interaction, keyboard, ARIA counts, states and labels arrive in later stories.
+ *
+ * The grid is a `role="grid"` div on CSS grid ([ADR-0010](../../../../../docs/adr/ADR-0010.md)),
+ * not a table, so `px` and `fr` widths mix exactly. Its focus model is the owned row focus of
+ * [ADR-0009](../../../../../docs/adr/ADR-0009.md), added in S20.3.3. Give the host a height; the
+ * viewport fills it. Rows have one fixed height, `--rnf-grid-row-height`.
+ */
+@Component({
+  selector: 'rnf-grid',
+  imports: [
+    CdkVirtualScrollViewport,
+    CdkFixedSizeVirtualScroll,
+    CdkVirtualForOf,
+    RnfGridOutlet,
+    RnfStateBlock,
+    RnfStateHeading,
+    RnfStateActions,
+    RnfPageSkeleton,
+    RnfProgressBar,
+  ],
+  host: {
+    class: 'rnf-grid',
+    '[style.--rnf-grid-columns]': 'template()',
+    '[style.--rnf-grid-start]': 'start()',
+    '(keydown)': 'onKeydown($event)',
+    '(focusin)': 'onFocusin()',
+    '(focusout)': 'onFocusout($event)',
+  },
+  template: `
+    @if (banner(); as b) {
+      <div class="rnf-grid-banner">
+        <span role="status">{{ b.text }}</span>
+        <button type="button" (click)="b.action()">{{ b.button }}</button>
+      </div>
+    }
+    <cdk-virtual-scroll-viewport
+      #viewport
+      class="rnf-grid-viewport"
+      [itemSize]="rowHeight()">
+      <div
+        role="grid"
+        class="rnf-grid-table"
+        #grid
+        [attr.tabindex]="gridTabindex()"
+        [attr.aria-busy]="list().loading() ? 'true' : null"
+        [attr.aria-rowcount]="ariaRowCount()"
+        [attr.aria-multiselectable]="
+          selection()?.mode === 'multi' ? 'true' : null
+        "
+        (focus)="onGridFocus()">
+        <div role="row" class="rnf-grid-header" aria-rowindex="1" #header>
+          @if (checkColumn()) {
+            <div role="columnheader" class="rnf-grid-cell rnf-grid-check-cell">
+              <input
+                type="checkbox"
+                class="rnf-grid-check"
+                [attr.aria-label]="strings().selectAllLoaded"
+                [checked]="allLoaded()"
+                [indeterminate]="someLoaded()"
+                (click)="onHeaderCheck()" />
+            </div>
+          }
+          @for (column of columns(); track column.id) {
+            <div
+              role="columnheader"
+              class="rnf-grid-cell"
+              [attr.data-align]="column.def.align()"
+              [attr.aria-sort]="
+                column.def.sortable() ? ariaSortOf(column.key) : null
+              ">
+              @if (column.def.sortable()) {
+                <button
+                  type="button"
+                  class="rnf-grid-sort"
+                  [attr.data-sort]="directionOf(column.key)"
+                  (click)="onSort($event, column.key)">
+                  <ng-container
+                    [rnfGridOutlet]="headContent"
+                    [rnfGridOutletContext]="{ column }" />
+                </button>
+              } @else {
+                <ng-container
+                  [rnfGridOutlet]="headContent"
+                  [rnfGridOutletContext]="{ column }" />
+              }
+            </div>
+          }
+        </div>
+        <div role="rowgroup" class="rnf-grid-rows">
+          <ng-container
+            *cdkVirtualFor="
+              let item of items();
+              trackBy: trackBy;
+              let i = index
+            ">
+            @if (isLoader(item)) {
+              <div role="row" class="rnf-grid-row rnf-grid-loader">
+                <div role="gridcell" class="rnf-grid-cell rnf-grid-loader-cell">
+                  @if (list().error() !== undefined) {
+                    <span class="rnf-grid-text">{{ strings().pageError }}</span>
+                    <button
+                      type="button"
+                      class="rnf-grid-retry"
+                      (click)="list().retry()">
+                      {{ strings().retry }}
+                    </button>
+                  } @else {
+                    <span class="rnf-grid-text">{{
+                      strings().loadingMore
+                    }}</span>
+                    <rnf-progress-bar
+                      size="sm"
+                      [value]="null"
+                      [label]="strings().loadingMore" />
+                  }
+                </div>
+              </div>
+            } @else {
+              <!-- Keys are handled on the host (ADR-0009), so the row itself has no key handler. -->
+              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
+              <div
+                role="row"
+                class="rnf-grid-row"
+                [attr.data-row-index]="i"
+                [attr.aria-rowindex]="i + 2"
+                [attr.aria-selected]="ariaSelected(item)"
+                [attr.tabindex]="i === focus().index() ? 0 : -1"
+                [class.rnf-grid-row-selected]="isSelected(item)"
+                (mousedown)="onMousedown($event)"
+                (click)="onRowClick($event, i)">
+                @if (checkColumn()) {
+                  <div
+                    role="gridcell"
+                    class="rnf-grid-cell rnf-grid-check-cell">
+                    <input
+                      type="checkbox"
+                      class="rnf-grid-check"
+                      [attr.aria-label]="strings().selectRow"
+                      [checked]="isSelected(item)"
+                      (click)="onRowCheck($event, i)" />
+                  </div>
+                }
+                @for (column of columns(); track column.id) {
+                  <div
+                    role="gridcell"
+                    class="rnf-grid-cell"
+                    [attr.data-align]="column.def.align()">
+                    @if (column.def.cellTemplate(); as tpl) {
+                      <ng-container
+                        [rnfGridOutlet]="tpl.templateRef"
+                        [rnfGridOutletContext]="{
+                          $implicit: item,
+                          index: i,
+                        }" />
+                    } @else {
+                      <span class="rnf-grid-text">{{
+                        text(item, column.id)
+                      }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </ng-container>
+        </div>
+      </div>
+      @if (state(); as s) {
+        <div class="rnf-grid-state">
+          @switch (s) {
+            @case ('error') {
+              @if (errorSlot(); as tpl) {
+                <ng-container
+                  [rnfGridOutlet]="tpl.templateRef"
+                  [rnfGridOutletContext]="{
+                    $implicit: list().error(),
+                    retry: retry,
+                  }" />
+              } @else {
+                <rnf-state-block tone="danger" live="assertive">
+                  <h3 rnfStateHeading>{{ strings().error }}</h3>
+                  <div rnfStateActions>
+                    <button
+                      type="button"
+                      class="rnf-grid-retry"
+                      (click)="retry()">
+                      {{ strings().retry }}
+                    </button>
+                  </div>
+                </rnf-state-block>
+              }
+            }
+            @case ('loading') {
+              @if (loadingSlot(); as tpl) {
+                <ng-container
+                  [rnfGridOutlet]="tpl.templateRef"
+                  [rnfGridOutletContext]="{}" />
+              } @else {
+                <rnf-page-skeleton [label]="strings().loading" />
+              }
+            }
+            @case ('empty') {
+              @if (emptySlot(); as tpl) {
+                <ng-container
+                  [rnfGridOutlet]="tpl.templateRef"
+                  [rnfGridOutletContext]="{}" />
+              } @else {
+                <rnf-state-block tone="neutral">
+                  <h3 rnfStateHeading>{{ strings().empty }}</h3>
+                </rnf-state-block>
+              }
+            }
+          }
+        </div>
+      }
+    </cdk-virtual-scroll-viewport>
+
+    <ng-template #headContent let-column="column">
+      @if (column.def.headerTemplate(); as tpl) {
+        <ng-container
+          [rnfGridOutlet]="tpl.templateRef"
+          [rnfGridOutletContext]="{
+            $implicit: column.def.header(),
+            id: column.id,
+          }" />
+      } @else {
+        <span class="rnf-grid-text">{{ column.def.header() }}</span>
+      }
+    </ng-template>
+  `,
+  styleUrl: './grid.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RnfGrid<T, K> {
+  /** The rows to render; the grid asks it for more pages as the rendered range nears the end. */
+  readonly list = input.required<WindowedList<T, K>>();
+  /** Visibility, order and width; `undefined` uses the columns' defaults. */
+  readonly columnState = model<readonly GridColumnState[] | undefined>();
+  /** The sort, two-way; a value set from outside (the URL) is applied to the list. */
+  readonly sort = model<readonly SortState[] | undefined>();
+  /** The header click sequence: tri (asc, desc, none) or bi (asc, desc). */
+  readonly sortCycle = input<'tri' | 'bi'>('tri');
+  /** The selection model; its `mode` decides what a click and the checkbox column do. */
+  readonly selection = input<GridSelectionModel<T, K>>();
+  /** Enter on the focused row. */
+  readonly rowActivate = output<{ readonly row: T; readonly index: number }>();
+
+  /** Overrides the labels of `provideRnForgeGridConfig` and the English defaults, key by key. */
+  readonly labels = input<Partial<RnfGridLabels>>();
+
+  private readonly config = inject(RNF_GRID_CONFIG, { optional: true });
+  protected readonly strings = computed<RnfGridLabels>(() => ({
+    ...RNF_GRID_DEFAULT_LABELS,
+    ...this.config?.labels,
+    ...this.labels(),
+  }));
+  private readonly emptySlot = contentChild(RnfGridEmpty);
+  private readonly loadingSlot = contentChild(RnfGridLoading);
+  private readonly errorSlot = contentChild(RnfGridError);
+  protected readonly retry = () => this.list().retry();
+
+  private readonly definitions = contentChildren(RnfGridColumn);
+  private readonly viewport = viewChild.required(CdkVirtualScrollViewport);
+  private readonly header =
+    viewChild.required<ElementRef<HTMLElement>>('header');
+  private readonly gridEl = viewChild.required<ElementRef<HTMLElement>>('grid');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private hadFocus = false;
+  private pendingFocus: number | null = null;
+
+  protected readonly rowHeight = signal(FALLBACK_ROW_HEIGHT);
+  private readonly range = signal({ start: 0, end: 0 });
+  /** The owned row focus, rebuilt when the list changes. */
+  protected readonly focus = computed(() => createFocusedRow(this.list()));
+  private readonly focusRendered = computed(() => {
+    const index = this.focus().index();
+    const { start, end } = this.range();
+    return index >= start && index < end;
+  });
+  protected readonly gridTabindex = computed(() =>
+    this.focusRendered() ? -1 : 0,
+  );
+  protected readonly ariaRowCount = computed(() => {
+    const list = this.list();
+    const total = list.totalSize();
+    if (total !== undefined) return total + 1;
+    return list.hasMore() ? -1 : list.rows().length + 1;
+  });
+  protected readonly start = computed(
+    () => this.range().start * this.rowHeight(),
+  );
+
+  /** Every declared column in declaration order, with its default state. */
+  readonly columnDefaults = computed(() =>
+    this.definitions().map((d) => ({
+      id: d.id(),
+      header: d.header(),
+      state: { id: d.id(), visible: true, width: d.width() },
+    })),
+  );
+
+  protected readonly columns = computed(() => {
+    const byId = new Map(this.definitions().map((d) => [d.id(), d]));
+    const defaults = this.columnDefaults().map((d) => d.state);
+    return reconcileColumns(this.columnState(), defaults)
+      .filter((c) => c.visible)
+      .map((c) => {
+        const def = byId.get(c.id) as RnfGridColumn;
+        return { id: c.id, width: c.width, def, key: def.sortKey() ?? c.id };
+      });
+  });
+
+  /** Whether the checkbox column is shown: multi mode only. */
+  protected readonly checkColumn = computed(
+    () => this.selection()?.mode === 'multi',
+  );
+
+  protected readonly template = computed(() => {
+    const widths = this.columns().map((c) => c.width);
+    return (
+      this.checkColumn() ? ['var(--rnf-grid-check-width)', ...widths] : widths
+    ).join(' ');
+  });
+
+  private readonly loadedCount = computed(() => this.list().rows().length);
+
+  protected readonly allLoaded = computed(() => {
+    const selection = this.selection();
+    if (!selection) return false;
+    if (selection.state().mode === 'allMatching') return true;
+    const rows = this.list().rows();
+    return rows.length > 0 && rows.every((r) => selection.isSelected(r));
+  });
+
+  protected readonly someLoaded = computed(() => {
+    const selection = this.selection();
+    if (!selection || this.allLoaded()) return false;
+    return this.list()
+      .rows()
+      .some((r) => selection.isSelected(r));
+  });
+
+  protected readonly banner = computed(() => {
+    const selection = this.selection();
+    if (selection?.mode !== 'multi') return null;
+    const list = this.list();
+    const total = list.totalSize();
+    if (selection.state().mode === 'allMatching') {
+      return {
+        text: this.strings().allMatchingSelected(selection.count()),
+        button: this.strings().clearSelection,
+        action: () => selection.clear(),
+      };
+    }
+    const loaded = this.loadedCount();
+    const more = list.hasMore() || (total !== undefined && total > loaded);
+    if (!this.allLoaded() || loaded === 0 || !more) return null;
+    return {
+      text: this.strings().allLoadedSelected(loaded),
+      button: this.strings().selectAllMatching(total),
+      action: () => selection.selectAllMatching(),
+    };
+  });
+
+  /** The state that fills the host below the header, when there are no rows. */
+  protected readonly state = computed<'error' | 'loading' | 'empty' | null>(
+    () => {
+      const list = this.list();
+      if (list.rows().length > 0) return null;
+      if (list.error() !== undefined) return 'error';
+      if (list.loading()) return 'loading';
+      return list.hasMore() ? null : 'empty';
+    },
+  );
+
+  protected readonly items = computed<readonly Item<T>[]>(() => {
+    const list = this.list();
+    const rows = list.rows();
+    return list.hasMore() ? [...rows, LOADER] : rows;
+  });
+
+  protected readonly trackBy = (_: number, item: Item<T>): unknown =>
+    item === LOADER ? LOADER : this.list().rowId(item as T);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const measured = this.header().nativeElement.offsetHeight;
+      this.rowHeight.set(measured > 0 ? measured : FALLBACK_ROW_HEIGHT);
+      this.range.set(this.viewport().getRenderedRange());
+      const sub = this.viewport().renderedRangeStream.subscribe((range) =>
+        this.range.set(range),
+      );
+      destroyRef.onDestroy(() => sub.unsubscribe());
+    });
+    afterEveryRender(() => {
+      this.syncCellControls();
+      this.focusPending();
+      this.restoreFocus();
+    });
+    const doc = this.host.nativeElement.ownerDocument;
+    const onPointerDown = (event: Event) => {
+      if (!this.host.nativeElement.contains(event.target as Node)) {
+        this.hadFocus = false;
+      }
+    };
+    doc.addEventListener('pointerdown', onPointerDown, true);
+    destroyRef.onDestroy(() =>
+      doc.removeEventListener('pointerdown', onPointerDown, true),
+    );
+    effect(() => {
+      const sort = this.sort();
+      const list = this.list();
+      if (sort && !sameSort(sort, untracked(list.sort))) {
+        untracked(() => list.setSort(sort));
+      }
+    });
+    effect(() => {
+      const list = this.list();
+      const { end } = this.range();
+      const loaded = list.rows().length;
+      if (
+        list.hasMore() &&
+        !list.loading() &&
+        list.error() === undefined &&
+        end >= loaded - LOAD_AHEAD
+      ) {
+        untracked(() => list.loadMore());
+      }
+    });
+  }
+
+  protected ariaSortOf(key: string): 'ascending' | 'descending' | 'none' {
+    return ariaSort(this.list().sort(), key);
+  }
+
+  protected directionOf(key: string): 'asc' | 'desc' | null {
+    return sortDirection(this.list().sort(), key);
+  }
+
+  protected onSort(event: MouseEvent, key: string): void {
+    const list = this.list();
+    const next = toggleSortState(list.sort(), key, {
+      additive: event.shiftKey,
+      cycle: this.sortCycle(),
+    });
+    list.setSort(next);
+    this.sort.set(next);
+  }
+
+  protected onMousedown(event: MouseEvent): void {
+    if (event.shiftKey) event.preventDefault();
+  }
+
+  protected onRowClick(event: MouseEvent, index: number): void {
+    this.focus().focus(index);
+    const target = event.target as Element | null;
+    if (!target?.closest('button, a, input, select, textarea')) {
+      (event.currentTarget as HTMLElement).focus();
+    }
+    const selection = this.selection();
+    if (!selection || selection.mode === 'none') return;
+    if (target?.closest('button, a, input')) return;
+    selection.click(index, {
+      toggle: event.metaKey || event.ctrlKey,
+      range: event.shiftKey,
+    });
+  }
+
+  protected onRowCheck(event: Event, index: number): void {
+    event.stopPropagation();
+    this.selection()?.toggle(index);
+  }
+
+  protected onHeaderCheck(): void {
+    const selection = this.selection();
+    if (!selection) return;
+    if (this.allLoaded()) selection.clear();
+    else selection.selectLoaded();
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (isTextTarget(target)) return;
+    const selection = this.selection();
+    if (event.key.toLowerCase() === 'a' && (event.metaKey || event.ctrlKey)) {
+      if (selection?.mode !== 'multi') return;
+      event.preventDefault();
+      selection.selectLoaded();
+      return;
+    }
+    if (event.altKey || event.metaKey) return;
+    if (target?.closest('.rnf-grid-header, .rnf-grid-banner')) return;
+    const focus = this.focus();
+    const page = Math.max(
+      1,
+      Math.floor(this.viewport().getViewportSize() / this.rowHeight()),
+    );
+    switch (event.key) {
+      case 'ArrowDown':
+        focus.move(1);
+        break;
+      case 'ArrowUp':
+        focus.move(-1);
+        break;
+      case 'Home':
+        focus.first();
+        break;
+      case 'End':
+        focus.last();
+        break;
+      case 'PageDown':
+        focus.move(page);
+        break;
+      case 'PageUp':
+        focus.move(-page);
+        break;
+      case 'Enter':
+      case ' ':
+        // A control inside the row keeps its own Enter and Space.
+        if (target?.closest('button, a, input, select, textarea')) return;
+        this.onActivateKey(event);
+        return;
+      default:
+        return;
+    }
+    event.preventDefault();
+    this.revealFocused();
+  }
+
+  private onActivateKey(event: KeyboardEvent): void {
+    const index = this.focus().index();
+    if (index < 0) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.rowActivate.emit({ row: this.list().rows()[index], index });
+      return;
+    }
+    const selection = this.selection();
+    if (!selection || selection.mode === 'none') return;
+    event.preventDefault();
+    if (selection.mode === 'multi') selection.toggle(index);
+    else selection.click(index, { toggle: false, range: false });
+  }
+
+  /** Scrolls the focused row in when it is not rendered, then moves DOM focus to it. */
+  private revealFocused(): void {
+    const index = this.focus().index();
+    if (index < 0) return;
+    if (this.isRendered(index) && this.focusRowElement(index)) return;
+    if (!this.isRendered(index)) this.viewport().scrollToIndex(index);
+    this.pendingFocus = index;
+  }
+
+  /** Moves DOM focus to the row a key moved to once the viewport has rendered it. */
+  private focusPending(): void {
+    const index = this.pendingFocus;
+    if (index === null) return;
+    if (index !== this.focus().index() || this.focusRowElement(index)) {
+      this.pendingFocus = null;
+    }
+  }
+
+  private isRendered(index: number): boolean {
+    const { start, end } = this.range();
+    return index >= start && index < end;
+  }
+
+  private focusRowElement(index: number): boolean {
+    const row = this.host.nativeElement.querySelector<HTMLElement>(
+      `[data-row-index="${index}"]`,
+    );
+    row?.focus();
+    return row !== null;
+  }
+
+  protected onGridFocus(): void {
+    const focus = this.focus();
+    if (focus.index() >= 0) return;
+    focus.first();
+    const index = focus.index();
+    if (index >= 0 && this.isRendered(index)) this.focusRowElement(index);
+  }
+
+  protected onFocusin(): void {
+    this.hadFocus = true;
+  }
+
+  protected onFocusout(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    // A removed focused row blurs with no related target, which is not the user leaving;
+    // a pointer press outside the host clears the flag instead.
+    if (next && !this.host.nativeElement.contains(next)) this.hadFocus = false;
+  }
+
+  /** Focus fell to the document when a scroll destroyed the focused row: take it back. */
+  private restoreFocus(): void {
+    const host = this.host.nativeElement;
+    if (
+      this.hadFocus &&
+      document.hasFocus() &&
+      !host.contains(document.activeElement)
+    ) {
+      this.gridEl().nativeElement.focus({ preventScroll: true });
+    }
+  }
+
+  /** Cell controls are tab stops only in the focused row. */
+  private syncCellControls(): void {
+    const focused = this.focus().index();
+    const rows =
+      this.host.nativeElement.querySelectorAll<HTMLElement>('[data-row-index]');
+    for (const row of Array.from(rows)) {
+      const isFocused = Number(row.dataset['rowIndex']) === focused;
+      for (const control of Array.from(
+        row.querySelectorAll<HTMLElement>(CELL_CONTROLS),
+      )) {
+        if (isFocused) control.removeAttribute('tabindex');
+        else if (control.getAttribute('tabindex') !== '-1') {
+          control.setAttribute('tabindex', '-1');
+        }
+      }
+    }
+  }
+
+  protected ariaSelected(row: T): 'true' | 'false' | null {
+    const selection = this.selection();
+    if (!selection || selection.mode === 'none') return null;
+    return selection.isSelected(row) ? 'true' : 'false';
+  }
+
+  protected isLoader(item: Item<T>): item is typeof LOADER {
+    return item === LOADER;
+  }
+
+  protected isSelected(row: T): boolean {
+    return this.selection()?.isSelected(row) ?? false;
+  }
+
+  protected text(row: T, id: string): string {
+    return String((row as Record<string, unknown>)[id] ?? '');
+  }
+}
+
+const CELL_CONTROLS = 'button, a[href], input, select, textarea, [tabindex]';
+
+/** A target that types text: Ctrl+A and the row keys leave it alone. */
+function isTextTarget(target: HTMLElement | null): boolean {
+  return (
+    target?.tagName === 'TEXTAREA' ||
+    target?.tagName === 'SELECT' ||
+    !!target?.isContentEditable ||
+    (target instanceof HTMLInputElement && target.type !== 'checkbox')
+  );
+}
+
+function sameSort(a: readonly SortState[], b: readonly SortState[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((s, i) => s.key === b[i].key && s.direction === b[i].direction)
+  );
+}

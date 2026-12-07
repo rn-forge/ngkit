@@ -12,8 +12,12 @@ Angular app works without it. The package sets no preflight, reset, font,
 pnpm add @rn-forge/ng-tailwind
 ```
 
-`@angular/core` is a peer. `tailwindcss` (`^4`) is an optional peer, needed only
-for the bridge.
+`@angular/core`, `@angular/cdk`, `@angular/aria` and `@rn-forge/ng` are peers
+(`@rn-forge/ng` supplies the command registry behind the command palette).
+`@angular/cdk` and `@angular/aria` are at `^22.2.6`, above core's `^22.0.6`,
+because the autocomplete is built on `@angular/aria`'s combobox, which the
+library is built and tested against at 22.2. `tailwindcss` (`^4`) is an optional
+peer, needed only for the bridge.
 
 ## Plain Angular app
 
@@ -118,6 +122,710 @@ import { RnfButton } from '@rn-forge/ng-tailwind';
 A disabled or busy `<button>` gets the native `disabled` attribute. A disabled
 or busy `<a>` gets `aria-disabled="true"` and `tabindex="-1"`, and its clicks
 are swallowed: neither `routerLink` nor a `(click)` handler on it runs.
+
+### `rnf-status-badge`
+
+An inline status pill with a tone, a visible label and an optional accessible
+description.
+
+```ts
+import { RnfStatusBadge } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-status-badge tone="success" label="Healthy" description="No issues" />
+<rnf-status-badge tone="danger" appearance="dot" label="Failed" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` (`RnfTone`) | `neutral` |
+| `label` | required; the visible text |  |
+| `description` | optional; announced as the badge's accessible description | none |
+| `appearance` | `default`, `bare`, `dot` | `default` |
+
+The tone is the host's `--rnf-tone`; see [Tones](#tones) to override it.
+
+### `rnf-state-block`
+
+A block-level message with a tone. Project an `rnfStateHeading` element, body
+content and an `rnfStateActions` element.
+
+```ts
+import {
+  RnfStateActions,
+  RnfStateBlock,
+  RnfStateHeading,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-state-block tone="danger" live="assertive">
+  <h3 rnfStateHeading>Save failed</h3>
+  <p>Try again.</p>
+  <div rnfStateActions><button rnfButton type="button">Retry</button></div>
+</rnf-state-block>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` (`RnfTone`) | `neutral` |
+| `live` | `off`, `polite` (`role="status"`), `assertive` (`role="alert"`) | `off` |
+
+Set `live` for a block shown in response to an action, such as a failed save;
+leave it `off` for a persistent block, such as an empty or error page.
+
+### `rnf-empty-state`
+
+A neutral, centred block for a screen with nothing to show. It takes the same
+`rnfStateHeading`, body and `rnfStateActions` slots, plus an `rnfEmptyIcon`
+element that is hidden from assistive technology. It has no inputs and is never
+a live region.
+
+```ts
+import {
+  RnfEmptyIcon,
+  RnfEmptyState,
+  RnfStateActions,
+  RnfStateHeading,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-empty-state>
+  <svg rnfEmptyIcon viewBox="0 0 24 24">...</svg>
+  <h3 rnfStateHeading>Nothing here yet</h3>
+  <p>Create your first item to get started.</p>
+  <div rnfStateActions><button rnfButton variant="primary">Create</button></div>
+</rnf-empty-state>
+```
+
+### `rnf-progress-bar`
+
+A native `<progress>` styled from the tokens. A `null` value is indeterminate.
+The `label` is the accessible name only; the component renders no visible text,
+so show your own.
+
+```ts
+import { RnfProgressBar } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-progress-bar [value]="percent()" label="Import" />
+<rnf-progress-bar [value]="null" label="Loading" size="sm" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `value` | required; a number, or `null` for indeterminate |  |
+| `max` | the value that means complete | `100` |
+| `label` | required; the accessible name |  |
+| `size` | `md`, `sm` | `md` |
+
+### `rnf-page-skeleton`
+
+Placeholder bars for a loading page, hidden from assistive technology and never
+animated, with one status element that announces `label` and switches to
+`stalledLabel` while `stalled` is set. The component has no timer: pass
+`stalled` from your own timing.
+
+```ts
+import { RnfPageSkeleton } from '@rn-forge/ng-tailwind';
+```
+
+```ts
+// Set by the application, for example from a timer started when loading begins.
+readonly slow = signal(false);
+```
+
+```html
+<rnf-page-skeleton
+  [lines]="6"
+  label="Loading tracks"
+  [stalled]="slow()"
+  stalledLabel="Still working…" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `lines` | number of placeholder bars | `3` |
+| `label` | required; announced while loading |  |
+| `stalled` | boolean attribute; the application says loading is slow | `false` |
+| `stalledLabel` | announced instead of `label` while `stalled`; ignored if empty | none |
+
+### Field
+
+A label, an optional hint and an optional error around one control. Mark the
+control `rnfControl`; the field links the label (`for`), the hint and error
+(`aria-describedby`) and the invalid state (`aria-invalid`) to it. It works with
+any control, with or without forms, and does not style the control.
+
+```ts
+import { RnfControl, RnfField } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-field label="Artist" hint="As on the sleeve" [error]="artistError()">
+  <input rnfControl />
+</rnf-field>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `label` | required; the visible text |  |
+| `hint` | optional help text | none |
+| `error` | the error text; `null` or empty for none | none |
+| `rnfControl` `id` | optional id for the control | generated |
+
+### Autocomplete
+
+A text input with a listbox of suggestions, on `@angular/aria`'s combobox. The
+application fetches the suggestions: `query` emits what the user types and
+`suggestions` is what to show. Free text is kept as typed; picking an option
+sets `value` to its `value`. Inside an `rnf-field` it is labelled like any
+control.
+
+```ts
+import { RnfAutocomplete, type RnfSuggestion } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-field label="Genre">
+  <rnf-autocomplete
+    [(value)]="genre"
+    [suggestions]="genres()"
+    newLabel="New"
+    (query)="search($event)" />
+</rnf-field>
+```
+
+```ts
+search(text: string) {
+  this.api.genres(text).subscribe((found) => this.genres.set(found));
+}
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `value` | two-way; the input's text | `''` |
+| `suggestions` | `RnfSuggestion[]`: `value`, optional `label`, optional `existing` | `[]` |
+| `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
+| `query` (output) | emits the text the user types |  |
+| `selected` (output) | emits the `value` of an option the user picks |  |
+
+### ChipsInput
+
+A multi-value field: the values show as removable chips before a text input that
+commits typed or suggested text as new chips. The input and its suggestions are
+an `rnf-autocomplete`. Enter or the `separator` commits the typed text,
+Backspace on an empty input removes the last chip, and pasted text is split on
+the `separator`. Blank and duplicate values are skipped. Inside an `rnf-field`
+it is labelled like any control.
+
+```ts
+import { RnfChipsInput } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-field label="Tags">
+  <rnf-chips-input
+    [(values)]="tags"
+    [suggestions]="found()"
+    removeLabel="Remove"
+    (query)="search($event)" />
+</rnf-field>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `values` | two-way; the chips' texts | `[]` |
+| `suggestions` | `RnfSuggestion[]`, as for the autocomplete | `[]` |
+| `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
+| `separator` | the key and pasted-text delimiter that commits | `','` |
+| `removeLabel` | required; accessible name of each remove button, described by its chip's text |  |
+| `query` (output) | emits the text the user types |  |
+
+### TriStateField
+
+`rnf-tri-state` wraps a control to edit one field across many records. It is
+`untouched` until the user enters a real value, then `set`; it becomes `delete`
+only through its clear button. A blank value never deletes: clearing the input
+returns it to `untouched`. With `initial: { mixed: [...] }` it lists the
+distinct values and describes the control by that list. Bind the control to
+`draft()` and its changes to `edit()`; use `placeholder()` for the mixed marker.
+
+```ts
+import { RnfTriStateField, type RnfTriState } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-tri-state
+  #ts="rnfTriState"
+  [initial]="{ mixed: ['Miles Davis', 'John Coltrane'] }"
+  [(state)]="artist"
+  mixedLabel="Mixed"
+  clearLabel="Clear">
+  <input
+    rnfControl
+    [value]="ts.draft() ?? ''"
+    (input)="ts.edit($any($event.target).value)"
+    [attr.placeholder]="ts.placeholder()" />
+</rnf-tri-state>
+
+<rnf-tri-state
+  #tags="rnfTriState"
+  [initial]="{ mixed: [['jazz'], ['jazz', 'live']] }"
+  [(state)]="tagState"
+  clearLabel="Clear">
+  <rnf-chips-input
+    removeLabel="Remove"
+    [values]="tags.draft() ?? []"
+    (valuesChange)="tags.edit($event)" />
+</rnf-tri-state>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `initial` | required; `{ value }` or `{ mixed: [...] }` |  |
+| `state` | two-way; `{ state: 'untouched' }`, `{ state: 'set', value }` or `{ state: 'delete' }` | `untouched` |
+| `mixedLabel` | `placeholder()` while mixed and untouched | none |
+| `clearLabel` | required; the clear button's text |  |
+| `isBlank` | whether an edit counts as blank | empty, `null`, `''`, `[]` |
+| `equals` | value equality | `Object.is`, element-wise for arrays |
+| `format` | how a mixed value is listed | `String`, arrays joined with `, ` |
+
+### Toolbar
+
+A row of controls with one tab stop, built on `@angular/aria`'s toolbar. Tab
+enters at the first item; the arrow keys, Home and End move between the
+`rnfToolbarItem` controls. Wrap a group of items in `rnfToolbarEnd` to push it
+to the end. The toolbar has no border, background or padding.
+
+```ts
+import {
+  RnfToolbar,
+  RnfToolbarEnd,
+  RnfToolbarItem,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-toolbar ariaLabel="Track actions">
+  <button rnfButton rnfToolbarItem>Edit</button>
+  <button rnfButton rnfToolbarItem>Tag</button>
+  <div rnfToolbarEnd>
+    <button rnfButton rnfToolbarItem>Export</button>
+  </div>
+</rnf-toolbar>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `ariaLabel` | required; the toolbar's accessible name |  |
+| `orientation` | `'horizontal'` or `'vertical'` | `'horizontal'` |
+| `disabled` | disables the toolbar | `false` |
+
+| Property | Meaning | Default |
+| -- | -- | -- |
+| `--rnf-toolbar-gap` | space between items | `0.5rem` |
+| `--rnf-toolbar-wrap` | the `flex-wrap` value | `wrap` |
+
+### SelectionChip
+
+An "N selected" chip with a clear button that emits `cleared`. It renders
+nothing, and carries `hidden`, while `count` is zero. Inside an `rnf-toolbar` it
+joins the toolbar by itself: its clear button becomes a toolbar item, so do not
+add `rnfToolbarItem` to the chip.
+
+```ts
+import { RnfSelectionChip } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-toolbar ariaLabel="Selection actions">
+  <button rnfButton rnfToolbarItem>Tag</button>
+  <rnf-selection-chip
+    [count]="selected().length"
+    [label]="selectedText()"
+    clearLabel="Clear selection"
+    (cleared)="selected.set([])" />
+</rnf-toolbar>
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `count` | required; the chip is hidden at zero |  |
+| `label` | required; the chip's text |  |
+| `clearLabel` | required; accessible name of the clear button |  |
+| `cleared` (output) | emits when the clear button is pressed |  |
+
+### Tabs
+
+Tabs on `@angular/aria`'s tabs. `selected` is the value of the active tab, so an
+application can bind it to a URL query signal and let the URL own the active
+tab; the library does not use the Router. The application writes the
+`rnfTabList` element, because aria finds a tab's list through DI, which follows
+where an element is declared. A panel's `rnfTabContent` template renders only
+while its tab is selected. A `selected` that matches no tab, including the
+initial `''`, becomes the first tab's value.
+
+```ts
+import {
+  RnfTabs,
+  RnfTabList,
+  RnfTab,
+  RnfTabPanel,
+  RnfTabContent,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-tabs [(selected)]="tab">
+  <div rnfTabList ariaLabel="Editor">
+    <button rnfTab value="tags">Tags</button>
+    <button rnfTab value="checks">Checks</button>
+  </div>
+  <div rnfTabPanel value="tags">
+    <ng-template rnfTabContent>...</ng-template>
+  </div>
+  <div rnfTabPanel value="checks">
+    <ng-template rnfTabContent>...</ng-template>
+  </div>
+</rnf-tabs>
+```
+
+To let the URL own the tab, derive the signal from the query parameter and
+navigate on change:
+
+```ts
+readonly tab = signal('');
+
+constructor() {
+  inject(ActivatedRoute).queryParamMap.subscribe((params) =>
+    this.tab.set(params.get('tab') ?? ''),
+  );
+}
+
+go(tab: string) {
+  void this.router.navigate([], { queryParams: { tab } });
+}
+```
+
+```html
+<rnf-tabs [selected]="tab()" (selectedChange)="go($event)">...</rnf-tabs>
+```
+
+| Piece | Input | Values |
+| -- | -- | -- |
+| `rnf-tabs` | `selected` | two-way; the selected tab's value |
+| `rnfTabList` | `ariaLabel` | required; the list's accessible name |
+| `rnfTabList` | `orientation` | `'horizontal'` or `'vertical'` |
+| `rnfTab` | `value` | required; names its panel |
+| `rnfTabPanel` | `value` | required; the tab it belongs to |
+
+### Grid
+
+`rnf-grid` is a virtualised data grid over a windowed list from
+`@rn-forge/ng/data`: declared columns, typed cell and header templates, a sticky
+header and row styling. It renders a `role="grid"` div on CSS grid, so `px` and
+`fr` widths mix exactly. Give the host a height; the grid scrolls inside it.
+
+```ts
+import {
+  RnfGrid,
+  RnfGridColumn,
+  RnfGridCell,
+  RnfGridHeader,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-grid [list]="list" style="height: 600px">
+  <rnf-grid-column id="id" header="ID" align="end" width="80px" />
+  <rnf-grid-column id="status" header="Status" width="120px">
+    <ng-template [rnfGridCell]="list" let-row>
+      <rnf-status-badge [tone]="row.tone" [label]="row.status" />
+    </ng-template>
+  </rnf-grid-column>
+</rnf-grid>
+```
+
+| Piece | Input | Meaning |
+| -- | -- | -- |
+| `rnf-grid` | `list` | required; the `WindowedList`; the grid loads the next page near the end |
+| `rnf-grid` | `columnState` | two-way; `GridColumnState[]` for order, visibility and width; `undefined` uses the columns' defaults |
+| `rnf-grid` | `sort` | two-way; `SortState[]`; a value set from outside is applied to the list |
+| `rnf-grid` | `sortCycle` | `'tri'` (asc, desc, none; default) or `'bi'` (asc, desc) |
+| `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do |
+| `rnf-grid` | `labels` | `Partial<RnfGridLabels>`; overrides `provideRnForgeGridConfig` and the English defaults, key by key |
+| `rnf-grid` | `rowActivate` | output; `{ row, index }` when Enter is pressed on the focused row |
+| `rnf-grid-column` | `id` | required; the row property the default cell shows |
+| `rnf-grid-column` | `header` | the header text |
+| `rnf-grid-column` | `align` | `'start'`, `'end'` or `'center'` |
+| `rnf-grid-column` | `width` | a CSS track size, `'120px'` or `'2fr'`; default `'1fr'` |
+| `rnf-grid-column` | `sortable` | the header becomes a sort button with `aria-sort`; Shift-click adds a key |
+| `rnf-grid-column` | `sortKey` | the `SortState` key; defaults to `id` |
+
+An `ng-template[rnfGridCell]` in a column receives the row (`let-row`) and
+`index`; bind the grid's list to it (`[rnfGridCell]="list"`) so `row` is typed.
+An `ng-template[rnfGridHeader]` receives the header text and `id`.
+
+Sortable header buttons are tab stops, the keyboard path to sorting. A row click
+selects the row (⌘ or Ctrl toggles, Shift selects the range; `single` mode
+replaces); a click on a button, link or input inside a cell does not select. In
+`multi` mode the grid adds a checkbox column (outside `columnState`) with a
+select-all-loaded header checkbox, ⌘A or Ctrl+A selects the loaded rows, and a
+banner offers "Select all N matching" while more rows exist, then "Clear
+selection".
+
+The grid owns row focus with one tab stop after the sort buttons: Tab lands on
+the focused row (row 0 the first time), and controls inside other rows are out
+of the tab order. Arrow Up and Down move one row, Home and End (also with Ctrl)
+go to the first and last loaded row, Page Up and Page Down move a viewport; a
+row outside the rendered window is scrolled in. Enter emits `rowActivate`; Space
+toggles the row in `multi` mode and selects it in `single` mode. Keys typed in
+text fields, the header or the banner are left alone. The grid element sets
+`aria-rowcount` (the total plus the header row, or `-1` while the total is
+unknown and more pages exist) and `aria-multiselectable` in `multi` mode; rows
+set `aria-rowindex` and, with a selection, `aria-selected`.
+
+With no rows the header stays and the rest of the grid shows one state: an error
+(danger `rnf-state-block` with Retry), the first load (`rnf-page-skeleton`, and
+`aria-busy` on the grid) or empty (neutral block). Replace any of them with a
+content template: `ng-template[rnfGridEmpty]`, `ng-template[rnfGridLoading]`, or
+`ng-template[rnfGridError]` (`let-error`, `let-retry="retry"`). While more rows
+exist the last row is a loader row spanning every column: "Loading more rows…"
+with an indeterminate progress bar, or after a failed page the page error and
+Retry; the grid asks for no more pages until Retry.
+
+Every string is a label. `provideRnForgeGridConfig({ labels })` overrides the
+English defaults for the application (the provider is optional), and the
+`labels` input overrides them for one grid. The keys are `selectRow`,
+`selectAllLoaded`, `allLoadedSelected(loaded)`, `selectAllMatching(total)`,
+`allMatchingSelected(count)`, `clearSelection`, `empty`, `error`, `retry`,
+`loading`, `loadingMore` and `pageError`, plus the column manager's `columns`,
+`hiddenCount(hidden)`, `moveUp(column)`, `moveDown(column)`,
+`moved(column, position, total)` and `reset`.
+
+`rnf-grid-column-manager` is a button that opens a non-modal panel listing the
+grid's columns: a checkbox shows or hides each (the last visible one stays on),
+the up and down buttons or a drag by the handle move it, and Reset restores the
+declared order and visibility. It shows the hidden count in the button and
+announces each move. Bind one signal to both components; the manager never
+changes widths.
+
+```html
+<rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />
+<rnf-grid #g [list]="list" [(columnState)]="cols" style="height: 600px">...</rnf-grid>
+```
+
+| Piece | Input | Meaning |
+| -- | -- | -- |
+| `rnf-grid-column-manager` | `grid` | required; the `rnf-grid` whose columns are managed (a template reference) |
+| `rnf-grid-column-manager` | `columnState` | two-way; the same `GridColumnState[]` the grid binds |
+| `rnf-grid-column-manager` | `labels` | `Partial<RnfGridLabels>`; overrides the provider and the defaults |
+
+| Token | Default |
+| -- | -- |
+| `--rnf-grid-row-height` | `2rem`; one fixed height for every row and the header |
+| `--rnf-grid-cell-padding-x` | `0.5rem` |
+| `--rnf-grid-header-bg` | `var(--rnf-surface-1)` |
+| `--rnf-grid-row-hover` | `var(--rnf-surface-2)` |
+| `--rnf-grid-row-selected` | `var(--rnf-accent-muted)` |
+| `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode |
+
+### Toasts
+
+`RnfToasts` holds the open toasts; `rnf-toast-stack` renders them. Supply the
+close button's accessible name once with `provideRnfToasts`, and place the stack
+once.
+
+```ts
+import {
+  provideRnfToasts,
+  RnfToasts,
+  RnfToastStack,
+} from '@rn-forge/ng-tailwind';
+
+// application providers
+provideRnfToasts({ closeLabel: 'Close' });
+```
+
+```html
+<rnf-toast-stack />
+```
+
+```ts
+inject(RnfToasts).show({
+  message: 'Track deleted',
+  tone: 'success',
+  action: { label: 'Undo', run: () => this.restore() },
+});
+```
+
+`show()` returns a ref whose `dismiss()` closes the toast. Without
+`provideRnfToasts`, injecting `RnfToasts` throws. A toast pauses while the
+pointer is over it or focus is inside it. Running its action closes it.
+
+| Option | Values | Default |
+| -- | -- | -- |
+| `message` | required; the text |  |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` |
+| `action` | `{ label, run() }`; shows a button | none |
+| `durationMs` | milliseconds before it closes; `0` keeps it open | `5000` |
+
+### Modal and drawer
+
+`RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred
+(`dialog`) or docked right (`drawer`), and returns the CDK `DialogRef`. The
+opened component lays itself out with `<rnf-modal>`, which closes the dialog on
+Escape and on a backdrop click.
+
+```ts
+import {
+  RnfModal,
+  RnfModalActions,
+  RnfModalTitle,
+  RnfModals,
+} from '@rn-forge/ng-tailwind';
+```
+
+```ts
+const ref = inject(RnfModals).open(EditTags, { size: 'drawer', data: tags });
+ref.closed.subscribe((result) => save(result));
+```
+
+```html
+<!-- EditTags template -->
+<rnf-modal>
+  <h2 rnfModalTitle>Edit tags</h2>
+  <p>Body</p>
+  <div rnfModalActions>
+    <button rnfButton (click)="ref.close()">Cancel</button>
+  </div>
+</rnf-modal>
+```
+
+| Option | Values | Default |
+| -- | -- | -- |
+| `size` | `dialog`, `drawer` | `dialog` |
+| `data` | read through the CDK `DIALOG_DATA` token | none |
+| `ariaLabel` | the accessible name when there is no `rnfModalTitle` | none |
+
+`rnfModalTitle` labels the dialog. Set `--rnf-modal-width` (default `32rem`) on
+`rnf-modal` to change the dialog's width; the drawer's width is
+`--rnf-drawer-width`.
+
+A modal with unsaved changes can ask before it closes. Set `dirty` and give the
+copy in `discard` (the options of `RnfConfirm.ask()`); Escape and a backdrop
+click then emit `dismissAttempt` and open the confirm, and the modal closes only
+on a yes. `dirty` without `discard` throws an error that Angular's
+`ErrorHandler` reports.
+
+```html
+<rnf-modal
+  [dirty]="form.dirty"
+  [discard]="{ title: 'Discard?', message: 'Edits will be lost.', confirmLabel: 'Discard', cancelLabel: 'Keep editing' }"
+  (dismissAttempt)="track()">
+  ...
+</rnf-modal>
+```
+
+### Command palette
+
+`rnf-command-palette` is a dialog with a search field and grouped results over
+`CommandRegistry` from `@rn-forge/ng/core`. It renders nothing in place; a
+shortcut (`openShortcut`, default `$mod+k`, `''` for none), a trigger button or
+`open()` opens it. Register the commands on the registry; the palette matches,
+groups and runs them.
+
+```ts
+import {
+  RnfCommandIcon,
+  RnfCommandPalette,
+  RnfCommandPaletteTrigger,
+} from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-command-palette #palette
+  ariaLabel="Command palette" placeholder="Search pages and actions"
+  emptyText="No matches"
+  [fallbackLabel]="q => 'Search for “' + q + '”'" (fallback)="search($event)">
+  <ng-template rnfCommandIcon let-command><app-icon [name]="command.icon" /></ng-template>
+</rnf-command-palette>
+<button rnfButton [rnfCommandPaletteTrigger]="palette">Search…</button>
+```
+
+| Input or output | Meaning |
+| -- | -- |
+| `ariaLabel`, `placeholder` | required; the dialog's name and the field's placeholder and name |
+| `emptyText` | shown in a polite live region when nothing matches and there is no fallback |
+| `fallbackLabel` | `(query) => string`; with it, text that matches nothing is one option |
+| `(fallback)` | emits the typed text when the fallback option is chosen |
+| `openShortcut` | a tinykeys binding, allowed while typing in a field; default `$mod+k` |
+
+`rnfCommandPaletteTrigger` on a `button` opens the palette and sets
+`aria-haspopup="dialog"` and `aria-keyshortcuts`. The `rnfCommandIcon` template
+receives the command as `$implicit`. Choosing a command closes the palette,
+restores focus, then runs the command through the registry. The component ships
+no text: every string is an input.
+
+### Confirm dialog
+
+`RnfConfirm.ask()` opens a confirm dialog built on `RnfModals` and resolves
+`true` on confirm, `false` on cancel, Escape or a backdrop click. Initial focus
+is on the cancel button. The package ships no copy: every string is an option.
+
+```ts
+import { RnfConfirm } from '@rn-forge/ng-tailwind';
+```
+
+```ts
+const ok = await inject(RnfConfirm).ask({
+  title: 'Delete order?',
+  message: 'This cannot be undone.',
+  confirmLabel: 'Delete',
+  cancelLabel: 'Keep',
+  tone: 'danger',
+});
+```
+
+| Option | Values | Default |
+| -- | -- | -- |
+| `title` | the dialog's heading | required |
+| `message` | the body text | required |
+| `confirmLabel` | the confirm button's text | required |
+| `cancelLabel` | the cancel button's text | required |
+| `tone` | `neutral`, `danger` | `neutral` |
+
+Opened from an open modal or drawer, the confirm stacks above it; Escape closes
+only the confirm, and focus returns to where it was.
+
+## Testing
+
+`@rn-forge/ng-tailwind/testing` holds `@angular/cdk/testing` harnesses for the
+grid: `GridHarness` (headers, sort, rows, states, selection, retry) and
+`ColumnManagerHarness` (open, close, toggle, move, reset). They find the
+components by their host selectors, so the entry point imports only
+`@angular/cdk/testing`.
+
+```ts
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import {
+  ColumnManagerHarness,
+  GridHarness,
+} from '@rn-forge/ng-tailwind/testing';
+
+const loader = TestbedHarnessEnvironment.loader(fixture);
+const grid = await loader.getHarness(GridHarness);
+await grid.sortBy('Name');
+expect(await grid.getSort('Name')).toBe('ascending');
+expect(await grid.getCellTexts()).toEqual([['1', 'Ada']]);
+
+const columns = await loader.getHarness(ColumnManagerHarness);
+await columns.toggle('Qty');
+```
 
 ## CSS variable namespacing
 

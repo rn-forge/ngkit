@@ -247,6 +247,8 @@ imports `jquery` statically, so the cells preload `global-jsdom/register`
 (`jsdom` and `global-jsdom` live only in the fixtures' manifests) before kiln
 imports the entry points. The hook asserts on the built CSS and JS: theme,
 vendor and icon styles, lazy vendor chunks and no `workspace:` range.
+`ng-tailwind`'s eight cells list the same `ng` tarball, because `@rn-forge/ng`
+is its peer for the command palette; a version bump edits those strings too.
 
 `--cell <name>` runs one cell. The `ng-tailwind:consumer-fixture` target uses
 `--cell tailwind-22.1-zoneless` to build the single Tailwind fixture that

@@ -1,0 +1,1104 @@
+import { Component, signal } from '@angular/core';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import {
+  createGridSelection,
+  createWindowedList,
+  fromArray,
+  type GridColumnState,
+  type GridPage,
+  type GridSource,
+  type GridSelectionModel,
+  type SelectionMode,
+  type SortState,
+  type WindowedList,
+} from '@rn-forge/ng/data';
+import { GridHarness } from '@rn-forge/ng-tailwind/testing';
+import { RnfGridColumn } from './grid-column.directive';
+import {
+  RnfGridCell,
+  RnfGridEmpty,
+  RnfGridError,
+  RnfGridHeader,
+  RnfGridLoading,
+} from './grid-templates.directive';
+import { provideRnForgeGridConfig, type RnfGridLabels } from './grid.config';
+import { RnfGrid } from './grid.component';
+
+interface Row {
+  id: number;
+  name: string;
+  qty: number;
+}
+
+const makeRows = (count: number): Row[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: i,
+    name: `name-${i}`,
+    qty: i * 2,
+  }));
+
+function makeList(count: number, pageSize: number): WindowedList<Row, number> {
+  return createWindowedList(fromArray(signal(makeRows(count))), {
+    rowId: (r) => r.id,
+    pageSize,
+  });
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridCell, RnfGridHeader],
+  template: `
+    <rnf-grid
+      [list]="list"
+      [(columnState)]="state"
+      [selection]="selection()"
+      style="height: 300px">
+      <rnf-grid-column id="id" header="ID" align="end" width="80px" />
+      <rnf-grid-column id="name" header="Name" width="2fr">
+        <ng-template rnfGridHeader let-text let-id="id">
+          <b class="head">{{ text }}/{{ id }}</b>
+        </ng-template>
+        <ng-template [rnfGridCell]="list" let-row let-i="index">
+          <i class="custom">{{ row.name }}:{{ i }}</i>
+        </ng-template>
+      </rnf-grid-column>
+      <rnf-grid-column id="qty" header="Qty" align="center" width="1fr" />
+    </rnf-grid>
+  `,
+})
+class Host {
+  list: WindowedList<Row, number> = makeList(1000, 1000);
+  readonly state = signal<readonly GridColumnState[] | undefined>(undefined);
+  readonly selection = signal<GridSelectionModel<Row, number> | undefined>(
+    undefined,
+  );
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <rnf-grid [list]="list" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+    </rnf-grid>
+  `,
+})
+class SmallHost {
+  list: WindowedList<Row, number> = makeList(30, 5);
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <rnf-grid [list]="list" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+    </rnf-grid>
+  `,
+})
+class MoreHost {
+  deliver: (page: GridPage<Row>) => void = () => undefined;
+  private readonly base = fromArray(signal(makeRows(6)));
+  list: WindowedList<Row, number> = createWindowedList<Row, number>(
+    {
+      load: (request) =>
+        request.pageToken === undefined
+          ? this.base.load(request)
+          : // A second page that stays pending until `deliver` is called.
+            ({
+              subscribe: (observer: {
+                next: (page: GridPage<Row>) => void;
+              }) => {
+                this.deliver = (page) => observer.next(page);
+                return { unsubscribe: () => undefined };
+              },
+            } as unknown as ReturnType<GridSource<Row>['load']>),
+    },
+    { rowId: (r) => r.id, pageSize: 3 },
+  );
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <rnf-grid
+      [list]="list()"
+      [(sort)]="sort"
+      [sortCycle]="cycle()"
+      [selection]="selection()"
+      (rowActivate)="activated.push($event)"
+      style="height: 300px">
+      <rnf-grid-column id="id" header="ID" sortable />
+      <rnf-grid-column id="name" header="Name" sortKey="name" sortable />
+      <rnf-grid-column id="qty" header="Qty" />
+    </rnf-grid>
+  `,
+})
+class SortHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+  readonly sort = signal<readonly SortState[] | undefined>(undefined);
+  readonly cycle = signal<'tri' | 'bi'>('tri');
+  readonly selection = signal<GridSelectionModel<Row, number> | undefined>(
+    undefined,
+  );
+  readonly buttonClicks = signal(0);
+  readonly activated: { row: Row; index: number }[] = [];
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridCell],
+  template: `
+    <rnf-grid [list]="list" [selection]="selection" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+      <rnf-grid-column id="name" header="Name">
+        <ng-template [rnfGridCell]="list" let-row>
+          <button type="button" class="inner" (click)="clicks = clicks + 1">
+            {{ row.name }}
+          </button>
+        </ng-template>
+      </rnf-grid-column>
+    </rnf-grid>
+  `,
+})
+class ButtonHost {
+  clicks = 0;
+  list: WindowedList<Row, number> = makeList(30, 30);
+  selection = createGridSelection(this.list, { mode: 'multi' });
+}
+
+/** Mounts a SortHost with a selection of `mode` over a list. */
+async function mountSort(
+  mode: SelectionMode | null,
+  make: () => WindowedList<Row, number> = () => makeList(30, 30),
+) {
+  const { list, selection } = TestBed.runInInjectionContext(() => {
+    const list = make();
+    return {
+      list,
+      selection: mode ? createGridSelection(list, { mode }) : undefined,
+    };
+  });
+  const fixture = TestBed.createComponent(SortHost);
+  const host = fixture.componentInstance;
+  host.list.set(list);
+  host.selection.set(selection);
+  await settle(fixture);
+  return { fixture, host, el: fixture.nativeElement as HTMLElement, selection };
+}
+
+const heads = (el: HTMLElement) =>
+  Array.from(el.querySelectorAll<HTMLElement>('[role=columnheader]'));
+const sortButton = (el: HTMLElement, index: number) =>
+  heads(el)[index].querySelector('button.rnf-grid-sort') as HTMLButtonElement;
+const click = (target: Element, init: MouseEventInit = {}) =>
+  target.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }));
+const keys = (list: WindowedList<Row, number>) =>
+  list.sort().map((s) => `${s.key}:${s.direction}`);
+
+/** A source whose requests stay pending until the test answers them. */
+function gated() {
+  const calls: {
+    token: string | undefined;
+    next: (page: GridPage<Row>) => void;
+    fail: (error: unknown) => void;
+  }[] = [];
+  const source: GridSource<Row> = {
+    load: (request) =>
+      ({
+        subscribe: (observer: {
+          next: (page: GridPage<Row>) => void;
+          error: (error: unknown) => void;
+        }) => {
+          calls.push({
+            token: request.pageToken,
+            next: (page) => observer.next(page),
+            fail: (error) => observer.error(error),
+          });
+          return { unsubscribe: () => undefined };
+        },
+      }) as unknown as ReturnType<GridSource<Row>['load']>,
+  };
+  return { calls, source };
+}
+
+function gatedList(pageSize = 3) {
+  const g = gated();
+  const list = createWindowedList<Row, number>(g.source, {
+    rowId: (r) => r.id,
+    pageSize,
+  });
+  return { ...g, list };
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <rnf-grid [list]="list()" [labels]="labels()" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+    </rnf-grid>
+  `,
+})
+class StatePlainHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+  readonly labels = signal<Partial<RnfGridLabels> | undefined>(undefined);
+}
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridEmpty, RnfGridLoading, RnfGridError],
+  template: `
+    <rnf-grid [list]="list()" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+      <ng-template rnfGridEmpty
+        ><p class="my-empty">Nothing here</p></ng-template
+      >
+      <ng-template rnfGridLoading><p class="my-loading">Wait</p></ng-template>
+      <ng-template rnfGridError let-error let-retry="retry">
+        <p class="my-error">{{ error }}</p>
+        <button type="button" class="my-retry" (click)="retry()">Again</button>
+      </ng-template>
+    </rnf-grid>
+  `,
+})
+class StateSlotHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+}
+
+async function mountState<T extends { list: { set: (l: never) => void } }>(
+  type: new () => T,
+  list: WindowedList<Row, number>,
+) {
+  const fixture = TestBed.createComponent(type);
+  (fixture.componentInstance.list as { set: (l: unknown) => void }).set(list);
+  await settle(fixture);
+  return { fixture, el: fixture.nativeElement as HTMLElement };
+}
+
+/** Mounts and lets the CDK viewport attach, which it does in a microtask. */
+async function mount<T>(type: new () => T): Promise<{
+  fixture: ComponentFixture<T>;
+  el: HTMLElement;
+}> {
+  const fixture = TestBed.createComponent(type);
+  await settle(fixture);
+  return { fixture, el: fixture.nativeElement as HTMLElement };
+}
+
+async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+}
+
+const harnessOf = (fixture: ComponentFixture<unknown>) =>
+  TestbedHarnessEnvironment.harnessForFixture(fixture, GridHarness);
+
+const bodyRows = (el: HTMLElement) =>
+  Array.from(el.querySelectorAll<HTMLElement>('[role=rowgroup] [role=row]'));
+
+describe('RnfGrid', () => {
+  it('writes the grid, row, columnheader and gridcell roles', async () => {
+    const { el } = await mount(Host);
+    expect(el.querySelectorAll('[role=grid]')).toHaveLength(1);
+    const header = el.querySelector('[role=grid] > [role=row]') as HTMLElement;
+    expect(header.querySelectorAll('[role=columnheader]')).toHaveLength(3);
+    expect(el.querySelectorAll('[role=rowgroup]')).toHaveLength(1);
+    const rows = bodyRows(el);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows[0].querySelectorAll('[role=gridcell]')).toHaveLength(3);
+  });
+
+  it('renders only a window of the rows', async () => {
+    const { el } = await mount(Host);
+    const count = bodyRows(el).length;
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBeLessThan(1000);
+  });
+
+  it('renders row[id] by default and passes the row to templates', async () => {
+    const { fixture } = await mount(Host);
+    const grid = await harnessOf(fixture);
+    expect((await grid.getCellTexts())[1]).toEqual(['1', 'name-1:1', '2']);
+    expect(await grid.getHeaders()).toEqual(['ID', 'Name/name', 'Qty']);
+    expect(await grid.getState()).toBe('rows');
+  });
+
+  it('sets the grid-template variable from the column widths', async () => {
+    const { el } = await mount(Host);
+    const host = el.querySelector('rnf-grid') as HTMLElement;
+    expect(host.style.getPropertyValue('--rnf-grid-columns')).toBe(
+      '80px 2fr 1fr',
+    );
+  });
+
+  it('follows columnState: order, hidden, width, unknown ids', async () => {
+    const { fixture, el } = await mount(Host);
+    fixture.componentInstance.state.set([
+      { id: 'qty', visible: true, width: '200px' },
+      { id: 'ghost', visible: true, width: '9px' },
+      { id: 'name', visible: false, width: '2fr' },
+    ]);
+    await settle(fixture);
+    const host = el.querySelector('rnf-grid') as HTMLElement;
+    expect(host.style.getPropertyValue('--rnf-grid-columns')).toBe(
+      '200px 80px',
+    );
+    expect(await (await harnessOf(fixture)).getHeaders()).toEqual([
+      'Qty',
+      'ID',
+    ]);
+    expect(bodyRows(el)[0].querySelectorAll('[role=gridcell]')).toHaveLength(2);
+    expect(el.querySelector('.custom')).toBeNull();
+  });
+
+  it('lists the declared columns as columnDefaults', async () => {
+    const { fixture } = await mount(Host);
+    const grid = fixture.debugElement.children[0].componentInstance as RnfGrid<
+      Row,
+      number
+    >;
+    expect(grid.columnDefaults()).toEqual([
+      {
+        id: 'id',
+        header: 'ID',
+        state: { id: 'id', visible: true, width: '80px' },
+      },
+      {
+        id: 'name',
+        header: 'Name',
+        state: { id: 'name', visible: true, width: '2fr' },
+      },
+      {
+        id: 'qty',
+        header: 'Qty',
+        state: { id: 'qty', visible: true, width: '1fr' },
+      },
+    ]);
+  });
+
+  it('marks end and center alignment on cells and headers', async () => {
+    const { el } = await mount(Host);
+    const heads = el.querySelectorAll('[role=columnheader]');
+    expect(heads[0].getAttribute('data-align')).toBe('end');
+    expect(heads[1].getAttribute('data-align')).toBe('start');
+    expect(heads[2].getAttribute('data-align')).toBe('center');
+    const cells = bodyRows(el)[0].querySelectorAll('[role=gridcell]');
+    expect(cells[0].getAttribute('data-align')).toBe('end');
+    expect(cells[2].getAttribute('data-align')).toBe('center');
+  });
+
+  it('shows the loader row while more rows exist and drops it after', async () => {
+    const more = TestBed.createComponent(MoreHost);
+    await settle(more);
+    const el = more.nativeElement as HTMLElement;
+    const list = more.componentInstance.list;
+    const grid = await harnessOf(more);
+    expect(list.hasMore()).toBe(true);
+    expect(el.querySelectorAll('.rnf-grid-loader')).toHaveLength(1);
+    expect(await grid.getRows()).toHaveLength(3);
+    more.componentInstance.deliver({ items: makeRows(6).slice(3) });
+    await settle(more);
+    expect(list.hasMore()).toBe(false);
+    expect(el.querySelector('.rnf-grid-loader')).toBeNull();
+    expect((await grid.getRows()).length).toBeGreaterThan(3);
+  });
+
+  it('loads more pages until the loaded rows pass the range end by 20', async () => {
+    const small = TestBed.createComponent(SmallHost);
+    await settle(small);
+    const list = small.componentInstance.list;
+    expect(list.rows().length).toBeGreaterThan(5);
+    const rendered = (small.nativeElement as HTMLElement).querySelectorAll(
+      '[role=rowgroup] [role=row]:not(.rnf-grid-loader)',
+    ).length;
+    expect(!list.hasMore() || list.rows().length > rendered + 20).toBe(true);
+  });
+
+  it('styles the selected rows only', async () => {
+    const { fixture, el } = await mount(Host);
+    const list = fixture.componentInstance.list;
+    const selection = createGridSelection(list, { mode: 'multi' });
+    selection.toggle(1);
+    fixture.componentInstance.selection.set(selection);
+    await settle(fixture);
+    const rows = bodyRows(el);
+    expect(rows[0].classList).not.toContain('rnf-grid-row-selected');
+    expect(rows[1].classList).toContain('rnf-grid-row-selected');
+    const [first, second] = await (await harnessOf(fixture)).getRows();
+    expect(await first.isSelected()).toBe(false);
+    expect(await second.isSelected()).toBe(true);
+    expect(await second.getIndex()).toBe(1);
+  });
+
+  it('sets no aria-sort on non-sortable headers', async () => {
+    const { el } = await mount(Host);
+    expect(el.querySelector('[aria-sort]')).toBeNull();
+  });
+
+  describe('keyboard and ARIA', () => {
+    beforeAll(() => {
+      // jsdom has no Element.scrollTo, which the CDK viewport calls.
+      HTMLElement.prototype.scrollTo ??= () => undefined;
+    });
+    /** Spies scrollToIndex and renders the rows around the index, as a scroll would. */
+    const spyScroll = (fixture: ComponentFixture<unknown>) => {
+      const viewport = fixture.debugElement.query(
+        (d) => d.nativeElement.localName === 'cdk-virtual-scroll-viewport',
+      ).componentInstance as CdkVirtualScrollViewport;
+      return {
+        viewport,
+        spy: vi.spyOn(viewport, 'scrollToIndex').mockImplementation((i) =>
+          viewport.setRenderedRange({
+            start: Math.max(0, i - 5),
+            end: i + 1,
+          }),
+        ),
+      };
+    };
+    const gridEl = (el: HTMLElement) =>
+      el.querySelector('[role=grid]') as HTMLElement;
+    const focusedIndex = (el: HTMLElement) => {
+      const row = el.querySelector('[role=rowgroup] [tabindex="0"]');
+      return row ? Number(row.getAttribute('data-row-index')) : -1;
+    };
+    const press = (
+      target: Element,
+      key: string,
+      init: KeyboardEventInit = {},
+    ) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const focusGrid = async (
+      fixture: ComponentFixture<unknown>,
+      el: HTMLElement,
+    ) => {
+      gridEl(el).focus();
+      await settle(fixture);
+    };
+
+    it('has one tab stop: the grid until focused, then row 0', async () => {
+      const { fixture, el } = await mountSort('single');
+      expect(gridEl(el).getAttribute('tabindex')).toBe('0');
+      expect(bodyRows(el).some((r) => r.getAttribute('tabindex') === '0')).toBe(
+        false,
+      );
+      expect(bodyRows(el)[0].getAttribute('tabindex')).toBe('-1');
+      await focusGrid(fixture, el);
+      expect(bodyRows(el)[0].getAttribute('tabindex')).toBe('0');
+      expect(document.activeElement).toBe(bodyRows(el)[0]);
+      expect(gridEl(el).getAttribute('tabindex')).toBe('-1');
+      expect(bodyRows(el)[0].getAttribute('data-row-index')).toBe('0');
+    });
+
+    it('moves the focused row with the arrow, Home, End and paging keys', async () => {
+      const { fixture, el } = await mountSort('single');
+      const { viewport } = spyScroll(fixture);
+      vi.spyOn(viewport, 'getViewportSize').mockReturnValue(160);
+      await focusGrid(fixture, el);
+      const at = async (key: string, init: KeyboardEventInit = {}) => {
+        const event = press(document.activeElement as Element, key, init);
+        await settle(fixture);
+        expect(event.defaultPrevented).toBe(true);
+        return focusedIndex(el);
+      };
+      expect(await at('ArrowDown')).toBe(1);
+      expect(await at('ArrowDown')).toBe(2);
+      expect(await at('ArrowUp')).toBe(1);
+      expect(await at('PageDown')).toBe(6);
+      expect(await at('PageUp')).toBe(1);
+      expect(await at('Home')).toBe(0);
+      expect(await at('End', { ctrlKey: true })).toBe(29);
+      expect(await at('Home', { ctrlKey: true })).toBe(0);
+      expect(document.activeElement?.getAttribute('data-row-index')).toBe('0');
+    });
+
+    it('scrolls a row outside the rendered range in', async () => {
+      const { fixture, el } = await mountSort('single');
+      const { spy } = spyScroll(fixture);
+      await focusGrid(fixture, el);
+      const rendered = bodyRows(el).length;
+      expect(rendered).toBeLessThan(30);
+      press(document.activeElement as Element, 'End');
+      await settle(fixture);
+      expect(spy).toHaveBeenCalledWith(29);
+    });
+
+    it('emits rowActivate on Enter and selects on Space by mode', async () => {
+      const multi = await mountSort('multi');
+      await focusGrid(multi.fixture, multi.el);
+      press(document.activeElement as Element, 'ArrowDown');
+      await settle(multi.fixture);
+      press(document.activeElement as Element, 'Enter');
+      expect(multi.host.activated).toEqual([
+        { row: multi.host.list().rows()[1], index: 1 },
+      ]);
+      const space = press(document.activeElement as Element, ' ');
+      expect(space.defaultPrevented).toBe(true);
+      expect(multi.selection?.count()).toBe(1);
+      press(document.activeElement as Element, ' ');
+      expect(multi.selection?.count()).toBe(0);
+
+      const single = await mountSort('single');
+      await focusGrid(single.fixture, single.el);
+      press(document.activeElement as Element, ' ');
+      expect(single.selection?.count()).toBe(1);
+      press(document.activeElement as Element, ' ');
+      expect(single.selection?.count()).toBe(0);
+
+      const none = await mountSort('none');
+      await focusGrid(none.fixture, none.el);
+      press(document.activeElement as Element, ' ');
+      expect(none.selection?.count()).toBe(0);
+    });
+
+    it('keeps cell controls out of the tab order outside the focused row', async () => {
+      const fixture = TestBed.createComponent(ButtonHost);
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      const buttons = () =>
+        Array.from(el.querySelectorAll<HTMLElement>('button.inner'));
+      const boxes = () =>
+        bodyRows(el).map(
+          (r) => r.querySelector('.rnf-grid-check') as HTMLElement,
+        );
+      expect(buttons()[0].getAttribute('tabindex')).toBe('-1');
+      expect(boxes()[0].getAttribute('tabindex')).toBe('-1');
+      await focusGrid(fixture, el);
+      expect(buttons()[0].hasAttribute('tabindex')).toBe(false);
+      expect(boxes()[0].hasAttribute('tabindex')).toBe(false);
+      expect(buttons()[1].getAttribute('tabindex')).toBe('-1');
+      expect(boxes()[1].getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('ignores keys typed in a header sort button or the banner button', async () => {
+      const { fixture, el } = await mountSort('multi', () =>
+        makeList(1000, 100),
+      );
+      await focusGrid(fixture, el);
+      const before = focusedIndex(el);
+      const header = press(sortButton(el, 1), 'ArrowDown');
+      expect(header.defaultPrevented).toBe(false);
+      const select = press(sortButton(el, 1), ' ');
+      expect(select.defaultPrevented).toBe(false);
+      press(el.querySelector('rnf-grid') as Element, 'a', { ctrlKey: true });
+      await settle(fixture);
+      const banner = el.querySelector('.rnf-grid-banner button') as HTMLElement;
+      expect(banner).not.toBeNull();
+      expect(press(banner, 'ArrowDown').defaultPrevented).toBe(false);
+      expect(press(banner, 'Enter').defaultPrevented).toBe(false);
+      expect(focusedIndex(el)).toBe(before);
+    });
+
+    it('sets aria-rowcount, aria-rowindex and aria-multiselectable', async () => {
+      const all = await mountSort('multi');
+      expect(gridEl(all.el).getAttribute('aria-rowcount')).toBe('31');
+      expect(await (await harnessOf(all.fixture)).getAriaRowCount()).toBe(31);
+      expect(gridEl(all.el).getAttribute('aria-multiselectable')).toBe('true');
+      expect(
+        all.el
+          .querySelector('[role=grid] > [role=row]')
+          ?.getAttribute('aria-rowindex'),
+      ).toBe('1');
+      expect(bodyRows(all.el)[0].getAttribute('aria-rowindex')).toBe('2');
+      expect(bodyRows(all.el)[3].getAttribute('aria-rowindex')).toBe('5');
+
+      const paged = await mountSort('single', () => makeList(1000, 100));
+      expect(gridEl(paged.el).getAttribute('aria-rowcount')).toBe('1001');
+      expect(gridEl(paged.el).hasAttribute('aria-multiselectable')).toBe(false);
+
+      const unknown = await mountSort('single', () =>
+        createWindowedList<Row, number>(
+          {
+            // The first page has no total and more follows; the second never arrives.
+            load: (request) =>
+              ({
+                subscribe: (observer: {
+                  next: (page: GridPage<Row>) => void;
+                }) => {
+                  if (request.pageToken === undefined) {
+                    observer.next({
+                      items: makeRows(3),
+                      nextPageToken: '3',
+                    });
+                  }
+                  return { unsubscribe: () => undefined };
+                },
+              }) as unknown as ReturnType<GridSource<Row>['load']>,
+          },
+          { rowId: (r) => r.id, pageSize: 3 },
+        ),
+      );
+      const unknownEl = unknown.el;
+      expect(unknown.host.list().totalSize()).toBeUndefined();
+      expect(gridEl(unknownEl).getAttribute('aria-rowcount')).toBe('-1');
+      const loader = unknownEl.querySelector('.rnf-grid-loader') as HTMLElement;
+      expect(loader.hasAttribute('aria-rowindex')).toBe(false);
+      expect(loader.hasAttribute('aria-selected')).toBe(false);
+    });
+
+    it('sets aria-selected per row in single and multi mode only', async () => {
+      const multi = await mountSort('multi');
+      multi.selection?.toggle(1);
+      await settle(multi.fixture);
+      expect(bodyRows(multi.el)[0].getAttribute('aria-selected')).toBe('false');
+      expect(bodyRows(multi.el)[1].getAttribute('aria-selected')).toBe('true');
+      const multiRows = await (await harnessOf(multi.fixture)).getRows();
+      expect(await multiRows[1].isSelected()).toBe(true);
+      const single = await mountSort('single');
+      expect(bodyRows(single.el)[0].getAttribute('aria-selected')).toBe(
+        'false',
+      );
+      const none = await mountSort('none');
+      expect(bodyRows(none.el)[0].hasAttribute('aria-selected')).toBe(false);
+      const bare = await mountSort(null);
+      expect(bodyRows(bare.el)[0].hasAttribute('aria-selected')).toBe(false);
+      expect(gridEl(bare.el).hasAttribute('aria-multiselectable')).toBe(false);
+    });
+
+    it('focuses a row on click', async () => {
+      const { fixture, el } = await mountSort('none');
+      click(bodyRows(el)[3]);
+      await settle(fixture);
+      expect(focusedIndex(el)).toBe(3);
+      expect(document.activeElement).toBe(bodyRows(el)[3]);
+      const bare = await mountSort(null);
+      click(bodyRows(bare.el)[2]);
+      await settle(bare.fixture);
+      expect(focusedIndex(bare.el)).toBe(2);
+    });
+  });
+
+  describe('sort', () => {
+    it('cycles asc, desc, none with tri and asc, desc, asc with bi', async () => {
+      const { fixture, host } = await mountSort(null);
+      const list = host.list();
+      const grid = await harnessOf(fixture);
+      const order: string[] = [];
+      const step = async () => {
+        await grid.sortBy('ID');
+        order.push(
+          `${keys(list).join()}|${await grid.getSort('ID')}|${host.sort()?.length}`,
+        );
+      };
+      await step();
+      await step();
+      await step();
+      expect(order).toEqual([
+        'id:asc|ascending|1',
+        'id:desc|descending|1',
+        '|none|0',
+      ]);
+      host.cycle.set('bi');
+      await settle(fixture);
+      const bi: string[] = [];
+      for (let i = 0; i < 3; i++) {
+        await grid.sortBy('ID');
+        bi.push(await grid.getSort('ID'));
+      }
+      expect(bi).toEqual(['ascending', 'descending', 'ascending']);
+      expect(list.rows()[0].id).toBe(0);
+    });
+
+    it('sorts the rows the list holds', async () => {
+      const { fixture, host, el } = await mountSort(null);
+      click(sortButton(el, 0));
+      click(sortButton(el, 0));
+      await settle(fixture);
+      expect(host.list().rows()[0].id).toBe(29);
+    });
+
+    it('adds a second key with Shift and replaces it without', async () => {
+      const { fixture, host, el } = await mountSort(null);
+      const grid = await harnessOf(fixture);
+      await grid.sortBy('ID');
+      await grid.sortBy('Name', { shift: true });
+      expect(keys(host.list())).toEqual(['id:asc', 'name:asc']);
+      expect(await grid.getSort('Name')).toBe('ascending');
+      expect(sortButton(el, 1).getAttribute('data-sort')).toBe('asc');
+      await grid.sortBy('Name');
+      expect(keys(host.list())).toEqual(['name:desc']);
+      expect(await grid.getSort('ID')).toBe('none');
+      expect(sortButton(el, 0).hasAttribute('data-sort')).toBe(false);
+    });
+
+    it('has no button and no aria-sort on a non-sortable header', async () => {
+      const { el } = await mountSort(null);
+      expect(heads(el)[2].querySelector('button')).toBeNull();
+      expect(heads(el)[2].hasAttribute('aria-sort')).toBe(false);
+      expect(sortButton(el, 0).getAttribute('type')).toBe('button');
+    });
+
+    it('applies a sort set from the host to the list', async () => {
+      const { fixture, host } = await mountSort(null);
+      host.sort.set([{ key: 'name', direction: 'desc' }]);
+      await settle(fixture);
+      expect(keys(host.list())).toEqual(['name:desc']);
+      expect(await (await harnessOf(fixture)).getSort('Name')).toBe(
+        'descending',
+      );
+    });
+  });
+
+  describe('selection', () => {
+    it('selects a row on click, toggles with meta and ranges with Shift', async () => {
+      const { fixture, el, selection } = await mountSort('multi');
+      const rows = await (await harnessOf(fixture)).getRows();
+      expect(rows.length).toBeGreaterThanOrEqual(5);
+      await rows[2].click();
+      expect(selection?.count()).toBe(1);
+      await rows[4].click({ meta: true });
+      expect(selection?.count()).toBe(2);
+      await rows[2].click({ control: true });
+      expect(selection?.count()).toBe(1);
+      await rows[4].click({ meta: true });
+      await rows[0].click({ shift: true });
+      expect(selection?.count()).toBe(5);
+      expect(bodyRows(el)[1].classList).toContain('rnf-grid-row-selected');
+      expect(await rows[1].isSelected()).toBe(true);
+    });
+
+    it('prevents default on a Shift mousedown in a row', async () => {
+      const { el } = await mountSort('multi');
+      const event = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+        shiftKey: true,
+      });
+      bodyRows(el)[1].dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('replaces the selected row in single mode', async () => {
+      const { fixture, el, selection } = await mountSort('single');
+      click(bodyRows(el)[1]);
+      click(bodyRows(el)[3]);
+      await settle(fixture);
+      expect(selection?.count()).toBe(1);
+      expect(bodyRows(el)[3].classList).toContain('rnf-grid-row-selected');
+      expect(bodyRows(el)[1].classList).not.toContain('rnf-grid-row-selected');
+      expect(el.querySelector('.rnf-grid-check')).toBeNull();
+    });
+
+    it('ignores clicks in none mode and without a selection', async () => {
+      const none = await mountSort('none');
+      click(bodyRows(none.el)[1]);
+      expect(none.selection?.count()).toBe(0);
+      const bare = await mountSort(null);
+      expect(() => click(bodyRows(bare.el)[1])).not.toThrow();
+    });
+
+    it('does not select on a click on a button inside a cell', async () => {
+      const fixture = TestBed.createComponent(ButtonHost);
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      click(el.querySelector('button.inner') as HTMLElement);
+      expect(fixture.componentInstance.clicks).toBe(1);
+      expect(fixture.componentInstance.selection.count()).toBe(0);
+    });
+  });
+
+  describe('checkbox column', () => {
+    it('exists in multi mode only, outside columnState', async () => {
+      const multi = await mountSort('multi');
+      expect(
+        multi.el.querySelectorAll('.rnf-grid-check').length,
+      ).toBeGreaterThan(1);
+      const host = multi.el.querySelector('rnf-grid') as HTMLElement;
+      expect(
+        host.style
+          .getPropertyValue('--rnf-grid-columns')
+          .startsWith('var(--rnf-grid-check-width)'),
+      ).toBe(true);
+      expect(heads(multi.el)).toHaveLength(4);
+      const single = await mountSort('single');
+      expect(single.el.querySelector('.rnf-grid-check')).toBeNull();
+      const none = await mountSort(null);
+      expect(none.el.querySelector('.rnf-grid-check')).toBeNull();
+      const noneHost = none.el.querySelector('rnf-grid') as HTMLElement;
+      expect(noneHost.style.getPropertyValue('--rnf-grid-columns')).toBe(
+        '1fr 1fr 1fr',
+      );
+    });
+
+    it('toggles a row without clearing the others', async () => {
+      const { fixture, el, selection } = await mountSort('multi');
+      const box = (i: number) =>
+        bodyRows(el)[i].querySelector('.rnf-grid-check') as HTMLInputElement;
+      const rows = await (await harnessOf(fixture)).getRows();
+      expect(box(0).getAttribute('aria-label')).toBe('Select row');
+      await rows[1].toggleCheckbox();
+      await rows[3].toggleCheckbox();
+      expect(selection?.count()).toBe(2);
+      expect(box(1).checked).toBe(true);
+      expect(await rows[1].isSelected()).toBe(true);
+      await rows[1].toggleCheckbox();
+      expect(selection?.count()).toBe(1);
+      expect(box(1).checked).toBe(false);
+      expect(await rows[1].isSelected()).toBe(false);
+    });
+
+    it('selects loaded rows from the header, shows indeterminate, then clears', async () => {
+      const { fixture, el, selection } = await mountSort('multi');
+      const head = () =>
+        heads(el)[0].querySelector('.rnf-grid-check') as HTMLInputElement;
+      expect(head().getAttribute('aria-label')).toBe('Select all loaded rows');
+      click(bodyRows(el)[0].querySelector('.rnf-grid-check') as Element);
+      await settle(fixture);
+      expect(head().indeterminate).toBe(true);
+      expect(head().checked).toBe(false);
+      const grid = await harnessOf(fixture);
+      await grid.selectAllLoaded();
+      expect(selection?.count()).toBe(30);
+      expect(head().checked).toBe(true);
+      expect(head().indeterminate).toBe(false);
+      expect(await grid.getHeaders()).toEqual(['ID', 'Name', 'Qty']);
+      await grid.selectAllLoaded();
+      expect(selection?.count()).toBe(0);
+    });
+  });
+
+  describe('select all and the banner', () => {
+    const ctrlA = (el: HTMLElement, target: Element = el) =>
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'a',
+          ctrlKey: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+
+    it('selects the loaded rows on Ctrl+A in multi mode only', async () => {
+      const { fixture, el, selection } = await mountSort('multi');
+      const host = el.querySelector('rnf-grid') as HTMLElement;
+      const event = new KeyboardEvent('keydown', {
+        key: 'a',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      host.dispatchEvent(event);
+      await settle(fixture);
+      expect(event.defaultPrevented).toBe(true);
+      expect(selection?.count()).toBe(30);
+      const single = await mountSort('single');
+      ctrlA(single.el, single.el.querySelector('rnf-grid') as Element);
+      expect(single.selection?.count()).toBe(0);
+    });
+
+    it('offers select-all-matching, then clear, when more rows exist', async () => {
+      const { fixture, host, el, selection } = await mountSort('multi', () =>
+        makeList(1000, 100),
+      );
+      const list = host.list();
+      expect(el.querySelector('.rnf-grid-banner')).toBeNull();
+      ctrlA(el, el.querySelector('rnf-grid') as Element);
+      await settle(fixture);
+      const banner = () => el.querySelector('.rnf-grid-banner') as HTMLElement;
+      expect(list.hasMore()).toBe(true);
+      const loaded = list.rows().length;
+      const status = banner().querySelector('[role=status]') as HTMLElement;
+      expect(status.textContent).toContain(`All ${loaded} loaded rows`);
+      const button = banner().querySelector('button') as HTMLButtonElement;
+      expect(button.textContent?.trim()).toBe('Select all 1000 matching');
+      click(button);
+      await settle(fixture);
+      expect(selection?.state().mode).toBe('allMatching');
+      expect(banner().textContent).toContain('All 1000 matching rows');
+      const clear = banner().querySelector('button') as HTMLButtonElement;
+      expect(clear.textContent?.trim()).toBe('Clear selection');
+      click(clear);
+      await settle(fixture);
+      expect(selection?.count()).toBe(0);
+      expect(el.querySelector('.rnf-grid-banner')).toBeNull();
+    });
+
+    it('shows no banner when every row is loaded', async () => {
+      const { fixture, el } = await mountSort('multi');
+      ctrlA(el, el.querySelector('rnf-grid') as Element);
+      await settle(fixture);
+      expect(el.querySelector('.rnf-grid-banner')).toBeNull();
+    });
+  });
+
+  describe('states, loader row and labels', () => {
+    const block = (el: HTMLElement) => el.querySelector('rnf-state-block');
+
+    it('shows the empty state, replaceable by a slot, with the header kept', async () => {
+      const empty = TestBed.runInInjectionContext(() => makeList(0, 5));
+      const { fixture, el } = await mountState(StatePlainHost, empty);
+      expect(await (await harnessOf(fixture)).getState()).toBe('empty');
+      expect(block(el)?.getAttribute('data-tone')).toBe('neutral');
+      expect(block(el)?.textContent).toContain('No rows to show');
+      expect(el.querySelectorAll('[role=columnheader]')).toHaveLength(1);
+      const slot = await mountState(StateSlotHost, empty);
+      expect(block(slot.el)).toBeNull();
+      expect(slot.el.querySelector('.my-empty')?.textContent).toBe(
+        'Nothing here',
+      );
+      expect(slot.el.querySelectorAll('[role=columnheader]')).toHaveLength(1);
+    });
+
+    it('shows the skeleton and aria-busy while the first page loads', async () => {
+      const g = TestBed.runInInjectionContext(() => gatedList());
+      const { fixture, el } = await mountState(StatePlainHost, g.list);
+      const grid = await harnessOf(fixture);
+      expect(await grid.getState()).toBe('loading');
+      expect(el.querySelector('rnf-page-skeleton')).not.toBeNull();
+      expect(el.querySelector('rnf-page-skeleton')?.textContent).toContain(
+        'Loading rows…',
+      );
+      expect(block(el)).toBeNull();
+      expect(el.querySelector('[role=grid]')?.getAttribute('aria-busy')).toBe(
+        'true',
+      );
+      g.calls[0].next({ items: makeRows(3) });
+      await settle(fixture);
+      expect(await grid.getState()).toBe('rows');
+      expect(el.querySelector('rnf-page-skeleton')).toBeNull();
+      const slot = await mountState(
+        StateSlotHost,
+        TestBed.runInInjectionContext(() => gatedList().list),
+      );
+      expect(slot.el.querySelector('rnf-page-skeleton')).toBeNull();
+      expect(slot.el.querySelector('.my-loading')?.textContent).toBe('Wait');
+    });
+
+    it('shows the error, retries, and gives a slot the error and retry', async () => {
+      const g = TestBed.runInInjectionContext(() => gatedList());
+      const { fixture, el } = await mountState(StatePlainHost, g.list);
+      const grid = await harnessOf(fixture);
+      g.calls[0].fail('boom');
+      await settle(fixture);
+      expect(await grid.getState()).toBe('error');
+      expect(block(el)?.getAttribute('data-tone')).toBe('danger');
+      expect(block(el)?.getAttribute('role')).toBe('alert');
+      expect(block(el)?.textContent).toContain('The rows could not be loaded');
+      await grid.retry();
+      expect(g.calls).toHaveLength(2);
+      g.calls[1].next({ items: makeRows(2) });
+      await settle(fixture);
+      expect(block(el)).toBeNull();
+      expect(await grid.getCellTexts()).toEqual([['0'], ['1']]);
+      expect(bodyRows(el)).toHaveLength(2);
+
+      const g2 = TestBed.runInInjectionContext(() => gatedList());
+      const slot = await mountState(StateSlotHost, g2.list);
+      g2.calls[0].fail('slot-boom');
+      await settle(slot.fixture);
+      expect(slot.el.querySelector('.my-error')?.textContent).toBe('slot-boom');
+      click(slot.el.querySelector('.my-retry') as Element);
+      await settle(slot.fixture);
+      expect(g2.calls).toHaveLength(2);
+    });
+
+    it('shows the loader row, then a page error with retry and no further loadMore', async () => {
+      const g = TestBed.runInInjectionContext(() => gatedList());
+      const { fixture, el } = await mountState(StatePlainHost, g.list);
+      const grid = await harnessOf(fixture);
+      g.calls[0].next({ items: makeRows(3), nextPageToken: 't' });
+      await settle(fixture);
+      const loader = () => el.querySelector('.rnf-grid-loader') as HTMLElement;
+      expect(loader().textContent).toContain('Loading more rows…');
+      expect(loader().querySelector('rnf-progress-bar')).not.toBeNull();
+      expect(loader().querySelectorAll('[role=gridcell]')).toHaveLength(1);
+      expect(g.calls).toHaveLength(2);
+      g.calls[1].fail('page');
+      await settle(fixture);
+      expect(loader().textContent).toContain('More rows could not be loaded');
+      expect(block(el)).toBeNull();
+      const spy = vi.spyOn(g.list, 'loadMore');
+      await settle(fixture);
+      expect(spy).not.toHaveBeenCalled();
+      expect(await grid.getState()).toBe('rows');
+      await grid.retry();
+      expect(g.calls).toHaveLength(3);
+      g.calls[2].next({ items: makeRows(6).slice(3) });
+      await settle(fixture);
+      expect(el.querySelector('.rnf-grid-loader')).toBeNull();
+      expect(g.list.rows()).toHaveLength(6);
+    });
+
+    describe('labels', () => {
+      it('uses English defaults without the provider', async () => {
+        const { el } = await mountState(
+          StatePlainHost,
+          TestBed.runInInjectionContext(() => makeList(0, 5)),
+        );
+        expect(block(el)?.textContent).toContain('No rows to show');
+      });
+
+      it('takes the provider, then the input, key by key', async () => {
+        TestBed.configureTestingModule({
+          providers: [
+            provideRnForgeGridConfig({
+              labels: { empty: 'Nothing', selectRow: 'Pick row' },
+            }),
+          ],
+        });
+        const list = TestBed.runInInjectionContext(() => makeList(0, 5));
+        const { fixture, el } = await mountState(StatePlainHost, list);
+        expect(block(el)?.textContent).toContain('Nothing');
+        fixture.componentInstance.labels.set({ empty: 'Zip' });
+        await settle(fixture);
+        expect(block(el)?.textContent).toContain('Zip');
+      });
+
+      it('applies labels to the checkbox column and the banner', async () => {
+        TestBed.configureTestingModule({
+          providers: [
+            provideRnForgeGridConfig({
+              labels: {
+                selectRow: 'Pick row',
+                selectAllLoaded: 'Pick all',
+                clearSelection: 'Reset',
+                allMatchingSelected: (n) => `Everything (${n})`,
+              },
+            }),
+          ],
+        });
+        const { fixture, el, selection } = await mountSort('multi', () =>
+          makeList(1000, 100),
+        );
+        expect(
+          el.querySelector('[role=row] input')?.getAttribute('aria-label'),
+        ).toBe('Pick all');
+        expect(
+          el
+            .querySelector('[data-row-index] input')
+            ?.getAttribute('aria-label'),
+        ).toBe('Pick row');
+        selection?.selectAllMatching();
+        await settle(fixture);
+        const banner = el.querySelector('.rnf-grid-banner') as HTMLElement;
+        expect(banner.textContent).toContain('Everything (1000)');
+        expect(banner.querySelector('button')?.textContent?.trim()).toBe(
+          'Reset',
+        );
+      });
+    });
+  });
+
+  it('types the row of a cell template from the list', () => {
+    const dir = null as unknown as RnfGridCell<{ id: number }>;
+    const ctx: unknown = { $implicit: { id: 1 }, index: 0 };
+    if (RnfGridCell.ngTemplateContextGuard(dir, ctx)) {
+      expectTypeOf(ctx.$implicit.id).toEqualTypeOf<number>();
+      expectTypeOf(ctx.index).toEqualTypeOf<number>();
+      // @ts-expect-error `missing` is not a property of the row
+      void ctx.$implicit.missing;
+    }
+  });
+});
