@@ -1,0 +1,179 @@
+# Data grid
+
+How an application author puts a virtualised data grid on screen with
+`@rn-forge/ng` (the data layer) and `@rn-forge/ng-tailwind` (`rnf-grid` and
+`rnf-grid-column-manager`). For exact inputs and types, use the [links](#links)
+at the end; for the design, see
+[E20's design](../specs/epics/E20-data-grid/design.md).
+
+## Data
+
+A grid renders a windowed list. `createWindowedList` builds one from a source;
+call it in an injection context, such as a field initialiser.
+
+```ts
+import {
+  createWindowedList,
+  fromArray,
+  fromCrudDataSource,
+} from '@rn-forge/ng/data';
+
+const rows = signal<Order[]>([...]);
+readonly list = createWindowedList(fromArray(rows), {
+  rowId: (row) => row.id,
+  pageSize: 100,
+});
+
+// or, over a CRUD data source: the sort becomes an AIP-132 `orderBy`
+readonly remote = createWindowedList(fromCrudDataSource(inject(OrderApi)), {
+  rowId: (row) => row.id,
+});
+```
+
+- `rowId` returns a row's stable id; selection is keyed by it.
+- `pageSize` defaults to 100. Pages accumulate as the grid scrolls near the end.
+- `fromArray` filters, sorts and pages an in-memory signal; a change to the
+  array does not reload, so call `list.reload()`.
+- The list exposes signals `rows`, `loading`, `error`, `totalSize`, `hasMore`,
+  `sort` and `filter`, and methods `loadMore()`, `reload()`, `retry()`,
+  `setSort()` and `setFilter()`. A sort or filter change starts over from the
+  first page, and the latest request wins.
+
+## Columns
+
+Declare columns as children of `rnf-grid`. Give the host a height; the grid
+scrolls inside it.
+
+```html
+<rnf-grid [list]="list" style="height: 400px">
+  <rnf-grid-column id="id" header="ID" align="end" width="80px" sortable />
+  <rnf-grid-column id="customer" header="Customer" width="2fr" sortable />
+  <rnf-grid-column id="total" header="Total" sortKey="amount" sortable>
+    <ng-template [rnfGridCell]="list" let-row let-index="index">
+      {{ row.amount | currency }}
+    </ng-template>
+  </rnf-grid-column>
+</rnf-grid>
+```
+
+- `id` is required and names the row property the default cell shows.
+- `header` is the header text; `align` is `'start'`, `'end'` or `'center'`.
+- `width` is a CSS track size in `px` or `fr` (`'120px'`, `'2fr'`); the default
+  is `'1fr'`, and the two mix exactly.
+- `sortable` makes the header a sort button; `sortKey` is the key sorted on and
+  defaults to `id`, so a computed column can sort.
+- `ng-template[rnfGridCell]` receives the row (`let-row`) and `index`. Bind the
+  grid's list (`[rnfGridCell]="list"`) so `row` is typed from it.
+  `ng-template[rnfGridHeader]` receives the header text and `id`.
+
+Import `RnfGrid`, `RnfGridColumn`, `RnfGridCell` and `RnfGridHeader` from
+`@rn-forge/ng-tailwind`.
+
+## Sort and selection
+
+Clicking a sortable header cycles its sort; `sortCycle` is `'tri'` (ascending,
+descending, none; the default) or `'bi'`. Shift-click adds a second key. `sort`
+is a two-way `SortState[]`, so the URL can own it: `toOrderBy(sort)` and
+`fromOrderBy(text)` from `@rn-forge/ng/data` convert it to and from an `orderBy`
+string.
+
+```html
+<rnf-grid [list]="list" [(sort)]="sort" sortCycle="bi" [selection]="selection">
+```
+
+```ts
+import { createGridSelection } from '@rn-forge/ng/data';
+
+readonly selection = createGridSelection(this.list, { mode: 'multi' });
+```
+
+The mode is `none`, `single` or `multi`. A row click selects it (⌘ or Ctrl
+toggles, Shift selects the range). In `multi` mode the grid adds a checkbox
+column; ⌘A or Ctrl+A selects the loaded rows, and a banner then offers "Select
+all N matching", which `selection.selectAllMatching()` also does. That state
+travels as the current filter plus the ids unticked afterwards, not as every id.
+A filter change clears the selection.
+
+## Column state and the column manager
+
+`columnState` is a two-way `GridColumnState[]` (`id`, `visible`, `width`)
+holding the order, visibility and widths. `rnf-grid-column-manager` opens a
+panel to show, hide and reorder columns; bind one signal to both.
+
+```html
+<rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />
+<rnf-grid #g [list]="list" [(columnState)]="cols" style="height: 400px">
+  ...
+</rnf-grid>
+```
+
+To restore stored state, pass it through `reconcileColumns(stored, defined)`,
+which drops unknown ids and appends new columns with their defaults. The manager
+never changes widths.
+
+## States and labels
+
+With no rows the header stays and the rest of the grid shows one state: an error
+with Retry, the first load, or empty. Replace any of them with a template:
+`ng-template[rnfGridEmpty]`, `ng-template[rnfGridLoading]` or
+`ng-template[rnfGridError]` (`let-error`, `let-retry="retry"`). While more rows
+exist, the last row is a loader row ("Loading more rows…"), or the page error
+and Retry after a failed page.
+
+Every string is a label. `provideRnForgeGridConfig({ labels })` overrides the
+English defaults for the application, and the `labels` input of a grid or column
+manager overrides them for one, key by key.
+
+```ts
+providers: [provideRnForgeGridConfig({ labels: { empty: 'No orders' } })];
+```
+
+## Keyboard and accessibility
+
+The grid has one tab stop after the sort buttons, the focused row. Arrow Up and
+Down move one row, Home and End go to the first and last loaded row, Page Up and
+Page Down move a viewport, Enter emits `rowActivate`, and Space toggles the row
+in `multi` mode. The grid is a `role="grid"` div whose `aria-rowcount` is the
+total plus the header (or `-1` while the total is unknown and more pages exist);
+rows carry `aria-rowindex`, and sortable headers carry `aria-sort`. See
+[ADR-0009](../adr/ADR-0009.md) for the focus model and
+[ADR-0010](../adr/ADR-0010.md) for the rendering.
+
+## Testing
+
+`@rn-forge/ng-tailwind/testing` has `@angular/cdk/testing` harnesses.
+
+```ts
+import {
+  ColumnManagerHarness,
+  GridHarness,
+} from '@rn-forge/ng-tailwind/testing';
+
+const loader = TestbedHarnessEnvironment.loader(fixture);
+const grid = await loader.getHarness(GridHarness);
+await grid.sortBy('Name');
+expect(await grid.getSort('Name')).toBe('ascending');
+expect(await grid.getCellTexts()).toEqual([['1', 'Ada']]);
+
+const columns = await loader.getHarness(ColumnManagerHarness);
+await columns.toggle('Qty');
+```
+
+`GridHarness` covers headers, sort, rows, states, selection and retry;
+`ColumnManagerHarness` opens, closes, toggles, moves and resets.
+
+## Performance
+
+Every row and the header have one fixed height, set with `--rnf-grid-row-height`
+(default `2rem`); keep cell content within it, because the grid computes scroll
+positions from it. The grid is held to a frame gate: at most 5% of frames over
+20 ms scrolling 12,000 rows under a 4× CPU throttle. See the
+[performance gate](../specs/epics/E20-data-grid/design.md#performance-gate).
+
+## Links
+
+- Live examples: the `ng-tailwind` Storybook, under `components-grid`, at
+    <https://rn-forge.github.io/ngkit/storybook/ng-tailwind/>.
+- Exact inputs, outputs and types: the Compodoc API pages at
+    <https://rn-forge.github.io/ngkit/api/ng-tailwind/> and
+    <https://rn-forge.github.io/ngkit/api/ng/>.

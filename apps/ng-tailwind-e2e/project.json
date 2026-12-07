@@ -13,6 +13,7 @@
         "default",
         "^default",
         "^{projectRoot}/tsconfig*.json",
+        "{workspaceRoot}/tools/consumer/ng-tailwind-app.mjs",
         {
           "externalDependencies": ["@playwright/test"]
         },
@@ -27,6 +28,7 @@
         "default",
         "^default",
         "^{projectRoot}/tsconfig*.json",
+        "{workspaceRoot}/tools/consumer/ng-tailwind-app.mjs",
         {
           "externalDependencies": ["@playwright/test"]
         },
@@ -40,6 +42,7 @@
         "default",
         "^default",
         "^{projectRoot}/tsconfig*.json",
+        "{workspaceRoot}/tools/consumer/ng-tailwind-app.mjs",
         {
           "externalDependencies": ["@playwright/test"]
         },

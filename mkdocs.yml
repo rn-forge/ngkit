@@ -72,6 +72,7 @@ nav:
       - guides/index.md
       - ngkit — Agent Guide for Building Apps on `@rn-forge/ng` + `@rn-forge/ng-bootstrap`: guides/building-an-app.md
       - HTTP: guides/http.md
+      - Data grid: guides/data-grid.md
       - Developing ngkit: guides/development.md
   - Runbooks:
       - runbooks/index.md

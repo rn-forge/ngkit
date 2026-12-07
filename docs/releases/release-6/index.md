@@ -43,7 +43,7 @@ owner approves.
 | [F20.2 — Headless grid controller in ng/data](../../specs/epics/E20-data-grid/F20.2-headless-controller.md) | E20 | Closed |
 | [F20.3 — Grid renderer](../../specs/epics/E20-data-grid/F20.3-grid-renderer.md) | E20 | Closed |
 | [F20.4 — Column manager](../../specs/epics/E20-data-grid/F20.4-column-manager.md) | E20 | Closed |
-| [F20.5 — Performance gate, harness and docs](../../specs/epics/E20-data-grid/F20.5-gate-harness-docs.md) | E20 | Active |
+| [F20.5 — Performance gate, harness and docs](../../specs/epics/E20-data-grid/F20.5-gate-harness-docs.md) | E20 | Closed |
 
 <!-- END derived scope -->
 
@@ -77,7 +77,8 @@ release was cut as `v0.7.0` (`task version -- minor` on `feature/release-6`).
 F9.8 and F9.6 were added on 2026-12-04, before the tag, under the same version,
 and closed the same day. E20 started 2026-12-05 on a branch from
 `feature/release-6` and joined it on 2026-12-06 with F20.2 closed; the 0.7.0
-CHANGELOG section is amended for the grid when E20 closes.
+CHANGELOG section is amended for the grid when E20 closes. E20 closed
+2026-12-06, and the 0.7.0 CHANGELOG section was amended for it.
 
 ## Commits
 

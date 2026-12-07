@@ -22,4 +22,14 @@ test.describe('application CSS wins the cascade', () => {
     // The fixture's override.css sets --rnf-accent: #ff00ff before the tokens import.
     await expect(button).toHaveCSS('background-color', 'rgb(255, 0, 255)');
   });
+
+  test('the fixture grid shows its header and rows', async ({ page }) => {
+    await page.goto(fixtureURL);
+    const grid = page.locator('[data-test="grid"]');
+    await grid.waitFor();
+    await expect(grid.getByRole('columnheader').first()).toBeVisible();
+    await expect(grid.getByRole('row').nth(1)).toBeVisible();
+    await expect(grid.getByText('Qty 0').first()).toBeVisible();
+    await expect(grid.getByRole('grid')).toHaveAttribute('aria-rowcount', '51');
+  });
 });

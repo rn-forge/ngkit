@@ -1,7 +1,8 @@
 ## 0.7.0 (2026-12-04)
 
 Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4,
-F9.6) to `@rn-forge/ng-tailwind`, and a headless command registry (F9.8) to
+F9.6) and a virtual data grid (E20) to `@rn-forge/ng-tailwind`, and a headless
+command registry (F9.8) and the grid's data layer (`@rn-forge/ng/data`) to
 `@rn-forge/ng`. Everything is additive; `@rn-forge/ng-bootstrap` is unchanged.
 
 ### 🚀 Features
@@ -29,6 +30,21 @@ F9.6) to `@rn-forge/ng-tailwind`, and a headless command registry (F9.8) to
   (`RnfCommandPalette`, `RnfCommandPaletteTrigger`, `RnfCommandIcon`), opened
   by ⌘K or Ctrl-K or a trigger button, with a free-text fallback the
   application handles.
+- `@rn-forge/ng/data`: a new entry point with the grid's headless layer:
+  `createWindowedList` over a token-paged `GridSource` (`fromArray`,
+  `fromCrudDataSource`), sort state (`toggleSortState`, `ariaSort`,
+  `toOrderBy`, `fromOrderBy`), selection (`createGridSelection`, with
+  select-all-matching), column state (`GridColumnState`, `reconcileColumns`)
+  and the row focus model (`createFocusedRow`).
+- `@rn-forge/ng-tailwind`: `rnf-grid`, a virtualised `role="grid"` data grid
+  (`RnfGrid`, `RnfGridColumn`, typed `rnfGridCell` and `rnfGridHeader`
+  templates) with sort, single and multi selection, one-tab-stop keyboard row
+  focus, empty, loading and error slots, a loader row, and labels through
+  `provideRnForgeGridConfig`; and `rnf-grid-column-manager` to show, hide and
+  reorder columns. It holds at most 5% of frames over 20 ms scrolling 12,000
+  rows under a 4× CPU throttle.
+- `@rn-forge/ng-tailwind/testing`: a new entry point with `GridHarness` and
+  `ColumnManagerHarness` on `@angular/cdk/testing`.
 
 ### ⬆️ Upgrading
 

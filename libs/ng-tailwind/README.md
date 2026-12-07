@@ -817,18 +817,13 @@ import {
   GridHarness,
 } from '@rn-forge/ng-tailwind/testing';
 
-const grid = await TestbedHarnessEnvironment.harnessForFixture(
-  fixture,
-  GridHarness,
-);
+const loader = TestbedHarnessEnvironment.loader(fixture);
+const grid = await loader.getHarness(GridHarness);
 await grid.sortBy('Name');
 expect(await grid.getSort('Name')).toBe('ascending');
 expect(await grid.getCellTexts()).toEqual([['1', 'Ada']]);
 
-const columns = await TestbedHarnessEnvironment.harnessForFixture(
-  fixture,
-  ColumnManagerHarness,
-);
+const columns = await loader.getHarness(ColumnManagerHarness);
 await columns.toggle('Qty');
 ```
 
