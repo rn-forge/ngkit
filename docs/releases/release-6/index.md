@@ -10,7 +10,7 @@
 Release 6 carries E9's first four families for `ng-tailwind`:
 [overlays](../../specs/epics/E9-presentation-primitives/F9.1-overlays.md),
 [feedback](../../specs/epics/E9-presentation-primitives/F9.2-feedback.md),
-[form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md)
+[form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md),
 [toolbar, selection chip and tabs](../../specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md),
 and the
 [command palette](../../specs/epics/E9-presentation-primitives/F9.6-command-palette.md)
@@ -76,8 +76,7 @@ Started 2026-12-03 on `feature/release-6`. F9.1–F9.4 closed 2026-12-03. The
 release was cut as `v0.7.0` (`task version -- minor` on `feature/release-6`).
 F9.8 and F9.6 were added on 2026-12-04, before the tag, under the same version,
 and closed the same day. E20 started 2026-12-05 on a branch from
-`feature/release-6` and joined it on 2026-12-06 with F20.2 closed; the 0.7.0
-CHANGELOG section is amended for the grid when E20 closes. E20 closed
+`feature/release-6` and joined it on 2026-12-06 with F20.2 closed. E20 closed
 2026-12-06, and the 0.7.0 CHANGELOG section was amended for it.
 
 ## Commits

@@ -1,4 +1,4 @@
-## 0.7.0 (2026-12-04)
+## 0.7.0 (2026-12-07)
 
 Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4,
 F9.6) and a virtual data grid (E20) to `@rn-forge/ng-tailwind`, and a headless
