@@ -1,12 +1,17 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import {
   createWindowedList,
   fromArray,
   type GridColumnState,
   type WindowedList,
 } from '@rn-forge/ng/data';
+import {
+  ColumnManagerHarness,
+  GridHarness,
+} from '@rn-forge/ng-tailwind/testing';
 import { RnfGridColumn } from './grid-column.directive';
 import { RnfGridColumnManager } from './grid-column-manager.component';
 import { RnfGridHeader } from './grid-templates.directive';
@@ -69,6 +74,11 @@ async function mount() {
   return { fixture, el, host: fixture.componentInstance };
 }
 
+const managerOf = (fixture: ComponentFixture<unknown>) =>
+  TestbedHarnessEnvironment.harnessForFixture(fixture, ColumnManagerHarness);
+const gridOf = (fixture: ComponentFixture<unknown>) =>
+  TestbedHarnessEnvironment.harnessForFixture(fixture, GridHarness);
+
 const trigger = (el: HTMLElement) =>
   el.querySelector<HTMLButtonElement>('rnf-grid-column-manager button')!;
 const panel = () => document.querySelector<HTMLElement>('[role=dialog]');
@@ -113,7 +123,16 @@ describe('RnfGridColumnManager', () => {
 
   it('lists the columns by name, the template column by id, all checked', async () => {
     const { fixture, el } = await mount();
-    await open(fixture, el);
+    const manager = await managerOf(fixture);
+    expect(await manager.isOpen()).toBe(false);
+    expect(await manager.getColumns()).toEqual([
+      { name: 'Alpha', visible: true },
+      { name: 'Beta', visible: true },
+      { name: 'Gamma', visible: true },
+      { name: 'd', visible: true },
+    ]);
+    expect(await manager.isOpen()).toBe(true);
+    expect(await manager.getHiddenCountText()).toBeNull();
     expect(names()).toEqual(['Alpha', 'Beta', 'Gamma', 'd']);
     expect(boxes().every((b) => b.checked)).toBe(true);
     expect(panel()?.getAttribute('aria-label')).toBe('Columns');
@@ -121,12 +140,19 @@ describe('RnfGridColumnManager', () => {
 
   it('toggles visibility and keeps the last visible column on', async () => {
     const { fixture, el, host } = await mount();
-    await open(fixture, el);
-    boxes()[1].click();
-    await settle(fixture);
+    const manager = await managerOf(fixture);
+    const grid = await gridOf(fixture);
+    await manager.open();
+    await manager.toggle('Beta');
     expect(host.state()?.find((c) => c.id === 'b')?.visible).toBe(false);
-    expect(heads(el)).toEqual(['Alpha', 'Gamma', 'Tpl']);
-    expect(trigger(el).textContent).toContain('1 hidden');
+    expect(await grid.getHeaders()).toEqual(['Alpha', 'Gamma', 'Tpl']);
+    expect(await manager.getHiddenCountText()).toContain('1 hidden');
+    expect(await manager.getColumns()).toEqual([
+      { name: 'Alpha', visible: true },
+      { name: 'Beta', visible: false },
+      { name: 'Gamma', visible: true },
+      { name: 'd', visible: true },
+    ]);
     boxes()[0].click();
     await settle(fixture);
     boxes()[2].click();
@@ -138,20 +164,22 @@ describe('RnfGridColumnManager', () => {
 
   it('moves a column with the buttons, keeps focus and announces', async () => {
     const { fixture, el, host } = await mount();
-    await open(fixture, el);
+    const manager = await managerOf(fixture);
+    const grid = await gridOf(fixture);
+    await manager.open();
     expect(btn(0, /up/).disabled).toBe(true);
     expect(btn(3, /down/).disabled).toBe(true);
-    btn(0, /down/).click();
-    await settle(fixture);
+    await manager.moveDown('Alpha');
     expect(host.state()?.map((c) => c.id)).toEqual(['b', 'a', 'c', 'd']);
-    expect(heads(el)).toEqual(['Beta', 'Alpha', 'Gamma', 'Tpl']);
+    expect(await grid.getHeaders()).toEqual(['Beta', 'Alpha', 'Gamma', 'Tpl']);
     expect(document.activeElement).toBe(btn(1, /down/));
     expect(live()).toBe('Alpha moved to position 2 of 4');
-    btn(1, /down/).click();
-    await settle(fixture);
-    btn(2, /down/).click();
-    await settle(fixture);
+    await manager.moveDown('Alpha');
+    await manager.moveDown('Alpha');
     expect(host.state()?.map((c) => c.id)).toEqual(['b', 'c', 'd', 'a']);
+    await manager.moveUp('Alpha');
+    expect(host.state()?.map((c) => c.id)).toEqual(['b', 'c', 'a', 'd']);
+    await manager.moveDown('Alpha');
     expect(btn(3, /down/).disabled).toBe(true);
     expect(document.activeElement).toBe(btn(3, /up/));
     expect(live()).toBe('Alpha moved to position 4 of 4');
@@ -172,15 +200,13 @@ describe('RnfGridColumnManager', () => {
 
   it('resets, and shows a stale stored state reconciled', async () => {
     const { fixture, el, host } = await mount();
-    await open(fixture, el);
+    const manager = await managerOf(fixture);
+    await manager.open();
     expect(reset().disabled).toBe(true);
-    boxes()[0].click();
-    await settle(fixture);
-    btn(1, /down/).click();
-    await settle(fixture);
+    await manager.toggle('Alpha');
+    await manager.moveDown('Beta');
     expect(reset().disabled).toBe(false);
-    reset().click();
-    await settle(fixture);
+    await manager.reset();
     expect(host.state()).toEqual([
       { id: 'a', visible: true, width: '100px' },
       { id: 'b', visible: true, width: '110px' },
@@ -194,22 +220,29 @@ describe('RnfGridColumnManager', () => {
       { id: 'c', visible: false, width: '120px' },
     ]);
     await settle(fixture);
-    expect(names()).toEqual(['Gamma', 'Alpha', 'Beta', 'd']);
-    expect(boxes()[0].checked).toBe(false);
+    expect(await manager.getColumns()).toEqual([
+      { name: 'Gamma', visible: false },
+      { name: 'Alpha', visible: true },
+      { name: 'Beta', visible: true },
+      { name: 'd', visible: true },
+    ]);
   });
 
   it('opens and closes the panel with aria-expanded; Escape returns focus', async () => {
     const { fixture, el } = await mount();
+    const manager = await managerOf(fixture);
     expect(trigger(el).getAttribute('aria-expanded')).toBe('false');
     expect(trigger(el).getAttribute('aria-haspopup')).toBe('dialog');
-    await open(fixture, el);
+    expect(await manager.isOpen()).toBe(false);
+    await manager.close();
+    await manager.open();
+    await manager.open();
+    expect(await manager.isOpen()).toBe(true);
     expect(trigger(el).getAttribute('aria-expanded')).toBe('true');
     expect(panel()?.id).toBe(trigger(el).getAttribute('aria-controls'));
     expect(document.activeElement).toBe(boxes()[0]);
-    panel()?.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-    );
-    await settle(fixture);
+    await manager.close();
+    expect(await manager.isOpen()).toBe(false);
     expect(panel()).toBeNull();
     expect(trigger(el).getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(trigger(el));

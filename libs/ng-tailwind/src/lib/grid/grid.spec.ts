@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import {
   createGridSelection,
   createWindowedList,
@@ -13,6 +14,7 @@ import {
   type SortState,
   type WindowedList,
 } from '@rn-forge/ng/data';
+import { GridHarness } from '@rn-forge/ng-tailwind/testing';
 import { RnfGridColumn } from './grid-column.directive';
 import {
   RnfGridCell,
@@ -293,6 +295,9 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   }
 }
 
+const harnessOf = (fixture: ComponentFixture<unknown>) =>
+  TestbedHarnessEnvironment.harnessForFixture(fixture, GridHarness);
+
 const bodyRows = (el: HTMLElement) =>
   Array.from(el.querySelectorAll<HTMLElement>('[role=rowgroup] [role=row]'));
 
@@ -316,14 +321,11 @@ describe('RnfGrid', () => {
   });
 
   it('renders row[id] by default and passes the row to templates', async () => {
-    const { el } = await mount(Host);
-    const cells = bodyRows(el)[1].querySelectorAll('[role=gridcell]');
-    expect(cells[0].textContent?.trim()).toBe('1');
-    expect(cells[1].querySelector('.custom')?.textContent).toBe('name-1:1');
-    expect(cells[2].textContent?.trim()).toBe('2');
-    const heads = el.querySelectorAll('[role=columnheader]');
-    expect(heads[0].textContent?.trim()).toBe('ID');
-    expect(heads[1].querySelector('.head')?.textContent).toBe('Name/name');
+    const { fixture } = await mount(Host);
+    const grid = await harnessOf(fixture);
+    expect((await grid.getCellTexts())[1]).toEqual(['1', 'name-1:1', '2']);
+    expect(await grid.getHeaders()).toEqual(['ID', 'Name/name', 'Qty']);
+    expect(await grid.getState()).toBe('rows');
   });
 
   it('sets the grid-template variable from the column widths', async () => {
@@ -346,10 +348,10 @@ describe('RnfGrid', () => {
     expect(host.style.getPropertyValue('--rnf-grid-columns')).toBe(
       '200px 80px',
     );
-    const heads = Array.from(el.querySelectorAll('[role=columnheader]')).map(
-      (h) => h.textContent?.trim(),
-    );
-    expect(heads).toEqual(['Qty', 'ID']);
+    expect(await (await harnessOf(fixture)).getHeaders()).toEqual([
+      'Qty',
+      'ID',
+    ]);
     expect(bodyRows(el)[0].querySelectorAll('[role=gridcell]')).toHaveLength(2);
     expect(el.querySelector('.custom')).toBeNull();
   });
@@ -395,12 +397,15 @@ describe('RnfGrid', () => {
     await settle(more);
     const el = more.nativeElement as HTMLElement;
     const list = more.componentInstance.list;
+    const grid = await harnessOf(more);
     expect(list.hasMore()).toBe(true);
     expect(el.querySelectorAll('.rnf-grid-loader')).toHaveLength(1);
+    expect(await grid.getRows()).toHaveLength(3);
     more.componentInstance.deliver({ items: makeRows(6).slice(3) });
     await settle(more);
     expect(list.hasMore()).toBe(false);
     expect(el.querySelector('.rnf-grid-loader')).toBeNull();
+    expect((await grid.getRows()).length).toBeGreaterThan(3);
   });
 
   it('loads more pages until the loaded rows pass the range end by 20', async () => {
@@ -424,6 +429,10 @@ describe('RnfGrid', () => {
     const rows = bodyRows(el);
     expect(rows[0].classList).not.toContain('rnf-grid-row-selected');
     expect(rows[1].classList).toContain('rnf-grid-row-selected');
+    const [first, second] = await (await harnessOf(fixture)).getRows();
+    expect(await first.isSelected()).toBe(false);
+    expect(await second.isSelected()).toBe(true);
+    expect(await second.getIndex()).toBe(1);
   });
 
   it('sets no aria-sort on non-sortable headers', async () => {
@@ -595,6 +604,7 @@ describe('RnfGrid', () => {
     it('sets aria-rowcount, aria-rowindex and aria-multiselectable', async () => {
       const all = await mountSort('multi');
       expect(gridEl(all.el).getAttribute('aria-rowcount')).toBe('31');
+      expect(await (await harnessOf(all.fixture)).getAriaRowCount()).toBe(31);
       expect(gridEl(all.el).getAttribute('aria-multiselectable')).toBe('true');
       expect(
         all.el
@@ -644,6 +654,8 @@ describe('RnfGrid', () => {
       await settle(multi.fixture);
       expect(bodyRows(multi.el)[0].getAttribute('aria-selected')).toBe('false');
       expect(bodyRows(multi.el)[1].getAttribute('aria-selected')).toBe('true');
+      const multiRows = await (await harnessOf(multi.fixture)).getRows();
+      expect(await multiRows[1].isSelected()).toBe(true);
       const single = await mountSort('single');
       expect(bodyRows(single.el)[0].getAttribute('aria-selected')).toBe(
         'false',
@@ -670,14 +682,14 @@ describe('RnfGrid', () => {
 
   describe('sort', () => {
     it('cycles asc, desc, none with tri and asc, desc, asc with bi', async () => {
-      const { fixture, host, el } = await mountSort(null);
+      const { fixture, host } = await mountSort(null);
       const list = host.list();
+      const grid = await harnessOf(fixture);
       const order: string[] = [];
       const step = async () => {
-        click(sortButton(el, 0));
-        await settle(fixture);
+        await grid.sortBy('ID');
         order.push(
-          `${keys(list).join()}|${heads(el)[0].getAttribute('aria-sort')}|${host.sort()?.length}`,
+          `${keys(list).join()}|${await grid.getSort('ID')}|${host.sort()?.length}`,
         );
       };
       await step();
@@ -692,9 +704,8 @@ describe('RnfGrid', () => {
       await settle(fixture);
       const bi: string[] = [];
       for (let i = 0; i < 3; i++) {
-        click(sortButton(el, 0));
-        await settle(fixture);
-        bi.push(heads(el)[0].getAttribute('aria-sort') as string);
+        await grid.sortBy('ID');
+        bi.push(await grid.getSort('ID'));
       }
       expect(bi).toEqual(['ascending', 'descending', 'ascending']);
       expect(list.rows()[0].id).toBe(0);
@@ -710,16 +721,15 @@ describe('RnfGrid', () => {
 
     it('adds a second key with Shift and replaces it without', async () => {
       const { fixture, host, el } = await mountSort(null);
-      click(sortButton(el, 0));
-      click(sortButton(el, 1), { shiftKey: true });
-      await settle(fixture);
+      const grid = await harnessOf(fixture);
+      await grid.sortBy('ID');
+      await grid.sortBy('Name', { shift: true });
       expect(keys(host.list())).toEqual(['id:asc', 'name:asc']);
-      expect(heads(el)[1].getAttribute('aria-sort')).toBe('ascending');
+      expect(await grid.getSort('Name')).toBe('ascending');
       expect(sortButton(el, 1).getAttribute('data-sort')).toBe('asc');
-      click(sortButton(el, 1));
-      await settle(fixture);
+      await grid.sortBy('Name');
       expect(keys(host.list())).toEqual(['name:desc']);
-      expect(heads(el)[0].getAttribute('aria-sort')).toBe('none');
+      expect(await grid.getSort('ID')).toBe('none');
       expect(sortButton(el, 0).hasAttribute('data-sort')).toBe(false);
     });
 
@@ -731,31 +741,32 @@ describe('RnfGrid', () => {
     });
 
     it('applies a sort set from the host to the list', async () => {
-      const { fixture, host, el } = await mountSort(null);
+      const { fixture, host } = await mountSort(null);
       host.sort.set([{ key: 'name', direction: 'desc' }]);
       await settle(fixture);
       expect(keys(host.list())).toEqual(['name:desc']);
-      expect(heads(el)[1].getAttribute('aria-sort')).toBe('descending');
+      expect(await (await harnessOf(fixture)).getSort('Name')).toBe(
+        'descending',
+      );
     });
   });
 
   describe('selection', () => {
     it('selects a row on click, toggles with meta and ranges with Shift', async () => {
       const { fixture, el, selection } = await mountSort('multi');
-      const rows = () => bodyRows(el);
-      expect(rows().length).toBeGreaterThanOrEqual(5);
-      click(rows()[2]);
-      await settle(fixture);
+      const rows = await (await harnessOf(fixture)).getRows();
+      expect(rows.length).toBeGreaterThanOrEqual(5);
+      await rows[2].click();
       expect(selection?.count()).toBe(1);
-      click(rows()[4], { metaKey: true });
+      await rows[4].click({ meta: true });
       expect(selection?.count()).toBe(2);
-      click(rows()[2], { ctrlKey: true });
+      await rows[2].click({ control: true });
       expect(selection?.count()).toBe(1);
-      click(rows()[4], { metaKey: true });
-      click(rows()[0], { shiftKey: true });
-      await settle(fixture);
+      await rows[4].click({ meta: true });
+      await rows[0].click({ shift: true });
       expect(selection?.count()).toBe(5);
-      expect(rows()[1].classList).toContain('rnf-grid-row-selected');
+      expect(bodyRows(el)[1].classList).toContain('rnf-grid-row-selected');
+      expect(await rows[1].isSelected()).toBe(true);
     });
 
     it('prevents default on a Shift mousedown in a row', async () => {
@@ -825,16 +836,17 @@ describe('RnfGrid', () => {
       const { fixture, el, selection } = await mountSort('multi');
       const box = (i: number) =>
         bodyRows(el)[i].querySelector('.rnf-grid-check') as HTMLInputElement;
+      const rows = await (await harnessOf(fixture)).getRows();
       expect(box(0).getAttribute('aria-label')).toBe('Select row');
-      click(box(1));
-      click(box(3));
-      await settle(fixture);
+      await rows[1].toggleCheckbox();
+      await rows[3].toggleCheckbox();
       expect(selection?.count()).toBe(2);
       expect(box(1).checked).toBe(true);
-      click(box(1));
-      await settle(fixture);
+      expect(await rows[1].isSelected()).toBe(true);
+      await rows[1].toggleCheckbox();
       expect(selection?.count()).toBe(1);
       expect(box(1).checked).toBe(false);
+      expect(await rows[1].isSelected()).toBe(false);
     });
 
     it('selects loaded rows from the header, shows indeterminate, then clears', async () => {
@@ -846,13 +858,13 @@ describe('RnfGrid', () => {
       await settle(fixture);
       expect(head().indeterminate).toBe(true);
       expect(head().checked).toBe(false);
-      click(head());
-      await settle(fixture);
+      const grid = await harnessOf(fixture);
+      await grid.selectAllLoaded();
       expect(selection?.count()).toBe(30);
       expect(head().checked).toBe(true);
       expect(head().indeterminate).toBe(false);
-      click(head());
-      await settle(fixture);
+      expect(await grid.getHeaders()).toEqual(['ID', 'Name', 'Qty']);
+      await grid.selectAllLoaded();
       expect(selection?.count()).toBe(0);
     });
   });
@@ -923,14 +935,11 @@ describe('RnfGrid', () => {
 
   describe('states, loader row and labels', () => {
     const block = (el: HTMLElement) => el.querySelector('rnf-state-block');
-    const retryButton = (el: HTMLElement) =>
-      Array.from(el.querySelectorAll('button')).find(
-        (b) => b.textContent?.trim() === 'Retry',
-      ) as HTMLButtonElement;
 
     it('shows the empty state, replaceable by a slot, with the header kept', async () => {
       const empty = TestBed.runInInjectionContext(() => makeList(0, 5));
-      const { el } = await mountState(StatePlainHost, empty);
+      const { fixture, el } = await mountState(StatePlainHost, empty);
+      expect(await (await harnessOf(fixture)).getState()).toBe('empty');
       expect(block(el)?.getAttribute('data-tone')).toBe('neutral');
       expect(block(el)?.textContent).toContain('No rows to show');
       expect(el.querySelectorAll('[role=columnheader]')).toHaveLength(1);
@@ -945,6 +954,8 @@ describe('RnfGrid', () => {
     it('shows the skeleton and aria-busy while the first page loads', async () => {
       const g = TestBed.runInInjectionContext(() => gatedList());
       const { fixture, el } = await mountState(StatePlainHost, g.list);
+      const grid = await harnessOf(fixture);
+      expect(await grid.getState()).toBe('loading');
       expect(el.querySelector('rnf-page-skeleton')).not.toBeNull();
       expect(el.querySelector('rnf-page-skeleton')?.textContent).toContain(
         'Loading rows…',
@@ -955,6 +966,7 @@ describe('RnfGrid', () => {
       );
       g.calls[0].next({ items: makeRows(3) });
       await settle(fixture);
+      expect(await grid.getState()).toBe('rows');
       expect(el.querySelector('rnf-page-skeleton')).toBeNull();
       const slot = await mountState(
         StateSlotHost,
@@ -967,17 +979,19 @@ describe('RnfGrid', () => {
     it('shows the error, retries, and gives a slot the error and retry', async () => {
       const g = TestBed.runInInjectionContext(() => gatedList());
       const { fixture, el } = await mountState(StatePlainHost, g.list);
+      const grid = await harnessOf(fixture);
       g.calls[0].fail('boom');
       await settle(fixture);
+      expect(await grid.getState()).toBe('error');
       expect(block(el)?.getAttribute('data-tone')).toBe('danger');
       expect(block(el)?.getAttribute('role')).toBe('alert');
       expect(block(el)?.textContent).toContain('The rows could not be loaded');
-      click(retryButton(el));
-      await settle(fixture);
+      await grid.retry();
       expect(g.calls).toHaveLength(2);
       g.calls[1].next({ items: makeRows(2) });
       await settle(fixture);
       expect(block(el)).toBeNull();
+      expect(await grid.getCellTexts()).toEqual([['0'], ['1']]);
       expect(bodyRows(el)).toHaveLength(2);
 
       const g2 = TestBed.runInInjectionContext(() => gatedList());
@@ -993,6 +1007,7 @@ describe('RnfGrid', () => {
     it('shows the loader row, then a page error with retry and no further loadMore', async () => {
       const g = TestBed.runInInjectionContext(() => gatedList());
       const { fixture, el } = await mountState(StatePlainHost, g.list);
+      const grid = await harnessOf(fixture);
       g.calls[0].next({ items: makeRows(3), nextPageToken: 't' });
       await settle(fixture);
       const loader = () => el.querySelector('.rnf-grid-loader') as HTMLElement;
@@ -1007,8 +1022,8 @@ describe('RnfGrid', () => {
       const spy = vi.spyOn(g.list, 'loadMore');
       await settle(fixture);
       expect(spy).not.toHaveBeenCalled();
-      click(retryButton(el));
-      await settle(fixture);
+      expect(await grid.getState()).toBe('rows');
+      await grid.retry();
       expect(g.calls).toHaveLength(3);
       g.calls[2].next({ items: makeRows(6).slice(3) });
       await settle(fixture);

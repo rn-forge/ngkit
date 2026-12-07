@@ -28,7 +28,10 @@
       "@rn-forge/ng-bootstrap/shell": [
         "./libs/ng-bootstrap/shell/src/index.ts"
       ],
-      "@rn-forge/ng-tailwind": ["./libs/ng-tailwind/src/index.ts"]
+      "@rn-forge/ng-tailwind": ["./libs/ng-tailwind/src/index.ts"],
+      "@rn-forge/ng-tailwind/testing": [
+        "./libs/ng-tailwind/testing/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -802,6 +802,36 @@ const ok = await inject(RnfConfirm).ask({
 Opened from an open modal or drawer, the confirm stacks above it; Escape closes
 only the confirm, and focus returns to where it was.
 
+## Testing
+
+`@rn-forge/ng-tailwind/testing` holds `@angular/cdk/testing` harnesses for the
+grid: `GridHarness` (headers, sort, rows, states, selection, retry) and
+`ColumnManagerHarness` (open, close, toggle, move, reset). They find the
+components by their host selectors, so the entry point imports only
+`@angular/cdk/testing`.
+
+```ts
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import {
+  ColumnManagerHarness,
+  GridHarness,
+} from '@rn-forge/ng-tailwind/testing';
+
+const grid = await TestbedHarnessEnvironment.harnessForFixture(
+  fixture,
+  GridHarness,
+);
+await grid.sortBy('Name');
+expect(await grid.getSort('Name')).toBe('ascending');
+expect(await grid.getCellTexts()).toEqual([['1', 'Ada']]);
+
+const columns = await TestbedHarnessEnvironment.harnessForFixture(
+  fixture,
+  ColumnManagerHarness,
+);
+await columns.toggle('Qty');
+```
+
 ## CSS variable namespacing
 
 Components read the global `--rnf-*` tokens from their own styles, so do not
