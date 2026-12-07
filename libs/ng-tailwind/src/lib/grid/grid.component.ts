@@ -352,14 +352,18 @@ export class RnfGrid<T, K> {
     () => this.range().start * this.rowHeight(),
   );
 
-  protected readonly columns = computed(() => {
-    const definitions = this.definitions();
-    const byId = new Map(definitions.map((d) => [d.id(), d]));
-    const defaults = definitions.map((d) => ({
+  /** Every declared column in declaration order, with its default state. */
+  readonly columnDefaults = computed(() =>
+    this.definitions().map((d) => ({
       id: d.id(),
-      visible: true,
-      width: d.width(),
-    }));
+      header: d.header(),
+      state: { id: d.id(), visible: true, width: d.width() },
+    })),
+  );
+
+  protected readonly columns = computed(() => {
+    const byId = new Map(this.definitions().map((d) => [d.id(), d]));
+    const defaults = this.columnDefaults().map((d) => d.state);
     return reconcileColumns(this.columnState(), defaults)
       .filter((c) => c.visible)
       .map((c) => {

@@ -603,7 +603,27 @@ English defaults for the application (the provider is optional), and the
 `labels` input overrides them for one grid. The keys are `selectRow`,
 `selectAllLoaded`, `allLoadedSelected(loaded)`, `selectAllMatching(total)`,
 `allMatchingSelected(count)`, `clearSelection`, `empty`, `error`, `retry`,
-`loading`, `loadingMore` and `pageError`.
+`loading`, `loadingMore` and `pageError`, plus the column manager's `columns`,
+`hiddenCount(hidden)`, `moveUp(column)`, `moveDown(column)`,
+`moved(column, position, total)` and `reset`.
+
+`rnf-grid-column-manager` is a button that opens a non-modal panel listing the
+grid's columns: a checkbox shows or hides each (the last visible one stays on),
+the up and down buttons or a drag by the handle move it, and Reset restores the
+declared order and visibility. It shows the hidden count in the button and
+announces each move. Bind one signal to both components; the manager never
+changes widths.
+
+```html
+<rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />
+<rnf-grid #g [list]="list" [(columnState)]="cols" style="height: 600px">...</rnf-grid>
+```
+
+| Piece | Input | Meaning |
+| -- | -- | -- |
+| `rnf-grid-column-manager` | `grid` | required; the `rnf-grid` whose columns are managed (a template reference) |
+| `rnf-grid-column-manager` | `columnState` | two-way; the same `GridColumnState[]` the grid binds |
+| `rnf-grid-column-manager` | `labels` | `Partial<RnfGridLabels>`; overrides the provider and the defaults |
 
 | Token | Default |
 | -- | -- |

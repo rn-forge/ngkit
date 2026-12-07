@@ -74,6 +74,7 @@ export {
   RnfCommandPaletteTrigger,
 } from './lib/command-palette/command-palette.directives';
 export { RnfGrid } from './lib/grid/grid.component';
+export { RnfGridColumnManager } from './lib/grid/grid-column-manager.component';
 export {
   RnfGridColumn,
   type RnfGridAlign,

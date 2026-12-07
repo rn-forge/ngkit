@@ -354,6 +354,31 @@ describe('RnfGrid', () => {
     expect(el.querySelector('.custom')).toBeNull();
   });
 
+  it('lists the declared columns as columnDefaults', async () => {
+    const { fixture } = await mount(Host);
+    const grid = fixture.debugElement.children[0].componentInstance as RnfGrid<
+      Row,
+      number
+    >;
+    expect(grid.columnDefaults()).toEqual([
+      {
+        id: 'id',
+        header: 'ID',
+        state: { id: 'id', visible: true, width: '80px' },
+      },
+      {
+        id: 'name',
+        header: 'Name',
+        state: { id: 'name', visible: true, width: '2fr' },
+      },
+      {
+        id: 'qty',
+        header: 'Qty',
+        state: { id: 'qty', visible: true, width: '1fr' },
+      },
+    ]);
+  });
+
   it('marks end and center alignment on cells and headers', async () => {
     const { el } = await mount(Host);
     const heads = el.querySelectorAll('[role=columnheader]');

@@ -30,6 +30,18 @@ export interface RnfGridLabels {
   readonly loadingMore: string;
   /** The loader row text after a page failed. */
   readonly pageError: string;
+  /** The column manager's button text and the accessible name of its panel. */
+  readonly columns: string;
+  /** The count shown in the column manager's button when columns are hidden. */
+  readonly hiddenCount: (hidden: number) => string;
+  /** The accessible name of a column's move up button. */
+  readonly moveUp: (column: string) => string;
+  /** The accessible name of a column's move down button. */
+  readonly moveDown: (column: string) => string;
+  /** The live announcement after a column moved; `position` is 1-based. */
+  readonly moved: (column: string, position: number, total: number) => string;
+  /** The column manager's reset button. */
+  readonly reset: string;
 }
 
 /** The grid's application-wide configuration; every key is optional. */
@@ -57,6 +69,13 @@ export const RNF_GRID_DEFAULT_LABELS: RnfGridLabels = {
   loading: 'Loading rows…',
   loadingMore: 'Loading more rows…',
   pageError: 'More rows could not be loaded',
+  columns: 'Columns',
+  hiddenCount: (hidden) => `${hidden} hidden`,
+  moveUp: (column) => `Move ${column} up`,
+  moveDown: (column) => `Move ${column} down`,
+  moved: (column, position, total) =>
+    `${column} moved to position ${position} of ${total}`,
+  reset: 'Reset columns',
 };
 
 /** Holds the provided configuration; read it with `inject(RNF_GRID_CONFIG, { optional: true })`. */

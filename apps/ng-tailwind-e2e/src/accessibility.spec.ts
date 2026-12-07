@@ -29,6 +29,7 @@ const gridStories = [
   'components-grid--loading',
   'components-grid--error',
   'components-grid--page-error',
+  'components-grid--column-manager',
 ];
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];

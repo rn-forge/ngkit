@@ -94,4 +94,40 @@ test.describe('grid', () => {
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('[role=row][data-row-index="4"]')).toBeFocused();
   });
+
+  test('dragging a column handle reorders the grid headers', async ({
+    page,
+  }) => {
+    await page.goto(
+      '/iframe.html?id=components-grid--column-manager&viewMode=story',
+    );
+    await page.locator('[role=columnheader]').first().waitFor();
+    await page.getByRole('button', { name: /Columns/ }).click();
+    const handles = page.locator(
+      '[role=dialog] .rnf-grid-column-manager-handle',
+    );
+    const first = await handles.nth(0).boundingBox();
+    const third = await handles.nth(2).boundingBox();
+    if (!first || !third) throw new Error('no handles');
+    await page.mouse.move(
+      first.x + first.width / 2,
+      first.y + first.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(first.x + first.width / 2, first.y + 20, {
+      steps: 5,
+    });
+    await page.mouse.move(
+      third.x + third.width / 2,
+      third.y + third.height / 2 + 12,
+      { steps: 15 },
+    );
+    await page.mouse.up();
+    await expect(page.locator('[role=columnheader]')).toHaveText([
+      'Name',
+      'Size',
+      'ID',
+      'Kind',
+    ]);
+  });
 });

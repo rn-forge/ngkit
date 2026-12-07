@@ -13,6 +13,7 @@ import {
   type GridSelectionModel,
   type GridSource,
   type WindowedList,
+  type GridColumnState,
   type SelectionMode,
 } from '@rn-forge/ng/data';
 import { type Meta, type StoryObj } from '@storybook/angular';
@@ -21,6 +22,7 @@ import { RnfStatusBadge } from '../status-badge/status-badge.component';
 import { type RnfTone } from '../tone';
 import { RnfGridColumn } from './grid-column.directive';
 import { RnfGridCell } from './grid-templates.directive';
+import { RnfGridColumnManager } from './grid-column-manager.component';
 import { RnfGrid } from './grid.component';
 
 interface Order {
@@ -229,6 +231,54 @@ export const PageError: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridStateDemo] },
     template: '<rnf-grid-state-demo kind="pageError" />',
+  }),
+};
+
+@Component({
+  selector: 'rnf-grid-column-manager-demo',
+  imports: [RnfGrid, RnfGridColumn, RnfGridColumnManager],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />
+      <rnf-grid
+        #g
+        [list]="list"
+        [(columnState)]="cols"
+        style="height: 300px; margin-top: 0.5rem">
+        <rnf-grid-column id="id" header="ID" width="80px" />
+        <rnf-grid-column id="name" header="Name" width="1fr" />
+        <rnf-grid-column id="size" header="Size" width="1fr" />
+        <rnf-grid-column id="kind" header="Kind" width="1fr" />
+      </rnf-grid>
+    </div>
+  `,
+})
+class RnfGridColumnManagerDemo {
+  protected readonly cols = signal<readonly GridColumnState[] | undefined>(
+    undefined,
+  );
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(
+    fromArray(
+      signal(
+        Array.from({ length: 40 }, (_, i) => ({
+          id: i + 1,
+          name: `Item ${i + 1}`,
+          size: i * 3,
+          kind: i % 2 ? 'File' : 'Folder',
+        })),
+      ),
+    ),
+    { rowId: (r) => r.id, pageSize: 40, injector: this.injector },
+  );
+}
+
+/** The column manager above a grid, both bound to one `columnState` signal. */
+export const ColumnManager: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridColumnManagerDemo] },
+    template: '<rnf-grid-column-manager-demo />',
   }),
 };
 

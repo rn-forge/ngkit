@@ -1,0 +1,107 @@
+@layer rnf {
+  :host {
+    display: inline-block;
+    font-family: var(--rnf-font-ui);
+    font-size: var(--rnf-text-sm);
+    color: var(--rnf-text);
+  }
+
+  .rnf-grid-column-manager-count {
+    color: var(--rnf-text-muted);
+  }
+
+  .rnf-grid-column-manager-panel {
+    box-sizing: border-box;
+    min-inline-size: 16rem;
+    padding: 0.5rem;
+    border: 1px solid var(--rnf-border);
+    border-radius: var(--rnf-radius);
+    background-color: var(--rnf-surface-3);
+    color: var(--rnf-text);
+    box-shadow: var(--rnf-shadow-overlay);
+    font-family: var(--rnf-font-ui);
+    font-size: var(--rnf-text-sm);
+  }
+
+  .rnf-grid-column-manager-list {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rnf-grid-column-manager-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    border-radius: var(--rnf-radius-control);
+    background-color: var(--rnf-surface-3);
+  }
+
+  .rnf-grid-column-manager-item:hover {
+    background-color: var(--rnf-surface-2);
+  }
+
+  .rnf-grid-column-manager-handle {
+    cursor: grab;
+    color: var(--rnf-text-muted);
+    user-select: none;
+  }
+
+  .rnf-grid-column-manager-name {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .rnf-grid-column-manager-move,
+  .rnf-grid-column-manager-reset {
+    border: 1px solid var(--rnf-border-strong);
+    border-radius: var(--rnf-radius-control);
+    background-color: var(--rnf-surface-1);
+    color: var(--rnf-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .rnf-grid-column-manager-move {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0;
+  }
+
+  .rnf-grid-column-manager-reset {
+    padding: 0.25rem 0.75rem;
+  }
+
+  .rnf-grid-column-manager-move:disabled,
+  .rnf-grid-column-manager-reset:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .rnf-grid-column-manager-live {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cdk-drag-preview {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    border-radius: var(--rnf-radius-control);
+    background-color: var(--rnf-surface-3);
+    box-shadow: var(--rnf-shadow-overlay);
+  }
+
+  .cdk-drag-placeholder {
+    opacity: 0.4;
+  }
+}
