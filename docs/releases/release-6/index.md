@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | in progress |
+| **Status** | shipped |
 | **Start Date** | 2026-12-03 |
+| **Finish Date** | 2026-12-07 |
 
 [Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
 
@@ -77,7 +78,12 @@ release was cut as `v0.7.0` (`task version -- minor` on `feature/release-6`).
 F9.8 and F9.6 were added on 2026-12-04, before the tag, under the same version,
 and closed the same day. E20 started 2026-12-05 on a branch from
 `feature/release-6` and joined it on 2026-12-06 with F20.2 closed. E20 closed
-2026-12-06, and the 0.7.0 CHANGELOG section was amended for it.
+2026-12-06, and the 0.7.0 CHANGELOG section was amended for it. Pull request #35
+merged 2026-12-07 as `1ef2e44`, and Release 6 shipped as `v0.7.0`: the `main`
+run (47871060610) passed, including `release` and `verify-release`, and the
+GitHub Release was published with the tarballs of all four `publishable`
+projects. E20 closed 2026-12-06; E9 stays active with its deferred features.
+Nothing remains.
 
 ## Commits
 
@@ -91,3 +97,12 @@ $ git log --oneline -E --grep 'F9\.[1-468]|S9\.[1-468]\.[0-9]|F20\.[1-5]|S20\.[1
   Acceptance blocks exits 0.
 - `task validate` passes on `main`, and the release is tagged and published with
   the tarballs of every `publishable` project, per the runbook.
+
+## Shipped
+
+| Deliverable | Version | Tag | Commit | Verification |
+| -- | -- | -- | -- | -- |
+| `@rn-forge/ng` | `0.7.0` | `v0.7.0` | `1ef2e44` | `rn-forge-ng-0.7.0.tgz` attached to the published GitHub Release [v0.7.0](https://github.com/rn-forge/ngkit/releases/tag/v0.7.0) (2026-12-07T17:04:40Z) |
+| `@rn-forge/ng-bootstrap` | `0.7.0` | `v0.7.0` | `1ef2e44` | `rn-forge-ng-bootstrap-0.7.0.tgz` attached to the published GitHub Release [v0.7.0](https://github.com/rn-forge/ngkit/releases/tag/v0.7.0) (2026-12-07T17:04:40Z); the tarball declares `@rn-forge/ng` as `^0.7.0` |
+| `@rn-forge/ng-tailwind` | `0.7.0` | `v0.7.0` | `1ef2e44` | `rn-forge-ng-tailwind-0.7.0.tgz` attached to the published GitHub Release [v0.7.0](https://github.com/rn-forge/ngkit/releases/tag/v0.7.0) (2026-12-07T17:04:40Z); the tarball declares `@rn-forge/ng` as `^0.7.0` |
+| `@rn-forge/ng-plugin` | `0.7.0` | `v0.7.0` | `1ef2e44` | `rn-forge-ng-plugin-0.7.0.tgz` attached to the published GitHub Release [v0.7.0](https://github.com/rn-forge/ngkit/releases/tag/v0.7.0) (2026-12-07T17:04:40Z); `verify-release` passed in `main` run 47871060610 |
