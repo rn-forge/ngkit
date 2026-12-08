@@ -1,4 +1,4 @@
-# Release 7 — Colour mode and file drop
+# Release 7 — Colour mode, file drop and menu
 
 |  |  |
 | -- | -- |
@@ -13,7 +13,9 @@ headless colour-mode controller in `@rn-forge/ng/core`, with `rnf-color-mode` in
 optional sync. It also carries two E9 families for `ng-tailwind`: the
 [theme toggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md)
 and the
-[file drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md).
+[file drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md),
+and [E10](../../specs/epics/E10-connected-menu/index.md), a dropdown menu for
+`ng-tailwind` on CDK Menu.
 
 ## Entry criteria
 
@@ -29,6 +31,7 @@ owner approves.
 | [F7.1 — Colour-mode service](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md) | E7 | Closed |
 | [F9.5 — ThemeToggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md) | E9 | Closed |
 | [F9.7 — File drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md) | E9 | Closed |
+| [F10.1 — Menu](../../specs/epics/E10-connected-menu/F10.1-menu.md) | E10 | New |
 
 <!-- END derived scope -->
 
@@ -41,25 +44,27 @@ owner approves.
 
 ## Breaking changes
 
-None expected: the colour-mode service, the theme toggle and the file drop zone
-are additive, and `rnf-color-mode` keeps its public API and still stamps
-`data-bs-theme`.
+None expected: the colour-mode service, the theme toggle, the file drop zone and
+the menu are additive, and `rnf-color-mode` keeps its public API and still
+stamps `data-bs-theme`.
 
 ## Progress
 
 Started 2026-12-07 on `feature/release-7`. S7.1.1, S9.7.1 (closing F9.7) and
 S7.1.2 (closing F7.1 and E7) and S9.5.1 (closing F9.5 and E9) closed 2026-12-07.
-Next: the release cut and the pull request.
+E10 was added the same day. Next: S10.1.1, then the release cut and the pull
+request.
 
 ## Commits
 
 ```console
-$ git log --oneline -E --grep 'F7\.1|S7\.1\.[0-9]|F9\.[57]|S9\.[57]\.[0-9]'
+$ git log --oneline -E --grep 'F7\.1|S7\.1\.[0-9]|F9\.[57]|S9\.[57]\.[0-9]|F10\.1|S10\.1\.[0-9]'
 ```
 
 ## Exit criteria
 
-- F7.1, F9.5 and F9.7 are Closed and every line of their acceptance holds.
+- F7.1, F9.5, F9.7 and F10.1 are Closed and every line of their acceptance
+  holds.
 - `task validate` passes on `main`, and the release is tagged and published with
   the tarballs of every `publishable` project, per the runbook.
 - No Dependabot pull request is open against `main`, or each open one is listed

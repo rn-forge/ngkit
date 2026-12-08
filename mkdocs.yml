@@ -130,6 +130,7 @@ nav:
               - F9.8 — Command registry: specs/epics/E9-presentation-primitives/F9.8-command-registry.md
           - E10 — Connected menu:
               - specs/epics/E10-connected-menu/index.md
+              - F10.1 — Menu: specs/epics/E10-connected-menu/F10.1-menu.md
       - E11–E20:
           - E11 — Workspace generators:
               - specs/epics/E11-workspace-generators/index.md

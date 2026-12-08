@@ -24,7 +24,7 @@ Jump to:
 | [E7 — Theme controller](E7-theme-controller/index.md) | Closed | 1 Closed | release-7 |
 | [E8 — `@rn-forge/ng-tailwind` package](E8-tailwind-package/index.md) | Closed | 4 Closed | release-2 |
 | [E9 — Presentation primitives](E9-presentation-primitives/index.md) | Closed | 8 Closed | release-6, release-7 |
-| [E10 — Connected menu](E10-connected-menu/index.md) | New (deferred) | — | — |
+| [E10 — Connected menu](E10-connected-menu/index.md) | New | 1 New | release-7 |
 
 ## E11–E20
 

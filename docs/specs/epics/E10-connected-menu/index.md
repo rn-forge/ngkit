@@ -3,14 +3,22 @@
 |  |  |
 | -- | -- |
 | **State** | New |
-| **Tags** | deferred |
-| **Entry criteria** | [E8](../E8-tailwind-package/index.md) is done and the owner schedules it |
+
+It depends on E8 (done).
 
 **Source:** former roadmap item T3.
 
 A connected menu for `ng-tailwind`.
 
 [Back to the board](../../index.md)
+
+<!-- BEGIN derived features -->
+
+| Feature | State | Iteration | Stories |
+| -- | -- | -- | -- |
+| [F10.1 — Menu](F10.1-menu.md) | New | release-7 | 1 New |
+
+<!-- END derived features -->
 
 ## Design
 
@@ -24,3 +32,6 @@ click, route navigation and destroyed trigger. Clicking another focusable
 control must not steal focus back to the old trigger. Links preserve query
 parameters and fragments. Test overlay placement near the viewport edge and
 inherited theme tokens.
+
+[F10.1](F10.1-menu.md) builds this on CDK Menu; its Design settles the
+exclusivity controller (not needed).
