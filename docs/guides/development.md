@@ -111,7 +111,7 @@ recorded here, not worked around.
 | Gap | Owner | Until then |
 | -- | -- | -- |
 | No verb packs and verifies every publishable project (`task ci:smoke` does, but is CI only) | kiln (verb set) | `pnpm exec nx verify-consumer <project>` and `verify-dist <project>` per library |
-| The generated release has no npm publish step; a first publish has no verb | kiln (release workflow) | npm stays disabled; the manual first publish is in the [release runbook](../runbooks/releasing.md#3-re-enabling-npm) |
+| The generated release has no npm publish step; a first publish has no verb | kiln (release workflow) | npm stays disabled; the manual first publish is in the [release runbook](../runbooks/releasing-repo.md#re-enabling-npm) |
 
 ## Checks before a PR
 

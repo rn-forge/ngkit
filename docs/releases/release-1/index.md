@@ -62,7 +62,7 @@ Every scope story is done, and the owner approves.
    numbered pages.
 
 How a breaking change reaches the changelog is in
-[Releasing](../../runbooks/releasing.md#2-breaking-changes).
+[Releasing](../../runbooks/releasing-repo.md#breaking-changes).
 
 ## Progress
 
