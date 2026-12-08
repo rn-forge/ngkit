@@ -100,3 +100,8 @@ export {
   type RnfFileRejectionReason,
 } from './lib/file-drop/file-drop.component';
 export { RnfThemeToggle } from './lib/theme-toggle/theme-toggle.component';
+export {
+  RnfMenu,
+  RnfMenuItem,
+  RnfMenuTrigger,
+} from './lib/menu/menu.component';

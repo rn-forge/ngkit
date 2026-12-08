@@ -520,6 +520,39 @@ import { RnfThemeToggle } from '@rn-forge/ng-tailwind';
 | `systemLabel` | required; text of the system button |  |
 | `modeChange` (output) | emits the mode the user picks; nothing for the pressed button |  |
 
+### Menu
+
+A dropdown menu on `@angular/cdk/menu`: a trigger directive on any button, and a
+menu of projected link and button items in a CDK overlay. Keyboard handling,
+typeahead, focus return, outside click and positioning are CDK's; the
+application owns the item models and the navigation.
+
+```ts
+import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<button rnfButton [rnfMenuTriggerFor]="account">Account</button>
+<ng-template #account>
+  <rnf-menu label="Account">
+    <a rnfMenuItem routerLink="/profile" [queryParams]="{ tab: 'security' }" fragment="mfa">Security</a>
+    <button type="button" rnfMenuItem (triggered)="signOut()">Sign out</button>
+  </rnf-menu>
+</ng-template>
+```
+
+| Class | Input or output | Meaning |
+| -- | -- | -- |
+| `RnfMenuTrigger` (`[rnfMenuTriggerFor]`) | `rnfMenuTriggerFor` | required; the `<ng-template>` holding one `rnf-menu` |
+|  | `rnfMenuPosition` | CDK menu position list |
+|  | `rnfMenuTriggerData` | context for the template |
+|  | `rnfMenuOpened`, `rnfMenuClosed` (outputs) | emit when the menu opens or closes |
+|  | `cdkTrigger` (property) | the CDK trigger: `open()`, `close()`, `toggle()`, `isOpen()` |
+| `RnfMenu` (`rnf-menu`) | `label` | required; accessible name of the menu |
+| `RnfMenuItem` (`button[rnfMenuItem]`, `a[rnfMenuItem]`) | `disabled` | stays focusable, emits nothing, does not navigate |
+|  | `typeaheadLabel` | text typeahead matches, when it differs from the content |
+|  | `triggered` (output) | emits when the item is activated |
+
 ### Tabs
 
 Tabs on `@angular/aria`'s tabs. `selected` is the value of the active tab, so an

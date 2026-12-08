@@ -31,7 +31,7 @@ owner approves.
 | [F7.1 — Colour-mode service](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md) | E7 | Closed |
 | [F9.5 — ThemeToggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md) | E9 | Closed |
 | [F9.7 — File drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md) | E9 | Closed |
-| [F10.1 — Menu](../../specs/epics/E10-connected-menu/F10.1-menu.md) | E10 | New |
+| [F10.1 — Menu](../../specs/epics/E10-connected-menu/F10.1-menu.md) | E10 | Closed |
 
 <!-- END derived scope -->
 
@@ -52,8 +52,8 @@ stamps `data-bs-theme`.
 
 Started 2026-12-07 on `feature/release-7`. S7.1.1, S9.7.1 (closing F9.7) and
 S7.1.2 (closing F7.1 and E7) and S9.5.1 (closing F9.5 and E9) closed 2026-12-07.
-E10 was added the same day. Next: S10.1.1, then the release cut and the pull
-request.
+E10 was added the same day; S10.1.1 closed 2026-12-08, closing F10.1 and E10.
+Next: the release cut and the pull request.
 
 ## Commits
 

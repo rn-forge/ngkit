@@ -2,7 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Closed |
+| **Start Date** | 2026-12-08 |
+| **Closed Date** | 2026-12-08 |
 
 It depends on E8 (done).
 
@@ -16,7 +18,7 @@ A connected menu for `ng-tailwind`.
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F10.1 — Menu](F10.1-menu.md) | New | release-7 | 1 New |
+| [F10.1 — Menu](F10.1-menu.md) | Closed | release-7 | 1 Closed |
 
 <!-- END derived features -->
 
