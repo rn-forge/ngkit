@@ -32,6 +32,7 @@ owner approves.
 | [F9.5 — ThemeToggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md) | E9 | Closed |
 | [F9.7 — File drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md) | E9 | Closed |
 | [F10.1 — Menu](../../specs/epics/E10-connected-menu/F10.1-menu.md) | E10 | Closed |
+| [F18.1 — npm publishing](../../specs/epics/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md) | E18 | Active |
 
 <!-- END derived scope -->
 
@@ -41,6 +42,9 @@ owner approves.
   E7 becomes one feature,
   [F7.1](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md);
   its open questions are settled in F7.1's Design.
+- [F18.1](../../specs/epics/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md)
+  joins Release 7, so its release is the first published to npm (owner
+  decision, 2026-12-08).
 
 ## Breaking changes
 
@@ -63,8 +67,8 @@ $ git log --oneline -E --grep 'F7\.1|S7\.1\.[0-9]|F9\.[57]|S9\.[57]\.[0-9]|F10\.
 
 ## Exit criteria
 
-- F7.1, F9.5, F9.7 and F10.1 are Closed and every line of their acceptance
-  holds.
+- F7.1, F9.5, F9.7, F10.1 and F18.1 are Closed and every line of their
+  acceptance holds.
 - `task validate` passes on `main`, and the release is tagged and published with
   the tarballs of every `publishable` project, per the runbook.
 - No Dependabot pull request is open against `main`, or each open one is listed
