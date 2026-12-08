@@ -1,0 +1,86 @@
+@layer rnf {
+  :host {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border: 2px dashed var(--rnf-border-strong);
+    border-radius: var(--rnf-radius-control);
+    background-color: var(--rnf-surface-0);
+    color: var(--rnf-text);
+    font-family: var(--rnf-font-ui);
+    font-size: var(--rnf-text-sm);
+    text-align: center;
+    transition:
+      background-color var(--rnf-duration-fast) var(--rnf-ease),
+      border-color var(--rnf-duration-fast) var(--rnf-ease);
+  }
+
+  :host([data-drag-over]) {
+    border-color: var(--rnf-accent);
+    background-color: var(--rnf-accent-muted);
+  }
+
+  :host([data-disabled]) {
+    opacity: 0.6;
+  }
+
+  .rnf-file-drop-input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .rnf-file-drop-button {
+    box-sizing: border-box;
+    block-size: var(--rnf-control-md);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--rnf-border-strong);
+    border-radius: var(--rnf-radius-control);
+    background-color: var(--rnf-surface-1);
+    color: var(--rnf-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .rnf-file-drop-button:hover:not(:disabled) {
+    background-color: var(--rnf-surface-2);
+  }
+
+  .rnf-file-drop-button:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+  }
+
+  .rnf-file-drop-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @media (forced-colors: active) {
+    :host {
+      border-color: CanvasText;
+    }
+
+    :host([data-drag-over]) {
+      border-color: Highlight;
+    }
+
+    .rnf-file-drop-button:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host {
+      transition: none;
+    }
+  }
+}

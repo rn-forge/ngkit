@@ -21,6 +21,7 @@ const autocompleteStory = 'components-autocomplete--default';
 const chipsStory = 'components-chipsinput--default';
 const toolbarStory = 'components-toolbar--default';
 const selectionChipStory = 'components-selectionchip--in-toolbar';
+const fileDropStory = 'components-filedrop--default';
 const tabsStory = 'components-tabs--default';
 const gridStories = [
   'components-grid--default',
@@ -252,6 +253,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('axe reports no violation in the selection chip', async ({ page }) => {
       await open(page, selectionChipStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the file drop', async ({ page }) => {
+      await open(page, fileDropStory);
       const { violations } = await new AxeBuilder({ page })
         .include('#storybook-root')
         .withTags(['wcag2a', 'wcag2aa'])

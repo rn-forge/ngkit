@@ -94,3 +94,8 @@ export {
   type RnfGridConfig,
   type RnfGridLabels,
 } from './lib/grid/grid.config';
+export {
+  RnfFileDrop,
+  type RnfFileRejection,
+  type RnfFileRejectionReason,
+} from './lib/file-drop/file-drop.component';

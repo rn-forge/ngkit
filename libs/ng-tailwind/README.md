@@ -459,6 +459,38 @@ import { RnfSelectionChip } from '@rn-forge/ng-tailwind';
 | `clearLabel` | required; accessible name of the clear button |  |
 | `cleared` (output) | emits when the clear button is pressed |  |
 
+### FileDrop
+
+A drop target and file picker. `rnf-file-drop` checks each file's type, then its
+size, and emits `fileAccepted` or `fileRejected` (with reason `'type'` or
+`'size'`) for each file on its own. It emits files only: no upload or preview.
+
+```ts
+import { RnfFileDrop } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-file-drop
+  accept="image/*,.pdf"
+  [maxSize]="1048576"
+  label="Drop an image here"
+  buttonLabel="Choose file"
+  (fileAccepted)="add($event)"
+  (fileRejected)="show($event.reason)" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `accept` | the native `accept` syntax: MIME types, `type/*`, `.ext`; empty accepts any | `''` |
+| `maxSize` | largest size in bytes; `null` for no limit | `null` |
+| `label` | required; the zone's prompt |  |
+| `buttonLabel` | required; the choose button's text |  |
+| `disabled` | disables the zone and the button | `false` |
+| `fileAccepted` (output) | emits each file that passes both checks |  |
+| `fileRejected` (output) | emits `{ file, reason }` for each file that fails |  |
+
+The host carries `data-drag-over` while a drag is over it.
+
 ### Tabs
 
 Tabs on `@angular/aria`'s tabs. `selected` is the value of the active tab, so an
