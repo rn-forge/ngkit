@@ -23,9 +23,9 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.2 — Feedback: badges, states, skeleton, progress and toast](F9.2-feedback.md) | Closed | release-6 | 5 Closed |
 | [F9.3 — Form controls](F9.3-form-controls.md) | Closed | release-6 | 4 Closed |
 | [F9.4 — Toolbar, selection chip and tabs](F9.4-toolbar-selection-and-tabs.md) | Closed | release-6 | 3 Closed |
-| [F9.5 — ThemeToggle](F9.5-theme-toggle.md) | New | deferred | 1 New |
+| [F9.5 — ThemeToggle](F9.5-theme-toggle.md) | New | release-7 | 1 New |
 | [F9.6 — Command palette](F9.6-command-palette.md) | Closed | release-6 | 1 Closed |
-| [F9.7 — File drop zone](F9.7-file-drop.md) | New | deferred | 1 New |
+| [F9.7 — File drop zone](F9.7-file-drop.md) | New | release-7 | 1 New |
 | [F9.8 — Command registry](F9.8-command-registry.md) | Closed | release-6 | 2 Closed |
 
 <!-- END derived features -->

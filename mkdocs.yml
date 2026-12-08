@@ -111,6 +111,7 @@ nav:
               - F6.2 — `keepPrevious`: specs/epics/E6-asynchronous-resource/F6.2-keep-previous.md
           - E7 — Theme controller:
               - specs/epics/E7-theme-controller/index.md
+              - F7.1 — Colour-mode service: specs/epics/E7-theme-controller/F7.1-color-mode-service.md
           - E8 — `@rn-forge/ng-tailwind` package:
               - specs/epics/E8-tailwind-package/index.md
               - F8.1 — The package and its release wiring: specs/epics/E8-tailwind-package/F8.1-package.md

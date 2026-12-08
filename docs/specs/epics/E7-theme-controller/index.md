@@ -3,8 +3,6 @@
 |  |  |
 | -- | -- |
 | **State** | New |
-| **Tags** | deferred |
-| **Entry criteria** | the owner schedules it |
 
 It depends on E1 (done) and E3 (done), which supplies `RNF_BROWSER_STORAGE`.
 
@@ -16,6 +14,14 @@ that CSS reads. It serves any presentation package, and it removes the coupling
 that makes `rnf-color-mode` pull in the auth UI.
 
 [Back to the board](../../index.md)
+
+<!-- BEGIN derived features -->
+
+| Feature | State | Iteration | Stories |
+| -- | -- | -- | -- |
+| [F7.1 — Colour-mode service](F7.1-color-mode-service.md) | New | release-7 | 2 New |
+
+<!-- END derived features -->
 
 ## Design
 
@@ -42,7 +48,10 @@ One shared service and API, not both a `ThemeService` and a `ColorModeService`.
   theme flash.
 - **Out of scope.** No app fonts, brand CSS or logos.
 
-### Acceptance (when promoted to a feature)
+### Acceptance
+
+Promoted to [F7.1](F7.1-color-mode-service.md), whose Design settles the
+questions this section left open.
 
 - Initialization stamps the attribute.
 - The service constructs under SSR.
@@ -64,7 +73,7 @@ document element. It shaped these requirements, which apply to this design:
   class is what lets one service drive Bootstrap (`data-bs-theme`) and a
   Material app (a `dark` class plus `color-scheme`). The surveyed design
   defaulted `storageKey` to `'colorMode'`; this design has the app supply it
-  instead. Settle which when the epic is elaborated.
+  instead. F7.1 keeps a neutral default the app may override.
 - **Signals.** `mode` (as chosen) and `resolved` (`light` or `dark`, with
   `system` resolved against `prefers-color-scheme`), plus `set` and `toggle`.
   `toggle` switches between light and dark and resolves `system` first. The
@@ -93,9 +102,3 @@ becomes a thin adapter over the service or is removed. The component's public
 API (the `mode` input and the `colorMode` config key) and its Storybook stories
 stay unchanged, and the existing `ng-bootstrap` color-mode tests stay green
 after the decoupling.
-
-## Open questions
-
-- Settle the service's name (one service, not a `ThemeService` and a
-  `ColorModeService`).
-- Whether to accept an `auto` spelling for `system` at the boundary.

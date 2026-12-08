@@ -1,0 +1,69 @@
+# Release 7 — Colour mode and file drop
+
+|  |  |
+| -- | -- |
+| **Status** | planned |
+
+[Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
+
+Release 7 carries [E7](../../specs/epics/E7-theme-controller/index.md), the
+headless colour-mode controller in `@rn-forge/ng/core`, with `rnf-color-mode` in
+`@rn-forge/ng-bootstrap/shell` rebuilt on it, the auth user settings becoming an
+optional sync. It also carries two E9 families for `ng-tailwind`: the
+[theme toggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md)
+and the
+[file drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md).
+
+## Entry criteria
+
+[Release 6](../release-6/index.md) has shipped as `v0.7.0` (2026-12-07), and the
+owner approves.
+
+## Scope
+
+<!-- BEGIN derived scope -->
+
+| Feature | Epic | State |
+| -- | -- | -- |
+| [F7.1 — Colour-mode service](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md) | E7 | New |
+| [F9.5 — ThemeToggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md) | E9 | New |
+| [F9.7 — File drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md) | E9 | New |
+
+<!-- END derived scope -->
+
+## Decisions
+
+- E7, F9.5 and F9.7 are scheduled into Release 7 (owner decision, 2026-12-07).
+  E7 becomes one feature,
+  [F7.1](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md);
+  its open questions are settled in F7.1's Design.
+
+## Breaking changes
+
+None expected: the colour-mode service, the theme toggle and the file drop zone
+are additive, and `rnf-color-mode` keeps its public API and still stamps
+`data-bs-theme`.
+
+## Progress
+
+Planned 2026-12-07 on `feature/release-7`. S7.1.1 and S9.7.1 run first, in
+parallel; S7.1.2 and S9.5.1 follow S7.1.1.
+
+## Commits
+
+```console
+$ git log --oneline -E --grep 'F7\.1|S7\.1\.[0-9]|F9\.[57]|S9\.[57]\.[0-9]'
+```
+
+## Exit criteria
+
+- F7.1, F9.5 and F9.7 are Closed and every line of their acceptance holds.
+- `task validate` passes on `main`, and the release is tagged and published with
+  the tarballs of every `publishable` project, per the runbook.
+- No Dependabot pull request is open against `main`, or each open one is listed
+  here as deferred, with its reason.
+
+## Shipped
+
+| Deliverable | Version | Tag | Commit | Verification |
+| -- | -- | -- | -- | -- |
