@@ -69,6 +69,25 @@ const lastVisit = storage.tryGetJSON('lastVisit', { validate: isVisitRecord, fal
 A test injector without an application root (e.g. `Injector.create`) must
 provide `RNF_BROWSER_STORAGE` explicitly — see `tools/consumer/ng-smoke.mjs`.
 
+## Colour mode
+
+`provideRnForgeColorMode(config?)` (`@rn-forge/ng/core`) creates
+`ColorModeService` at startup. The service holds the chosen mode (`system`,
+`light` or `dark`) as a signal, stores `light`/`dark` under the storage key
+(`system` removes it), and writes the resolved mode to `<html>`. It does nothing
+to `document` under SSR.
+
+```ts
+provideRnForgeColorMode({ storageKey: 'my-app.theme', attribute: 'data-bs-theme' });
+```
+
+Defaults: `storageKey: 'rnf-color-mode'`, `attribute: 'data-color-mode'`,
+`darkClass: null`, `setColorScheme: true`. Use `set()`, `cycle()` and `toggle()`
+to change the mode; `mode()` and `resolved()` are signals.
+
+To avoid a flash before bootstrap, put the output of `colorModeScript(config)`
+(same config) in an inline `<script>` in `index.html`'s `<head>`.
+
 ## Running unit tests
 
 Run `pnpm exec nx test ng` to execute the unit tests.

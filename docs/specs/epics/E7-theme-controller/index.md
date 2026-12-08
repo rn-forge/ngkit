@@ -2,7 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-07 |
 
 It depends on E1 (done) and E3 (done), which supplies `RNF_BROWSER_STORAGE`.
 
@@ -19,7 +20,7 @@ that makes `rnf-color-mode` pull in the auth UI.
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F7.1 — Colour-mode service](F7.1-color-mode-service.md) | New | release-7 | 2 New |
+| [F7.1 — Colour-mode service](F7.1-color-mode-service.md) | Active | release-7 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 

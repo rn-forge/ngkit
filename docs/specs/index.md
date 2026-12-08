@@ -34,7 +34,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 7 — Colour mode and file drop](../releases/release-7/index.md) | planned | 3 New |
+| [Release 7 — Colour mode and file drop](../releases/release-7/index.md) | in progress | 1 Active · 2 New |
 | [Release 6 — Presentation primitives and data grid](../releases/release-6/index.md) | shipped (2026-12-07) | 11 Closed |
 | [Release 5](../releases/release-5/index.md) | shipped (2026-11-20) | 9 Closed |
 | [Release 4](../releases/release-4/index.md) | shipped (2026-11-18) | 4 Closed |

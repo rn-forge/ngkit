@@ -21,7 +21,7 @@ Jump to:
 | [E4 — Standard resource screen](E4-standard-resource-screen/index.md) | Closed | 3 Closed | release-1, release-2 |
 | [E5 — Session client auth](E5-session-client-auth/index.md) | Active | 1 New · 4 Closed | release-3, release-4 |
 | [E6 — Asynchronous resource](E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
-| [E7 — Theme controller](E7-theme-controller/index.md) | New | 1 New | release-7 |
+| [E7 — Theme controller](E7-theme-controller/index.md) | Active | 1 Active | release-7 |
 | [E8 — `@rn-forge/ng-tailwind` package](E8-tailwind-package/index.md) | Closed | 4 Closed | release-2 |
 | [E9 — Presentation primitives](E9-presentation-primitives/index.md) | Active | 2 New · 6 Closed | release-6, release-7 |
 | [E10 — Connected menu](E10-connected-menu/index.md) | New (deferred) | — | — |
