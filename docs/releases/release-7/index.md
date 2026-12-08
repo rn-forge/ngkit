@@ -26,7 +26,7 @@ owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F7.1 — Colour-mode service](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md) | E7 | Active |
+| [F7.1 — Colour-mode service](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md) | E7 | Closed |
 | [F9.5 — ThemeToggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md) | E9 | New |
 | [F9.7 — File drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md) | E9 | Closed |
 
@@ -47,8 +47,8 @@ are additive, and `rnf-color-mode` keeps its public API and still stamps
 
 ## Progress
 
-Started 2026-12-07 on `feature/release-7`. S7.1.1 and S9.7.1 (closing F9.7)
-closed 2026-12-07; S7.1.2 and S9.5.1 follow.
+Started 2026-12-07 on `feature/release-7`. S7.1.1, S9.7.1 (closing F9.7) and
+S7.1.2 (closing F7.1 and E7) closed 2026-12-07; S9.5.1 follows.
 
 ## Commits
 

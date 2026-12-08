@@ -1,7 +1,7 @@
 // external imports
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable } from '@angular/core';
-import { isDebugMode } from '@rn-forge/ng/core';
+import { effect, inject, Injectable } from '@angular/core';
+import { ColorModeService, isDebugMode } from '@rn-forge/ng/core';
 
 // internal imports
 import { RN_FORGE_BOOTSTRAP_CONFIG_TOKEN } from './bootstrap.config';
@@ -15,6 +15,14 @@ const THEME_CSS_LINK_ID = 'themeCssLink';
 export class StyleHelper {
   private readonly document = inject(DOCUMENT);
   private readonly config = inject(RN_FORGE_BOOTSTRAP_CONFIG_TOKEN);
+  private readonly colorModeService = inject(ColorModeService);
+
+  constructor() {
+    effect(() => {
+      this.document.documentElement.dataset['bsTheme'] =
+        this.colorModeService.resolved();
+    });
+  }
 
   private get themePath(): string {
     return (
@@ -55,13 +63,12 @@ export class StyleHelper {
   }
 
   setColorMode(colorMode: string) {
-    const effective =
-      colorMode === 'auto' &&
-      this.document.defaultView?.matchMedia('(prefers-color-scheme: dark)')
-        .matches
-        ? 'dark'
-        : colorMode;
-    this.document.documentElement.dataset['bsTheme'] = effective;
+    if (!['light', 'dark', 'auto', 'system'].includes(colorMode)) return;
+    this.colorModeService.set(
+      colorMode as 'light' | 'dark' | 'auto' | 'system',
+    );
+    this.document.documentElement.dataset['bsTheme'] =
+      this.colorModeService.resolved();
   }
 
   toggleColorMode(colorMode: string): string {

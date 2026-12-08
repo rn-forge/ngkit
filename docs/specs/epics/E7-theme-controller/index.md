@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-07 |
+| **Closed Date** | 2026-12-07 |
 
 It depends on E1 (done) and E3 (done), which supplies `RNF_BROWSER_STORAGE`.
 
@@ -20,7 +21,7 @@ that makes `rnf-color-mode` pull in the auth UI.
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F7.1 — Colour-mode service](F7.1-color-mode-service.md) | Active | release-7 | 1 New · 1 Closed |
+| [F7.1 — Colour-mode service](F7.1-color-mode-service.md) | Closed | release-7 | 2 Closed |
 
 <!-- END derived features -->
 
@@ -52,7 +53,8 @@ One shared service and API, not both a `ThemeService` and a `ColorModeService`.
 ### Acceptance
 
 Promoted to [F7.1](F7.1-color-mode-service.md), whose Design settles the
-questions this section left open.
+questions this section left open. F7.1's acceptance ran 2026-12-07: the `ng` and
+`ng-bootstrap` test suites passed, and `task validate` exited 0.
 
 - Initialization stamps the attribute.
 - The service constructs under SSR.
