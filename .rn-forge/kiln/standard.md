@@ -13,7 +13,7 @@ is a kiln ADR; this file states the rule.
 - **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
   site build inside `task validate`.
 - **CI:** GitHub Actions, Sonar on, release on a push to the default branch,
-  tagged `v<version>`.
+  tagged `v<version>`, release to npm by trusted publishing.
 
 ## 1. One entrypoint
 
@@ -59,9 +59,10 @@ developer has no reason to call it:
 | `task ci:docs:site` | CI only: Build Compodoc and Storybook and assemble them under the MkDocs site in .docs-site. |
 | `task ci:internal-ranges` | CI only: Check that members depend on each other by workspace:^ or workspace:~, or also workspace:\* in a fixed release group. |
 | `task ci:release:author` | CI only: Set the git author to the github-actions bot. |
-| `task ci:release:finalize` | CI only: Publish the draft GitHub Release for TAG. |
+| `task ci:release:finalize` | CI only: Publish the draft GitHub Release for TAG, once npm has the version. |
 | `task ci:release:github` | CI only: Create the GitHub Release for TAG as a draft, from the tarballs and kiln-devops notes. |
 | `task ci:release:latest` | CI only: Move the rolling latest release to TAG. |
+| `task ci:release:publish` | CI only: Publish to npm under DIST_TAG; FIRST_RELEASE_FLAG holds the flag, or nothing. |
 | `task ci:release:push` | CI only: Push the tag TAG, and nothing else. |
 | `task ci:release:sbom` | CI only: Write a CycloneDX SBOM beside each released package's tarball in dist/tarballs. |
 | `task ci:release:state` | CI only: Write tag, mode=new\|resume\|released, first-release and dist-tag for the version in the pull request to $GITHUB_OUTPUT. |
@@ -319,11 +320,12 @@ closes. Then run `task version -- <patch|minor|major|x.y.z>`
 version's heading and stops before any bump when the section is missing or
 empty; commit the changed `package.json` files and `CHANGELOG.md`, and merge.
 `task version` with no argument prints the version. On the push to the default
-branch, `release` tags `v<version>`, creates the GitHub Release with the
-tarballs and publishes it; it does not publish to npm. Each released package's
-GitHub Release carries its tarball and a CycloneDX SBOM, both attested before
-anything is published. CI never commits. A version whose GitHub Release is
-published is skipped.
+branch, `release` tags `v<version>`, publishes to npm under the dist-tag the
+version names (`latest` for `x.y.z`, the prerelease identifier for
+`x.y.z-<id>.<n>`), and publishes the GitHub Release last. Each released
+package's GitHub Release carries its tarball and a CycloneDX SBOM, both attested
+before anything is published. CI never commits. A version whose GitHub Release
+is published is skipped.
 
 **For a publishable library's consumer check.** Add `"verify-consumer": {}` to
 its `project.json`, which takes its command from `targetDefaults`, and declare
@@ -364,6 +366,11 @@ per project: `verify-consumer` (a check that runs against the packed tarballs;
   Install it on the repository and make it an `Always` bypass actor on any
   ruleset that blocks direct pushes. Use no deploy key or personal access
   token.
+- npm trusted publishing: create a GitHub environment `npm` with deployment
+  branch `main`, and on npmjs.com add a trusted publisher to each package
+  naming this repository, the workflow `ci.yml` (npm checks the calling
+  workflow, not `_release.yml`) and the environment `npm`. No npm token is
+  stored.
 
 **Action pins.** The `uses:` SHAs in generated files are kiln's. They move when
 kiln's `core/pins.toml` changes and the repository moves `[kiln] ref` and runs

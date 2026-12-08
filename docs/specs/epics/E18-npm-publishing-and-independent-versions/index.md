@@ -16,7 +16,7 @@ caret ranges so that this move does not change their form.
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F18.1 — npm publishing](F18.1-npm-publishing.md) | Active | release-7 | 1 New |
+| [F18.1 — npm publishing](F18.1-npm-publishing.md) | Closed | release-7 | 1 Closed |
 
 <!-- END derived features -->
 

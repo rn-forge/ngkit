@@ -36,14 +36,16 @@ runs only on a push to `main`, after `checks-ok`, and never commits. In order:
    `GITHUB_TOKEN` cannot bypass it.
 1. `ci:release:github` creates the GitHub Release for the tag as a draft, with
    the tarballs and the `CHANGELOG.md` section as notes.
-1. `ci:release:finalize` publishes the draft, so a published release is a
-   finished one.
+1. `ci:release:publish` publishes every publishable project to npm by Trusted
+   Publishing (OIDC, `npm` environment, provenance, no token); nx skips a
+   version npm already has.
+1. `ci:release:finalize` publishes the draft once npm has the version, so a
+   published release is a finished one.
 1. `ci:release:latest` moves the rolling `latest` release to the tag.
 
-No step publishes to npm: npm is disabled, and the per-project
-`nx-release-publish` targets stay `dryRun: true`. A publish step would be a
-change to the generated release workflow; recorded in
-[Tooling gaps](../guides/development.md#tooling-gaps).
+The publish runs in the `npm` GitHub environment, which is limited to `main`. A
+package's first publish and trusted publisher are manual; see
+[npm publishing](../runbooks/releasing-repo.md#npm-publishing).
 
 **Modes.** A version counts as shipped when its GitHub Release is published (not
 a draft).
@@ -239,8 +241,9 @@ workspace fixture.
 `tools/consumer/ng-bootstrap-app.mjs` builds a real application from the packed
 `ng-bootstrap` and `ng` tarballs with `ng build` (AOT, `strictTemplates`, no
 `paths`): the theme, a root section, a form and a CRUD table over an in-memory
-interceptor. Because `ng` is on no registry, each cell lists the packed `ng`
-tarball as `@rn-forge/ng: file:../../../tarballs/rn-forge-ng-<version>.tgz`
+interceptor. Because the cells verify a version before it is on npm, each cell
+lists the packed `ng` tarball as
+`@rn-forge/ng: file:../../../tarballs/rn-forge-ng-<version>.tgz`
 (`verify-consumer` depends on `^pack` for it; a version bump edits the four
 strings, see the [release runbook](../runbooks/releasing.md)). The library
 imports `jquery` statically, so the cells preload `global-jsdom/register`

@@ -48,8 +48,7 @@
     "verify-dist": {},
     "nx-release-publish": {
       "options": {
-        "packageRoot": "dist/{projectRoot}",
-        "dryRun": true
+        "packageRoot": "dist/{projectRoot}"
       }
     },
     "test": {

@@ -34,7 +34,7 @@
     },
     ".github/workflows/_release.yml": {
       "begin_marker": null,
-      "content_hash": "678ceb941c6a8653d0419cdcc91646b91970f55b175a1ee979943e6cd86c993a",
+      "content_hash": "b8c3d027673c5524266603eef8427b2f41d08f9af199696e11c9867146d35a9f",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -66,7 +66,7 @@
     },
     ".github/workflows/ci.yml": {
       "begin_marker": null,
-      "content_hash": "408610a3a875193d5d8b5299a3dd26727f8b9e8af0d59e98364018afdab62a0c",
+      "content_hash": "2fabe86266b132b892d5ef0e6afcf3d56c3b93cfc595116a93defc3ff9d53250",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -114,7 +114,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "c36d6a1393dc05f200d0d93f06ca31ca46ec5fac958f5e02033345bba1601413",
+      "content_hash": "09d1b409bb2b3a7ae82eb37d77fe9b74a4447dca09831c99038b58625141d753",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -298,7 +298,7 @@
     },
     "docs/runbooks/releasing.md": {
       "begin_marker": null,
-      "content_hash": "94846a7d202977bcf8e59c752963382fae81f0c64e6469e15aa692e3ab46c05f",
+      "content_hash": "0b68ee3f83e51421beaffdec77d468653e52751ccbd9fb3f11eecea985418046",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -362,7 +362,7 @@
     },
     "tasks/ci.yml": {
       "begin_marker": null,
-      "content_hash": "101f6494caf7a7fb5f985c87c1f9a444ca725b5d4209a865874797081efe4d8c",
+      "content_hash": "ca04add118849739c69388df178009ae253ffdd86c15698a3a18f544713330b6",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -426,7 +426,7 @@
     }
   },
   "metadata": {
-    "config_hash": "e13a3f5d014ec92c9309f37afa3882cd096374a242d37f1950e4e9c8ef91774c",
+    "config_hash": "480fd8d91f2489d3510145f4a9e4f86756f6e3d0ec0c8305f8a082d2a38a9756",
     "config_provenance": {
       "ci.doctor_full": {
         "layer": "defaults",

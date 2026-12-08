@@ -35,37 +35,37 @@ None yet.
 
 ## Setup that is specific to this repository
 
-### Re-enabling npm
+### npm publishing
 
-npm publishing is disabled by the hardcoded `dryRun: true` on every library's
-`nx-release-publish` target, and the generated release has no publish step.
-Re-enabling it means adding one to the release workflow (tooling gap, owner
-kiln; [Tooling gaps](../guides/development.md#tooling-gaps)), removing that
-`dryRun`, and setting up npm Trusted Publishing (GitHub Actions OIDC, no
-long-lived token) per package on npmjs.com.
+Each release publishes every publishable library to npm by Trusted Publishing
+(GitHub Actions OIDC, no long-lived token), after the draft GitHub Release is
+created and before it is published ([ADR-0003](../adr/ADR-0003.md)). Two owner
+steps are manual.
 
 #### Bootstrap the first publish
 
 npm's Trusted Publisher feature requires a package to already exist on the
-registry before it can be configured, so the very first publish of each package
-needs a credential other than OIDC. The generated release passes no npm token
-and is not edited here, so a maintainer publishes once from their machine,
-logged in to npm, with `pnpm exec nx release publish --first-release` after
-removing the `dryRun`. No verb covers it; tooling gap, owner kiln.
+registry before it can be configured, so the first publish of each package needs
+a credential other than OIDC. After `npm login`, publish each packed tarball
+once from your machine, in order `ng`, then the others:
+
+```sh
+npm publish dist/tarballs/rn-forge-ng-<version>.tgz --access public
+```
 
 #### Configure npm Trusted Publishing
 
 On npmjs.com, for **each** published package: Package Settings → Trusted
 Publisher → GitHub Actions, with repository `rn-forge/ngkit`, workflow `ci.yml`
-and no environment. The release runs as a reusable workflow (`_release.yml`)
-called from `ci.yml`, and the OIDC token names the calling workflow; the
-`release` job in `ci.yml` and the job in `_release.yml` both grant
-`id-token: write`.
+and environment `npm`. Create the GitHub environment `npm` and limit it to
+`main`. The release runs as a reusable workflow (`_release.yml`) called from
+`ci.yml`, and the OIDC token names the calling workflow; the `release` job in
+`ci.yml` and the job in `_release.yml` both grant `id-token: write`.
 
-After this, that permission is all publishing needs; no npm token in CI ever
-again. Provenance attestations are generated automatically. Optionally, once it
-works, set each package to require 2FA or automation-only publishing and
-disallow classic token publishing.
+After this, that permission is all publishing needs; no npm token in CI.
+Provenance attestations are generated automatically. Optionally, once it works,
+set each package to require 2FA or automation-only publishing and disallow
+classic token publishing.
 
 Open: an internal registry instead of vendored tarballs (a `.verdaccio` config
 exists).

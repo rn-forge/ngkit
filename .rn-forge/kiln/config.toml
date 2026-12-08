@@ -95,7 +95,7 @@ sonar = true
 # `kiln apply`.
 # One of: "tag-exists", "pypi", "nx-dispatch", "none".
 # Default: `tag-exists`; `nx-dispatch` for `node-lib`.
-# release = "nx-dispatch"
+release = "npm"
 
 # When CI runs `kiln doctor --full`: on pushes to the default branch and on
 # dispatch, or on every run. Changing it rewrites the validate job in

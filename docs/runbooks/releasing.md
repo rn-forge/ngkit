@@ -52,6 +52,7 @@ version. Never delete or move a published tag.
 - Set the variable `RELEASE_APP_CLIENT_ID` and the secret
   `RELEASE_APP_PRIVATE_KEY`.
 - Make the app a bypass actor on the tag ruleset.
+- Add an npm trusted publisher for each package: workflow `ci.yml`.
 
 ## After the release
 

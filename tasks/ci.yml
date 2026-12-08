@@ -267,8 +267,13 @@ tasks:
         {{.DEVOPS}} notes CHANGELOG.md "${tag#v}" > "$RUNNER_TEMP/notes.md"
         gh release create "$tag" dist/tarballs/*.tgz dist/tarballs/*.cdx.json --verify-tag --title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --draft
 
+  release:publish:
+    desc: "CI only: Publish to npm under DIST_TAG; FIRST_RELEASE_FLAG holds the flag, or nothing."
+    cmds:
+      - pnpm exec nx release publish --tag="$DIST_TAG" --excludeTaskDependencies $FIRST_RELEASE_FLAG
+
   release:finalize:
-    desc: "CI only: Publish the draft GitHub Release for TAG."
+    desc: "CI only: Publish the draft GitHub Release for TAG, once npm has the version."
     cmds:
       - gh release edit "$TAG" --draft=false
 

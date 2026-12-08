@@ -114,7 +114,6 @@ describe('create-library', () => {
       expect(project.targets?.['verify-dist']).toBeDefined();
       expect(project.targets?.['nx-release-publish']?.options).toEqual({
         packageRoot: 'dist/{projectRoot}',
-        dryRun: true,
       });
     });
 

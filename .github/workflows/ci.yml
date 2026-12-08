@@ -218,7 +218,7 @@ jobs:
     permissions:
       contents: write # create GitHub Releases
       attestations: write # attest the tarballs and SBOMs
-      id-token: write # attest build provenance
+      id-token: write # npm OIDC trusted publishing and attest build provenance
     uses: ./.github/workflows/_release.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
     secrets:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

@@ -37,7 +37,7 @@ Jump to:
 | [E15 — Server-sent event stream](E15-event-stream/index.md) | Closed | 1 Closed | release-2 |
 | [E16 — Key invalidation for `httpResource`](E16-resource-invalidation/index.md) | Closed | 1 Closed | release-2 |
 | [E17 — kiln adoption](E17-kiln-adoption/index.md) | Closed | 4 Closed · 1 Removed | release-3 |
-| [E18 — npm publishing and independent versions](E18-npm-publishing-and-independent-versions/index.md) | Active | 1 Active | release-7 |
+| [E18 — npm publishing and independent versions](E18-npm-publishing-and-independent-versions/index.md) | Active | 1 Closed | release-7 |
 | [E19 — ngkit simplification](E19-ngkit-simplification/index.md) | Closed | 8 Closed | release-5 |
 | [E20 — Virtual data grid](E20-data-grid/index.md) | Closed | 5 Closed | release-6 |
 

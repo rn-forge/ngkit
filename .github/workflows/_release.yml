@@ -22,13 +22,14 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: npm
     concurrency:
       group: release
       cancel-in-progress: false # never cancel a running release
     permissions:
       contents: write # create GitHub Releases
       attestations: write # attest the tarballs and SBOMs
-      id-token: write # attest build provenance
+      id-token: write # npm OIDC trusted publishing and attest build provenance
     # The tag this run published; empty when the version was already released.
     outputs:
       tag: ${{ steps.state.outputs.mode != 'released' && steps.state.outputs.tag || '' }}
@@ -49,9 +50,11 @@ jobs:
           filter: tree:0
           persist-credentials: true # the tag is pushed with this token
 
+      # npm >= 11.5.1 is required for OIDC publishing (Node version from .nvmrc)
       - uses: ./.github/actions/setup # zizmor: ignore[self-repository] actionlint rejects the $/ form
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          registry-url: 'https://registry.npmjs.org'
 
       # A version counts as shipped only when its GitHub Release is published.
       - name: Detect release state
@@ -96,13 +99,22 @@ jobs:
         env:
           TAG: ${{ steps.state.outputs.tag }}
 
-      # A draft until every step before it has passed, so a published release is a finished one.
+      # A draft until npm has the version, so a published release is a finished one.
       - name: Create the draft GitHub Release
         if: ${{ steps.state.outputs.mode != 'released' }}
         run: task ci:release:github
         env:
           TAG: ${{ steps.state.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
+
+      # --excludeTaskDependencies to not invalidate cache and use the dist/ the
+      # verify step built. nx skips a version npm already has.
+      - name: Publish
+        if: ${{ steps.state.outputs.mode != 'released' }}
+        run: task ci:release:publish
+        env:
+          DIST_TAG: ${{ steps.state.outputs.dist-tag }}
+          FIRST_RELEASE_FLAG: ${{ steps.state.outputs.first-release == 'true' && '--first-release' || '' }}
 
       - name: Publish the GitHub Release
         if: ${{ steps.state.outputs.mode != 'released' }}
