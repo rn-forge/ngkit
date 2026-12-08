@@ -99,3 +99,4 @@ export {
   type RnfFileRejection,
   type RnfFileRejectionReason,
 } from './lib/file-drop/file-drop.component';
+export { RnfThemeToggle } from './lib/theme-toggle/theme-toggle.component';

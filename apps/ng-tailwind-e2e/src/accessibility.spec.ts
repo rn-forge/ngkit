@@ -22,6 +22,7 @@ const chipsStory = 'components-chipsinput--default';
 const toolbarStory = 'components-toolbar--default';
 const selectionChipStory = 'components-selectionchip--in-toolbar';
 const fileDropStory = 'components-filedrop--default';
+const themeToggleStory = 'components-themetoggle--default';
 const tabsStory = 'components-tabs--default';
 const gridStories = [
   'components-grid--default',
@@ -262,6 +263,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('axe reports no violation in the file drop', async ({ page }) => {
       await open(page, fileDropStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the theme toggle', async ({ page }) => {
+      await open(page, themeToggleStory);
       const { violations } = await new AxeBuilder({ page })
         .include('#storybook-root')
         .withTags(['wcag2a', 'wcag2aa'])

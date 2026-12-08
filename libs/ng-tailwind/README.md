@@ -491,6 +491,35 @@ import { RnfFileDrop } from '@rn-forge/ng-tailwind';
 
 The host carries `data-drag-over` while a drag is over it.
 
+### ThemeToggle
+
+A controlled light, dark and system switch. `rnf-theme-toggle` reports the
+user's choice and changes nothing itself; the application feeds `mode` back. It
+injects nothing from `@rn-forge/ng`.
+
+```ts
+import { RnfThemeToggle } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-theme-toggle
+  [mode]="colorMode.mode()"
+  (modeChange)="colorMode.set($event)"
+  label="Colour scheme"
+  lightLabel="Light"
+  darkLabel="Dark"
+  systemLabel="System" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `mode` | required; `'system'`, `'light'` or `'dark'`; the matching button is pressed |  |
+| `label` | required; accessible name of the group |  |
+| `lightLabel` | required; text of the light button |  |
+| `darkLabel` | required; text of the dark button |  |
+| `systemLabel` | required; text of the system button |  |
+| `modeChange` (output) | emits the mode the user picks; nothing for the pressed button |  |
+
 ### Tabs
 
 Tabs on `@angular/aria`'s tabs. `selected` is the value of the active tab, so an
