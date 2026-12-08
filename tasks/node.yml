@@ -54,9 +54,12 @@ tasks:
   test:
     desc: Test the frontend workspace with Nx.
     internal: true
+    # From Node 25, Node's own Web Storage defines an undefined `localStorage`
+    # that hides jsdom's in Vitest. Remove once jsdom or Vitest handle it.
     cmds:
-      - pnpm nx run-many -t test
-
+      - |
+        export NODE_OPTIONS="--no-experimental-webstorage${NODE_OPTIONS:+ $NODE_OPTIONS}"
+        pnpm nx run-many -t test
   build:
     desc: Build the frontend workspace with Nx.
     internal: true
@@ -70,7 +73,7 @@ tasks:
       - pnpm nx run-many -t build
 
   version:
-    desc: Print the publishable projects' version, or bump it, write its CHANGELOG.md section and format it (pass -- patch|minor|major|x.y.z); the root version task runs it.
+    desc: Print the publishable projects' version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z); the root version task runs it.
     internal: true
     silent: true
     cmds:
@@ -103,10 +106,10 @@ tasks:
           '
         }
         if [ -n "{{.CLI_ARGS}}" ]; then
+          {{.DEVOPS}} notes CHANGELOG.md Unreleased > /dev/null || exit 1
           pnpm exec nx release version {{.CLI_ARGS}} --git-commit=false --git-tag=false --stage-changes=false
           version="$(read_version)" || exit 1
-          first=""; [ -z "$(git tag --list 'v*')" ] && first=" --first-release"
-          pnpm exec nx release changelog "$version" --git-commit=false --git-tag=false --stage-changes=false$first
+          {{.DEVOPS}} changelog CHANGELOG.md "$version" || exit 1
         else
           read_version
         fi
