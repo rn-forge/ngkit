@@ -57,8 +57,8 @@ stamps `data-bs-theme`.
 Started 2026-12-07 on `feature/release-7`. S7.1.1, S9.7.1 (closing F9.7) and
 S7.1.2 (closing F7.1 and E7) and S9.5.1 (closing F9.5 and E9) closed 2026-12-07.
 E10 was added the same day; S10.1.1 closed 2026-12-08, closing F10.1 and E10.
-F18.1 joined 2026-12-08; S18.1.1 closed the same day, closing F18.1. Next: the
-release cut and the pull request.
+F18.1 joined 2026-12-08; S18.1.1 closed the same day, closing F18.1. The release
+was cut as `v0.8.0` (`task version -- minor` on `feature/release-7`).
 
 ## Commits
 

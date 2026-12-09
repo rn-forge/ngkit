@@ -1,3 +1,36 @@
+## [Unreleased]
+
+## 0.8.0 (2026-12-09)
+
+Release 7 adds a headless colour-mode service to `@rn-forge/ng` (E7), a theme
+toggle, a file drop zone and a dropdown menu to `@rn-forge/ng-tailwind` (F9.5,
+F9.7, E10), and is the first release published to npm (F18.1). Everything is
+additive.
+
+### 🚀 Features
+
+- `@rn-forge/ng/core`: colour mode. `ColorModeService` holds the `system`,
+  `light` or `dark` choice and the resolved mode, persists it and stamps it on
+  the document; `provideRnForgeColorMode` (`RNF_COLOR_MODE_CONFIG`) configures
+  it, and `colorModeScript` returns an inline script that applies the stored
+  mode before Angular starts.
+- `@rn-forge/ng-bootstrap`: `rnf-color-mode` runs on `ColorModeService`, with
+  the same public API, and still stamps `data-bs-theme`. Syncing the choice to
+  the auth user settings is now optional: it happens only when
+  `UserSettingsService` is provided.
+- `@rn-forge/ng-tailwind`: `RnfThemeToggle`, a light, dark and system toggle on
+  `ColorModeService`.
+- `@rn-forge/ng-tailwind`: `RnfFileDrop`, a drop zone and file picker that
+  reports rejected files (`RnfFileRejection`, `RnfFileRejectionReason`).
+- `@rn-forge/ng-tailwind`: a dropdown menu on CDK Menu: `RnfMenuTrigger` on any
+  button, `RnfMenu` and `RnfMenuItem`.
+
+### 📦 Distribution
+
+- The libraries are published to npm under `@rn-forge` by Trusted Publishing,
+  with provenance; install them with `pnpm add @rn-forge/ng` and so on. The
+  tarballs stay attached to each GitHub Release.
+
 ## 0.7.0 (2026-12-07)
 
 Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4,
