@@ -35,10 +35,9 @@ lifecycle = false
 [kiln]
 # A kiln release tag, `v<version>`; a branch only before kiln's first
 # release. `kiln apply` pins the dev dependency and the CI install to it.
-ref = "1b2dedf38df79dc7134acdae85c59849912b9956"
+ref = "b1cb7bc213af96cce81da496308b15502014aa54"
 
 # Settings of the repository's archetype, in one table named for it.
-track = "feature/v1"
 [archetype]
 
 # How the repo publishes its documentation.
@@ -96,7 +95,7 @@ sonar = true
 # `kiln apply`.
 # One of: "tag-exists", "pypi", "nx-dispatch", "none".
 # Default: `tag-exists`; `nx-dispatch` for `node-lib`.
-# release = "nx-dispatch"
+release = "npm"
 
 # When CI runs `kiln doctor --full`: on pushes to the default branch and on
 # dispatch, or on every run. Changing it rewrites the validate job in

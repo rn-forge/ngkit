@@ -148,7 +148,7 @@ function writeProjectSettings(
   targets['pack'] = {};
   targets['verify-dist'] = {};
   targets['nx-release-publish'] = {
-    options: { packageRoot: 'dist/{projectRoot}', dryRun: true },
+    options: { packageRoot: 'dist/{projectRoot}' },
   };
   const test = (targets['test'] ??= {});
   test.options = {

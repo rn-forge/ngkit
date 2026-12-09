@@ -1,3 +1,4 @@
+export * from './lib/core.color-mode';
 export * from './lib/core.commands';
 export * from './lib/core.components';
 export * from './lib/core.config';

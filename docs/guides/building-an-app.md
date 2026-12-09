@@ -103,9 +103,14 @@ ______________________________________________________________________
 
 ## 2. Installing it in a new app
 
-**npm publishing is currently disabled** (dry-run only). The intended channel is
-tarballs attached to GitHub Releases, including a rolling `latest` — see the
-release workflow in `.github/workflows/`.
+Install from npm:
+
+```sh
+pnpm add @rn-forge/ng @rn-forge/ng-bootstrap
+```
+
+The alternative is the tarballs attached to GitHub Releases, including a rolling
+`latest`.
 
 **Check what actually exists before writing a manifest** — do not fabricate a
 version or URL:

@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
-| **Tags** | deferred |
-| **Entry criteria** | F17.2 is merged into `main`, and kiln's findings on node-lib release are met: per-package tags and independent release, an npm release mode with provenance, and SBOM and attestation steps |
+| **State** | Active |
+| **Start Date** | 2026-12-08 |
 
 **Source:** owner decision, 2026-11-14: the libraries move from GitHub Releases
 tarballs to npm, each with its own version. Until then
@@ -15,11 +14,16 @@ caret ranges so that this move does not change their form.
 
 <!-- BEGIN derived features -->
 
+| Feature | State | Iteration | Stories |
+| -- | -- | -- | -- |
+| [F18.1 — npm publishing](F18.1-npm-publishing.md) | Closed | release-7 | 1 Closed |
+
 <!-- END derived features -->
 
-Publish `@rn-forge/ng`, `@rn-forge/ng-bootstrap` and `@rn-forge/ng-tailwind` to
-npm. This is an outline; its features and stories are written when the entry
-criteria hold.
+Publish the `@rn-forge` libraries to npm, each with its own version.
+[F18.1](F18.1-npm-publishing.md) publishes them to npm under the fixed release
+group (owner, 2026-12-08). The rest below is an outline; its features are
+written once kiln supports per-package tags and independent release.
 
 Scope, in the order it is likely to run:
 

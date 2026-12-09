@@ -118,9 +118,9 @@ pnpm nx g @rn-forge/ng-plugin:create-library my-ui --importPath=@acme/my-ui
 An existing project of the same name is refused before any change. It writes:
 
 - the `publishable` tag and `release.version.manifestRootsToUpdate` in
-  `project.json`, with `pack`, `verify-dist` and `nx-release-publish`
-  (`dryRun: true`) targets; `nx.json#release.projects` is left as it was (the
-  `publishable` tag selects the project);
+  `project.json`, with `pack`, `verify-dist` and `nx-release-publish` targets;
+  `nx.json#release.projects` is left as it was (the `publishable` tag selects
+  the project);
 - `@angular/*` entries moved into the library's `peerDependencies`;
 - `description`, `license`, `repository` (from the root `package.json`, with
   `directory`) and `publishConfig.access: "public"` in the library's

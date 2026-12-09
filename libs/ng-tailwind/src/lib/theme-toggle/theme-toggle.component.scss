@@ -1,0 +1,61 @@
+@layer rnf {
+  :host {
+    display: inline-flex;
+    border: 1px solid var(--rnf-border-strong);
+    border-radius: var(--rnf-radius-control);
+    overflow: hidden;
+  }
+
+  button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    border-inline-start: 1px solid var(--rnf-border-strong);
+    border-radius: 0;
+    background-color: var(--rnf-surface-1);
+    color: var(--rnf-text);
+    font: inherit;
+    font-size: var(--rnf-text-sm);
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  button:first-child {
+    border-inline-start: 0;
+  }
+
+  button:hover {
+    background-color: var(--rnf-surface-2);
+  }
+
+  button[aria-pressed='true'] {
+    background-color: var(--rnf-accent-muted);
+    color: var(--rnf-accent);
+    font-weight: 700;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    :host,
+    button {
+      border-color: CanvasText;
+    }
+
+    button[aria-pressed='true'] {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+  }
+}

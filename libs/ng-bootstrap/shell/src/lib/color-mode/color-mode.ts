@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 
 // internal imports
-import { GenericType } from '@rn-forge/ng/core';
+import { ColorModeService, GenericType } from '@rn-forge/ng/core';
 import { startCase } from 'lodash-es';
 import {
   ConfigOptions,
@@ -40,8 +40,12 @@ export const COLOR_MODE_ICON_MAP: GenericType<string> = {
 export class ColorMode extends ConfigurableComponent<ColorModeOptions> {
   mode: InputSignal<VIEW_MODE> = input<VIEW_MODE>('button');
 
-  private readonly userSettingsService: UserSettingsService =
-    inject(UserSettingsService);
+  private readonly colorModeService: ColorModeService =
+    inject(ColorModeService);
+  private readonly userSettingsService: UserSettingsService | null = inject(
+    UserSettingsService,
+    { optional: true },
+  );
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly styleHelper: StyleHelper = inject(StyleHelper);
   private dragging = false;
@@ -53,13 +57,20 @@ export class ColorMode extends ConfigurableComponent<ColorModeOptions> {
   override delayedAfterViewInit(): void {
     super.delayedAfterViewInit();
 
-    const stored = this.userSettingsService.currentUserSettings['colorMode'] as
+    const settings = this.userSettingsService;
+    if (!settings) {
+      const mode = this.colorModeService.mode();
+      this.setColorMode(mode === 'system' ? 'auto' : mode);
+      return;
+    }
+
+    const stored = settings.currentUserSettings['colorMode'] as
       COLOR_MODE | undefined;
     if (stored) {
       this.setColorMode(stored);
     }
 
-    const dispose = this.userSettingsService.registerChangeListener(
+    const dispose = settings.registerChangeListener(
       'colorMode',
       (colorMode: string) => {
         if (!colorMode) return;
@@ -90,7 +101,7 @@ export class ColorMode extends ConfigurableComponent<ColorModeOptions> {
   }
 
   protected updateColorMode(colorMode: COLOR_MODE) {
-    this.userSettingsService.updateSetting('colorMode', colorMode);
+    this.userSettingsService?.updateSetting('colorMode', colorMode);
     this.setColorMode(colorMode);
   }
 

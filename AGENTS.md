@@ -28,8 +28,9 @@ the procedure is [docs/runbooks/releasing.md](docs/runbooks/releasing.md).
   [docs/guides/development.md#adding-a-publishable-library](docs/guides/development.md#adding-a-publishable-library).
 - The release builds `dist/` from the tagged source: `ci:release:verify` runs
   `pack`, `verify-dist` and `verify-consumer` with task dependencies. The
-  generated release has no npm publish step. `preVersionCommand` runs only
-  under `task version`, and its `dist/` is not used downstream.
+  release then publishes to npm by Trusted Publishing before it publishes the
+  draft GitHub Release. `preVersionCommand` runs only under `task version`,
+  and its `dist/` is not used downstream.
 - Each publishable library's `release.version.manifestRootsToUpdate` is the pair
   `{projectRoot}` and
   `{ "path": "dist/{projectRoot}", "preserveLocalDependencyProtocols": false }`.
@@ -41,13 +42,15 @@ the procedure is [docs/runbooks/releasing.md](docs/runbooks/releasing.md).
 - Internal peers are declared `workspace:^` and publish as a caret range on the
   released version.
 - `workspace:*` must not reach a dist manifest.
-- npm is disabled (`dryRun: true` on every `nx-release-publish` target);
-  releases are tarballs on GitHub Releases.
+- npm publishing is on (kiln `[ci] release = "npm"`): OIDC from `ci.yml` in the
+  `npm` environment, with provenance and no token; the tarballs also stay on
+  the GitHub Release. No `nx-release-publish` target sets `dryRun`.
 - Releases run from `main` only; the older-major hotfix line is retired
   ([ADR-0003](docs/adr/ADR-0003.md#background)).
 - A new publishable library needs the same `package.json` metadata the existing
   libraries have: `description`, `license`, `repository`,
-  `publishConfig.access: "public"`.
+  `publishConfig.access: "public"`, plus a manual first publish and a trusted
+  publisher ([runbook](docs/runbooks/releasing-repo.md#npm-publishing)).
 - A library shipping non-TS assets declares their subpaths in its source
   `package.json` `exports`.
 
@@ -75,7 +78,8 @@ declare doc targets. See
 ## Repository standard (kiln)
 
 This repo is generated and checked by [kiln](https://github.com/rn-forge/kiln).
-The standard, rendered for this repo's archetype and docs profile, is
+What it is and how to set it up are in [README.md](README.md). The standard,
+rendered for this repo's archetype and docs profile, is
 [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md). Read it before
 changing anything structural.
 

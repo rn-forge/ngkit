@@ -55,7 +55,7 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
-# The nav below is derived by `kiln docs-generate` from docs/_areas.yml and
+# The nav below is derived by `task docs:generate` from docs/_areas.yml and
 # the tree — do not hand-edit between the markers; run `task docs:generate`
 # after adding a page. `task lint` fails on a stale nav.
 nav:
@@ -78,6 +78,7 @@ nav:
       - runbooks/index.md
       - Releasing: runbooks/releasing.md
       - Recovering from drift: runbooks/recovering-from-drift.md
+      - Releasing — this repository's steps: runbooks/releasing-repo.md
   - Reference:
       - reference/index.md
   - Releases: releases/index.md
@@ -110,6 +111,7 @@ nav:
               - F6.2 — `keepPrevious`: specs/epics/E6-asynchronous-resource/F6.2-keep-previous.md
           - E7 — Theme controller:
               - specs/epics/E7-theme-controller/index.md
+              - F7.1 — Colour-mode service: specs/epics/E7-theme-controller/F7.1-color-mode-service.md
           - E8 — `@rn-forge/ng-tailwind` package:
               - specs/epics/E8-tailwind-package/index.md
               - F8.1 — The package and its release wiring: specs/epics/E8-tailwind-package/F8.1-package.md
@@ -128,6 +130,7 @@ nav:
               - F9.8 — Command registry: specs/epics/E9-presentation-primitives/F9.8-command-registry.md
           - E10 — Connected menu:
               - specs/epics/E10-connected-menu/index.md
+              - F10.1 — Menu: specs/epics/E10-connected-menu/F10.1-menu.md
       - E11–E20:
           - E11 — Workspace generators:
               - specs/epics/E11-workspace-generators/index.md
@@ -164,6 +167,7 @@ nav:
               - F17.5 — The consumer checks run from `kiln-devops`: specs/epics/E17-kiln-adoption/F17.5-consumer-checks-in-kiln.md
           - E18 — npm publishing and independent versions:
               - specs/epics/E18-npm-publishing-and-independent-versions/index.md
+              - F18.1 — npm publishing: specs/epics/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md
           - E19 — ngkit simplification:
               - specs/epics/E19-ngkit-simplification/index.md
               - F19.1 — Short records and disposable build briefs: specs/epics/E19-ngkit-simplification/F19.1-specs-and-briefs.md

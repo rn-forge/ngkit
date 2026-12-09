@@ -13,7 +13,7 @@ is a kiln ADR; this file states the rule.
 - **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
   site build inside `task validate`.
 - **CI:** GitHub Actions, Sonar on, release on a push to the default branch,
-  tagged `v<version>`.
+  tagged `v<version>`, release to npm by trusted publishing.
 
 ## 1. One entrypoint
 
@@ -35,9 +35,9 @@ The developer surface for this repo is exactly:
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |
 | `task format` | Format Prettier-formatted files, TOML, YAML and Markdown prose in place. |
 | `task kiln:apply` | Re-render the generated files from .rn-forge/kiln/config.toml. Pass --dry-run, or --force \<path> to overwrite a drifted file, after `--`. |
-| `task kiln:diff` | Show every generated file that differs from a fresh render, writing nothing. Pass --artifact \<key or path> after `--` to limit it to one. |
+| `task kiln:diff` | Show every generated file that differs from a fresh render, writing nothing. Pass paths after `--` to limit it to those files. |
 | `task kiln:pin` | Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`. |
-| `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), apply the new kiln's standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
+| `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
 | `task lint` | Every lint — Nx projects, Prettier formatting, Markdown, TOML and YAML formatting, kiln's checks, workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the pnpm workspace and the docs tooling. |
 | `task sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate. Needs SONAR_TOKEN and sonar-scanner on PATH; pass --dry-run after -- to print the commands. |
@@ -45,7 +45,7 @@ The developer surface for this repo is exactly:
 | `task test:coverage` | Run every project's tests, writing lcov reports to coverage/. |
 | `task typecheck` | Type-check every project through its Angular build. |
 | `task validate` | The aggregate gate — lint, typecheck, test, docs build. Any failure fails. |
-| `task version` | Print the publishable projects' version, or bump it, write its CHANGELOG.md section and format it (pass -- patch\|minor\|major\|x.y.z). |
+| `task version` | Print the publishable projects' version, or bump it, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch\|minor\|major\|x.y.z). |
 
 The CI surface, `ci:*`, is public only because a workflow step runs it from the
 command line, which go-task refuses for an internal task. It is CI's; a
@@ -59,9 +59,10 @@ developer has no reason to call it:
 | `task ci:docs:site` | CI only: Build Compodoc and Storybook and assemble them under the MkDocs site in .docs-site. |
 | `task ci:internal-ranges` | CI only: Check that members depend on each other by workspace:^ or workspace:~, or also workspace:\* in a fixed release group. |
 | `task ci:release:author` | CI only: Set the git author to the github-actions bot. |
-| `task ci:release:finalize` | CI only: Publish the draft GitHub Release for TAG. |
+| `task ci:release:finalize` | CI only: Publish the draft GitHub Release for TAG, once npm has the version. |
 | `task ci:release:github` | CI only: Create the GitHub Release for TAG as a draft, from the tarballs and kiln-devops notes. |
 | `task ci:release:latest` | CI only: Move the rolling latest release to TAG. |
+| `task ci:release:publish` | CI only: Publish to npm under DIST_TAG; FIRST_RELEASE_FLAG holds the flag, or nothing. |
 | `task ci:release:push` | CI only: Push the tag TAG, and nothing else. |
 | `task ci:release:sbom` | CI only: Write a CycloneDX SBOM beside each released package's tarball in dist/tarballs. |
 | `task ci:release:state` | CI only: Write tag, mode=new\|resume\|released, first-release and dist-tag for the version in the pull request to $GITHUB_OUTPUT. |
@@ -80,8 +81,9 @@ developer has no reason to call it:
 
 Every other task is `internal: true`. The root `Taskfile.yml` holds wrappers
 only: each of its commands is a `task:` call into a `tasks/*.yml` namespace.
-`kiln doctor`'s `task-layout` check enforces both halves of that, and fails if
-any gate stops being reachable from `validate`.
+kiln's render tests hold both halves of that, and that every gate stays
+reachable from `validate`; `kiln doctor`'s `generated` check fails a hand edit
+of either file.
 
 **Nx's AI configuration.** Do not run Nx's AI-config generator
 (`nx configure-ai-agents`, or an `nx init`/`nx migrate` step that offers it). It
@@ -98,11 +100,11 @@ Every path kiln writes or reads has exactly one of these kinds:
 | -- | -- | -- | -- | -- |
 | **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
 | **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `kiln docs-generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
+| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
 | **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
 | **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
 | **repo** | repo | never kiln | nothing | the repo's own tasks |
-| **input** | repo | the owner, or `kiln config-update` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
+| **input** | repo | the owner, or `task kiln:upgrade` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
 | **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
 | **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
 
@@ -112,19 +114,19 @@ Every path kiln writes or reads has exactly one of these kinds:
 - **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
   an apply artifact, so a later `kiln apply` recreates it if it is absent and
   never touches it if present. A scaffolded file (`pyproject.toml`,
-  `README.md`, `CLAUDE.md`, the bodies of `AGENTS.md` and `mkdocs.yml`, the
-  first `libs/` and `apps/`) is written by `kiln new` before its first apply,
-  and never again.
+  `README.md`, the body of `mkdocs.yml`, the first `libs/` and `apps/`) is
+  written by `kiln new` before its first apply, and never again.
 - `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
   `task clean`. Tests and tools write their output under it, and nothing kiln
   or the repo keeps lives there.
 - Paths kiln neither writes nor reads (`.claude/**`, `.codex/**`, installed
   skills) are not kiln's and have no kind.
 - The instruction files are **split by audience.** `README.md` is for people and
-  carries no agent directive. `AGENTS.md` is the agent instructions: its body
-  is repo-owned and kiln's block is in it, and a tool that adds its own block
-  does not own the file. `CLAUDE.md` is `@AGENTS.md` plus what only Claude
-  should read, and carries no block.
+  carries no agent directive. `AGENTS.md` and `CLAUDE.md` are owner files, and
+  kiln writes neither body. kiln adds one block to `AGENTS.md`, and the first
+  `kiln apply` creates the file holding that block alone. agentkit adds its
+  own blocks. No tool that adds a block owns the file, and kiln's checks read
+  only kiln's block.
 
 Managed here: `Taskfile.yml`, `tasks/*.yml`, `.editorconfig`, `.prettierrc`,
 `.github/workflows/*.yml`, `.github/actions/setup`, `sonar-project.properties`
@@ -169,7 +171,9 @@ not edit the ref by hand: `task kiln:apply` would then run the old kiln.
 
 A new kiln can raise the rn-forge floors, which `task kiln:pin` does not take,
 because `pyproject.toml` is this repository's own. Run
-`task kiln:upgrade -- <ref>` instead. The kiln at that ref pins itself, applies
+`task kiln:upgrade -- <ref>` instead. The kiln at that ref pins itself,
+re-resolves `config.toml` against its own defaults (a key edited here is kept as
+an override, and a config from an older `schema_version` is migrated), applies
 its standard, rewrites every rn-forge range to its pin table, prints the release
 notes in between, and runs `task setup` and `task validate`. It needs a clean
 working tree. A failure restores the previous pin, files and locks;
@@ -226,10 +230,9 @@ nothing checks them.
 resolved once: `kiln new --config <path|git-url[@ref]>` deep-merges kiln
 defaults, each source layer and flags — lists replace — and records a `git+`
 source in a `[source]` table; a local file is read and not recorded.
-`kiln apply` and `kiln doctor` read only the committed file.
-`kiln config update` re-resolves the source with the running kiln,
-`kiln config upgrade` with a newer one; each changes nothing without `--apply`,
-and keeps a key edited here as a repo override.
+`kiln apply` and `kiln doctor` read only the committed file. `task kiln:upgrade`
+re-resolves the source with the kiln it moves to, and keeps a key edited here as
+a repo override.
 
 ## CI checks
 
@@ -255,11 +258,36 @@ model.
 | `secret-scan` | `task ci:secret-scan` | C: `[ci.checks] secret-scan`, default `true` |
 | `internal-ranges` | `task ci:internal-ranges` | D: two or more workspace members |
 | `umbrella-release` | `task ci:release:umbrella` | C: `[ci.checks] umbrella-release`, default `false` |
+| `release-evidence` | `task ci:release:evidence` | C: `[ci.checks] release-evidence`, default `false` |
 | `scorecard` | none | C: `[ci.checks] scorecard`, default `false`; public repositories only |
+
+### Security controls
+
+What a release's evidence record reports for each security control. A control
+this repository does not run is recorded `not run`.
+
+| Control | Effect | Result from | Evidence |
+| -- | -- | -- | -- |
+| Dependency audit (`pnpm-audit`) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
+| Licence inventory (`licenses`) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name, with the deny list in force |
+| Source scan (Nx lint, typecheck, test, build) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
+| Secret scan (`secret-scan`) | fails the build | the `secret-scan` job's conclusion | the job's URL |
+| Push protection | blocks the push | not read by CI: recorded `not checked` and filled when the page is rendered | the API call and its date |
+| SBOM | reports only | a `*.cdx.json` asset on each package's GitHub release | the release URL and the asset names |
+| Attestation | reports only | `gh attestation verify` on each released artifact, or the PyPI integrity API for each wheel when `[ci] release = "pypi"` | the HTTP status per file |
+| `SECURITY.md` | reports only | the file exists at the repository root at the pushed commit | its path |
+| Scorecard (`scorecard`) | reports only | the newest `scorecard.yml` run on the default branch | its run URL, score, version and the commit it scored |
 
 A repository-owned workflow is allowed only for a scheduled or non-gating run;
 it keeps its own action pins current through Dependabot, which ignores the
 actions kiln pins.
+
+**Dependabot and releases.** Dependabot pull requests are not merged into a
+branch that publishes. A release absorbs the open Dependabot updates on its
+release branch before the cut, and the repository's release runbook says how.
+Security updates are the exception: they ignore `target-branch` and open against
+the default branch, so they ship as an urgent patch release, not held for the
+next cut.
 
 ## 9. What a node-lib repository declares
 
@@ -285,15 +313,19 @@ no publishable project and a release fails in its state step, before anything is
 pushed. With the tag but without `pack`, a release fails in its verify step,
 before anything is pushed, with `No tarball in dist/tarballs`.
 
-**Releasing.** A release follows a version bump made in a pull request: run
-`task version -- <patch|minor|major|x.y.z>` (`nx release version`, no commit or
-tag), commit the changed `package.json` files and the new `CHANGELOG.md`
-section, and merge. `task version` with no argument prints the version. On the
-push to the default branch, `release` tags `v<version>`, creates the GitHub
-Release with the tarballs and publishes it; it does not publish to npm. Each
-released package's GitHub Release carries its tarball and a CycloneDX SBOM, both
-attested before anything is published. CI never commits. A version whose GitHub
-Release is published is skipped.
+**Releasing.** A release follows a version bump made in a pull request. Write
+the release notes under the `## [Unreleased]` heading of `CHANGELOG.md` as work
+closes. Then run `task version -- <patch|minor|major|x.y.z>`
+(`nx release version`, no commit or tag), which moves those notes under the new
+version's heading and stops before any bump when the section is missing or
+empty; commit the changed `package.json` files and `CHANGELOG.md`, and merge.
+`task version` with no argument prints the version. On the push to the default
+branch, `release` tags `v<version>`, publishes to npm under the dist-tag the
+version names (`latest` for `x.y.z`, the prerelease identifier for
+`x.y.z-<id>.<n>`), and publishes the GitHub Release last. Each released
+package's GitHub Release carries its tarball and a CycloneDX SBOM, both attested
+before anything is published. CI never commits. A version whose GitHub Release
+is published is skipped.
 
 **For a publishable library's consumer check.** Add `"verify-consumer": {}` to
 its `project.json`, which takes its command from `targetDefaults`, and declare
@@ -334,6 +366,11 @@ per project: `verify-consumer` (a check that runs against the packed tarballs;
   Install it on the repository and make it an `Always` bypass actor on any
   ruleset that blocks direct pushes. Use no deploy key or personal access
   token.
+- npm trusted publishing: create a GitHub environment `npm` with deployment
+  branch `main`, and on npmjs.com add a trusted publisher to each package
+  naming this repository, the workflow `ci.yml` (npm checks the calling
+  workflow, not `_release.yml`) and the environment `npm`. No npm token is
+  stored.
 
 **Action pins.** The `uses:` SHAs in generated files are kiln's. They move when
 kiln's `core/pins.toml` changes and the repository moves `[kiln] ref` and runs

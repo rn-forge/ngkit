@@ -459,6 +459,100 @@ import { RnfSelectionChip } from '@rn-forge/ng-tailwind';
 | `clearLabel` | required; accessible name of the clear button |  |
 | `cleared` (output) | emits when the clear button is pressed |  |
 
+### FileDrop
+
+A drop target and file picker. `rnf-file-drop` checks each file's type, then its
+size, and emits `fileAccepted` or `fileRejected` (with reason `'type'` or
+`'size'`) for each file on its own. It emits files only: no upload or preview.
+
+```ts
+import { RnfFileDrop } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-file-drop
+  accept="image/*,.pdf"
+  [maxSize]="1048576"
+  label="Drop an image here"
+  buttonLabel="Choose file"
+  (fileAccepted)="add($event)"
+  (fileRejected)="show($event.reason)" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `accept` | the native `accept` syntax: MIME types, `type/*`, `.ext`; empty accepts any | `''` |
+| `maxSize` | largest size in bytes; `null` for no limit | `null` |
+| `label` | required; the zone's prompt |  |
+| `buttonLabel` | required; the choose button's text |  |
+| `disabled` | disables the zone and the button | `false` |
+| `fileAccepted` (output) | emits each file that passes both checks |  |
+| `fileRejected` (output) | emits `{ file, reason }` for each file that fails |  |
+
+The host carries `data-drag-over` while a drag is over it.
+
+### ThemeToggle
+
+A controlled light, dark and system switch. `rnf-theme-toggle` reports the
+user's choice and changes nothing itself; the application feeds `mode` back. It
+injects nothing from `@rn-forge/ng`.
+
+```ts
+import { RnfThemeToggle } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-theme-toggle
+  [mode]="colorMode.mode()"
+  (modeChange)="colorMode.set($event)"
+  label="Colour scheme"
+  lightLabel="Light"
+  darkLabel="Dark"
+  systemLabel="System" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `mode` | required; `'system'`, `'light'` or `'dark'`; the matching button is pressed |  |
+| `label` | required; accessible name of the group |  |
+| `lightLabel` | required; text of the light button |  |
+| `darkLabel` | required; text of the dark button |  |
+| `systemLabel` | required; text of the system button |  |
+| `modeChange` (output) | emits the mode the user picks; nothing for the pressed button |  |
+
+### Menu
+
+A dropdown menu on `@angular/cdk/menu`: a trigger directive on any button, and a
+menu of projected link and button items in a CDK overlay. Keyboard handling,
+typeahead, focus return, outside click and positioning are CDK's; the
+application owns the item models and the navigation.
+
+```ts
+import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<button rnfButton [rnfMenuTriggerFor]="account">Account</button>
+<ng-template #account>
+  <rnf-menu label="Account">
+    <a rnfMenuItem routerLink="/profile" [queryParams]="{ tab: 'security' }" fragment="mfa">Security</a>
+    <button type="button" rnfMenuItem (triggered)="signOut()">Sign out</button>
+  </rnf-menu>
+</ng-template>
+```
+
+| Class | Input or output | Meaning |
+| -- | -- | -- |
+| `RnfMenuTrigger` (`[rnfMenuTriggerFor]`) | `rnfMenuTriggerFor` | required; the `<ng-template>` holding one `rnf-menu` |
+|  | `rnfMenuPosition` | CDK menu position list |
+|  | `rnfMenuTriggerData` | context for the template |
+|  | `rnfMenuOpened`, `rnfMenuClosed` (outputs) | emit when the menu opens or closes |
+|  | `cdkTrigger` (property) | the CDK trigger: `open()`, `close()`, `toggle()`, `isOpen()` |
+| `RnfMenu` (`rnf-menu`) | `label` | required; accessible name of the menu |
+| `RnfMenuItem` (`button[rnfMenuItem]`, `a[rnfMenuItem]`) | `disabled` | stays focusable, emits nothing, does not navigate |
+|  | `typeaheadLabel` | text typeahead matches, when it differs from the content |
+|  | `triggered` (output) | emits when the item is activated |
+
 ### Tabs
 
 Tabs on `@angular/aria`'s tabs. `selected` is the value of the active tab, so an
