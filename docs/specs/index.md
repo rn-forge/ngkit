@@ -38,6 +38,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
+| [Release 8 — One core-peer line per consumer](../releases/release-8/index.md) | in progress | 1 Active |
 | [Release 7 — Colour mode, file drop and menu](../releases/release-7/index.md) | shipped (2026-12-09) | 5 Closed |
 | [Release 6 — Presentation primitives and data grid](../releases/release-6/index.md) | shipped (2026-12-07) | 11 Closed |
 | [Release 5](../releases/release-5/index.md) | shipped (2026-11-20) | 9 Closed |
@@ -49,12 +50,6 @@ release pages by `task docs:generate`; never edit inside their fence.
 ## Backlog
 
 Features with no Iteration, by State and epic.
-
-### New
-
-| Epic | Features |
-| -- | -- |
-| [E18 — npm publishing and independent versions](epics/E18-npm-publishing-and-independent-versions/index.md) | [F18.2](epics/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) |
 
 ### Deferred
 
