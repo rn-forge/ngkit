@@ -50,6 +50,12 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E18 — npm publishing and independent versions](epics/E18-npm-publishing-and-independent-versions/index.md) | [F18.2](epics/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |
@@ -57,6 +63,7 @@ Features with no Iteration, by State and epic.
 | [E5 — Session client auth](epics/E5-session-client-auth/index.md) | [F5.5](epics/E5-session-client-auth/F5.5-situational-client-extensions.md) | Per feature; see the epic. |
 | [E6 — Asynchronous resource](epics/E6-asynchronous-resource/index.md) | [F6.2](epics/E6-asynchronous-resource/F6.2-keep-previous.md) | Per feature; see the epic. |
 | [E12 — On-demand features](epics/E12-on-demand-features/index.md) | F12.1, F12.2, F12.3, F12.4, F12.5, F12.6, F12.7, F12.9, F12.10, F12.11, F12.12 | the row's trigger occurs |
+| [E18 — npm publishing and independent versions](epics/E18-npm-publishing-and-independent-versions/index.md) | [F18.3](epics/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md), [F18.4](epics/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md) | Per feature; see the epic. |
 
 <!-- END derived board -->
 

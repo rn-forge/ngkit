@@ -168,6 +168,9 @@ nav:
           - E18 — npm publishing and independent versions:
               - specs/epics/E18-npm-publishing-and-independent-versions/index.md
               - F18.1 — npm publishing: specs/epics/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md
+              - F18.2 — Consumer cells take the core peer once: specs/epics/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md
+              - F18.3 — Consumer cells follow the workspace tarball: specs/epics/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md
+              - F18.4 — CHANGELOG headings in the kiln standard shape: specs/epics/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md
           - E19 — ngkit simplification:
               - specs/epics/E19-ngkit-simplification/index.md
               - F19.1 — Short records and disposable build briefs: specs/epics/E19-ngkit-simplification/F19.1-specs-and-briefs.md
