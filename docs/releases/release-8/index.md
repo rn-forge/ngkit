@@ -24,7 +24,7 @@ owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F18.2 — Consumer cells take the core peer once](../../specs/epics/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) | E18 | Active |
+| [F18.2 — Consumer cells take the core peer once](../../specs/epics/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) | E18 | Closed |
 
 <!-- END derived scope -->
 
@@ -41,7 +41,8 @@ changes.
 
 ## Progress
 
-Started 2026-12-10 on `feature/release-8`. S18.2.1 is next.
+Started 2026-12-10 on `feature/release-8`. S18.2.1 closed the same day, closing
+F18.2. Next: the release cut and its pull request, when the owner asks.
 
 ## Commits
 

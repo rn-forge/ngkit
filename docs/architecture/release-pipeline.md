@@ -241,17 +241,18 @@ workspace fixture.
 `tools/consumer/ng-bootstrap-app.mjs` builds a real application from the packed
 `ng-bootstrap` and `ng` tarballs with `ng build` (AOT, `strictTemplates`, no
 `paths`): the theme, a root section, a form and a CRUD table over an in-memory
-interceptor. Because the cells verify a version before it is on npm, each cell
-lists the packed `ng` tarball as
+interceptor. Because the cells verify a version before it is on npm, the shared
+consumer dependencies list the packed `ng` tarball once, as
 `@rn-forge/ng: file:../../../tarballs/rn-forge-ng-<version>.tgz`
-(`verify-consumer` depends on `^pack` for it; a version bump edits the four
-strings, see the [release runbook](../runbooks/releasing.md)). The library
+(`verify-consumer` depends on `^pack` for it; a version bump edits that one line
+per package, see the [release runbook](../runbooks/releasing.md)). The library
 imports `jquery` statically, so the cells preload `global-jsdom/register`
 (`jsdom` and `global-jsdom` live only in the fixtures' manifests) before kiln
 imports the entry points. The hook asserts on the built CSS and JS: theme,
 vendor and icon styles, lazy vendor chunks and no `workspace:` range.
-`ng-tailwind`'s eight cells list the same `ng` tarball, because `@rn-forge/ng`
-is its peer for the command palette; a version bump edits those strings too.
+`ng-tailwind` lists the same `ng` tarball in its shared consumer dependencies,
+because `@rn-forge/ng` is its peer for the command palette; a version bump edits
+that line too.
 
 `--cell <name>` runs one cell. The `ng-tailwind:consumer-fixture` target uses
 `--cell tailwind-22.1-zoneless` to build the single Tailwind fixture that

@@ -198,10 +198,11 @@ flags), then work through this list once:
    `packageRoot` (no `dryRun`). Before a release can publish it, do its manual
    first publish and set its trusted publisher
    ([npm publishing](../runbooks/releasing-repo.md#npm-publishing)).
-1. If it depends on a sibling publishable library, its consumer cells list the
-   sibling's packed tarball as a dependency
-   (`"file:../../../tarballs/<tarball>.tgz"`) and its `verify-consumer` target
-   depends on `^pack`, as `ng-bootstrap` does for `ng`.
+1. If it depends on a sibling publishable library, its
+   `workspace-ci.consumer.dependencies` list the sibling's packed tarball
+   once, not in each cell (`"file:../../../tarballs/<tarball>.tgz"`) and its
+   `verify-consumer` target depends on `^pack`, as `ng-bootstrap` does for
+   `ng`.
 1. If the library ships non-TS assets alongside compiled entry points, declare
    their subpaths in its source `package.json` `exports`, as `ng-bootstrap`
    does ([details](../architecture/release-pipeline.md#asset-subpaths)).

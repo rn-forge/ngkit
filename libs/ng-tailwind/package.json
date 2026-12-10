@@ -35,7 +35,10 @@
     "consumer": {
       "dependencies": {
         "rxjs": "~7.8.2",
-        "zone.js": "~0.16.0"
+        "zone.js": "~0.16.0",
+        "@angular/aria": "22.2.6",
+        "@angular/cdk": "22.2.6",
+        "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
       },
       "preload": [
         "@angular/compiler"
@@ -43,110 +46,86 @@
       "cells": {
         "plain-22.0-zone": {
           "dependencies": {
-            "@angular/aria": "22.2.6",
-            "@angular/cdk": "22.2.6",
             "@angular/common": "22.0.6",
             "@angular/compiler": "22.0.6",
             "@angular/core": "22.0.6",
             "@angular/forms": "22.0.6",
             "@angular/platform-browser": "22.0.6",
-            "@angular/router": "22.0.6",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.0.6"
           }
         },
         "plain-22.0-zoneless": {
           "dependencies": {
-            "@angular/aria": "22.2.6",
-            "@angular/cdk": "22.2.6",
             "@angular/common": "22.0.6",
             "@angular/compiler": "22.0.6",
             "@angular/core": "22.0.6",
             "@angular/forms": "22.0.6",
             "@angular/platform-browser": "22.0.6",
-            "@angular/router": "22.0.6",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.0.6"
           }
         },
         "plain-22.1-zone": {
           "dependencies": {
-            "@angular/aria": "22.2.6",
-            "@angular/cdk": "22.2.6",
             "@angular/common": "22.1.7",
             "@angular/compiler": "22.1.7",
             "@angular/core": "22.1.7",
             "@angular/forms": "22.1.7",
             "@angular/platform-browser": "22.1.7",
-            "@angular/router": "22.1.7",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.1.7"
           }
         },
         "plain-22.1-zoneless": {
           "dependencies": {
-            "@angular/aria": "22.2.6",
-            "@angular/cdk": "22.2.6",
             "@angular/common": "22.1.7",
             "@angular/compiler": "22.1.7",
             "@angular/core": "22.1.7",
             "@angular/forms": "22.1.7",
             "@angular/platform-browser": "22.1.7",
-            "@angular/router": "22.1.7",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.1.7"
           }
         },
         "tailwind-22.0-zone": {
           "dependencies": {
-            "@angular/aria": "22.2.6",
-            "@angular/cdk": "22.2.6",
             "@angular/common": "22.0.6",
             "@angular/compiler": "22.0.6",
             "@angular/core": "22.0.6",
             "@angular/forms": "22.0.6",
             "@angular/platform-browser": "22.0.6",
             "tailwindcss": "4.3.3",
-            "@angular/router": "22.0.6",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.0.6"
           }
         },
         "tailwind-22.0-zoneless": {
           "dependencies": {
-            "@angular/aria": "22.2.6",
-            "@angular/cdk": "22.2.6",
             "@angular/common": "22.0.6",
             "@angular/compiler": "22.0.6",
             "@angular/core": "22.0.6",
             "@angular/forms": "22.0.6",
             "@angular/platform-browser": "22.0.6",
             "tailwindcss": "4.3.3",
-            "@angular/router": "22.0.6",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.0.6"
           }
         },
         "tailwind-22.1-zone": {
           "dependencies": {
-            "@angular/aria": "22.2.6",
-            "@angular/cdk": "22.2.6",
             "@angular/common": "22.1.7",
             "@angular/compiler": "22.1.7",
             "@angular/core": "22.1.7",
             "@angular/forms": "22.1.7",
             "@angular/platform-browser": "22.1.7",
             "tailwindcss": "4.3.3",
-            "@angular/router": "22.1.7",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.1.7"
           }
         },
         "tailwind-22.1-zoneless": {
           "dependencies": {
-            "@angular/aria": "22.2.6",
-            "@angular/cdk": "22.2.6",
             "@angular/common": "22.1.7",
             "@angular/compiler": "22.1.7",
             "@angular/core": "22.1.7",
             "@angular/forms": "22.1.7",
             "@angular/platform-browser": "22.1.7",
             "tailwindcss": "4.3.3",
-            "@angular/router": "22.1.7",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.1.7"
           }
         }
       },

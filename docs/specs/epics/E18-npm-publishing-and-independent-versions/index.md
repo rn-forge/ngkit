@@ -17,7 +17,7 @@ caret ranges so that this move does not change their form.
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F18.1 — npm publishing](F18.1-npm-publishing.md) | Closed | release-7 | 1 Closed |
-| [F18.2 — Consumer cells take the core peer once](F18.2-consumer-cells-take-the-core-peer-once.md) | Active | release-8 | 1 New |
+| [F18.2 — Consumer cells take the core peer once](F18.2-consumer-cells-take-the-core-peer-once.md) | Closed | release-8 | 1 Closed |
 | [F18.3 — Consumer cells follow the workspace tarball](F18.3-consumer-cells-follow-the-workspace-tarball.md) | New | deferred | 1 New |
 | [F18.4 — CHANGELOG headings in the kiln standard shape](F18.4-changelog-headings-in-the-kiln-standard-shape.md) | New | deferred | 2 New |
 

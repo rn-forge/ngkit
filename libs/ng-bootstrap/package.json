@@ -77,7 +77,8 @@
         "quill": "^2.0.3",
         "uuid": "^14.0.1",
         "jsdom": "31.0.1",
-        "global-jsdom": "31.0.0"
+        "global-jsdom": "31.0.0",
+        "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
       },
       "preload": [
         "@angular/compiler",
@@ -93,8 +94,7 @@
             "@angular/forms": "22.0.6",
             "@angular/localize": "22.0.6",
             "@angular/platform-browser": "22.0.6",
-            "@angular/router": "22.0.6",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.0.6"
           },
           "preload": [
             "zone.js"
@@ -109,8 +109,7 @@
             "@angular/forms": "22.0.6",
             "@angular/localize": "22.0.6",
             "@angular/platform-browser": "22.0.6",
-            "@angular/router": "22.0.6",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.0.6"
           }
         },
         "22.1-zone": {
@@ -122,8 +121,7 @@
             "@angular/forms": "22.1.7",
             "@angular/localize": "22.1.7",
             "@angular/platform-browser": "22.1.7",
-            "@angular/router": "22.1.7",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.1.7"
           },
           "preload": [
             "zone.js"
@@ -138,8 +136,7 @@
             "@angular/forms": "22.1.7",
             "@angular/localize": "22.1.7",
             "@angular/platform-browser": "22.1.7",
-            "@angular/router": "22.1.7",
-            "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+            "@angular/router": "22.1.7"
           }
         }
       },
