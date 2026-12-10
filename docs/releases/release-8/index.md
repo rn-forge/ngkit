@@ -44,6 +44,17 @@ changes.
 Started 2026-12-10 on `feature/release-8`. S18.2.1 closed the same day, closing
 F18.2. Next: the release cut and its pull request, when the owner asks.
 
+## Absorbed Dependabot pull requests
+
+`feature/release-8` takes the changes of #18, #20, #21, #39 and #40 (open
+against `main`, deferred from Release 7), with the lockfiles regenerated rather
+than merged. #40's version bumps are taken except its raised `peerDependencies`
+floors (Angular `^22.3.2`, `bootstrap`, `jquery`, Nx `^24.1.0`): the peers stay
+as they were, because the consumer matrix still covers Angular 22.0 and 22.1.
+#40's CI failures (`ng-tailwind` `build-storybook`, an `ng-plugin` generator
+test) did not reproduce on the regenerated lockfile; `task validate` and the
+three e2e suites pass.
+
 ## Commits
 
 ```console
