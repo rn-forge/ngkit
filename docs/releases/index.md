@@ -4,7 +4,8 @@ Releases, newest first.
 
 `0.1.0`–`0.1.2` predate this area; their tags and `CHANGELOG.md` are the record.
 
-- [Release 7](release-7/index.md): in progress.
+- [Release 7](release-7/index.md): shipped as `v0.8.0` (2026-12-09), the first
+  release on npm.
 - [Release 6](release-6/index.md): shipped as `v0.7.0` (2026-12-07).
 - [Release 5](release-5/index.md): shipped as `v0.6.0` (2026-11-20).
 - [Release 4](release-4/index.md): shipped as `v0.5.0` (2026-11-18).
