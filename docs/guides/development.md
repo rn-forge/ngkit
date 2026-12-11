@@ -199,8 +199,8 @@ flags), then work through this list once:
    first publish and set its trusted publisher
    ([npm publishing](../runbooks/releasing-repo.md#npm-publishing)).
 1. If it depends on a sibling publishable library, its
-   `workspace-ci.consumer.dependencies` list the sibling's packed tarball
-   once, not in each cell (`"file:../../../tarballs/<tarball>.tgz"`) and its
+   `workspace-ci.consumer.dependencies` name the sibling once, not in each
+   cell (`"<sibling name>": "workspace:*"`, not a tarball path) and its
    `verify-consumer` target depends on `^pack`, as `ng-bootstrap` does for
    `ng`.
 1. If the library ships non-TS assets alongside compiled entry points, declare

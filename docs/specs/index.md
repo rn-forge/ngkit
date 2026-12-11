@@ -38,7 +38,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 8 — One core-peer line per consumer](../releases/release-8/index.md) | in progress | 1 Active · 2 Closed |
+| [Release 8 — One core-peer line per consumer](../releases/release-8/index.md) | in progress | 3 Closed |
 | [Release 7 — Colour mode, file drop and menu](../releases/release-7/index.md) | shipped (2026-12-09) | 5 Closed |
 | [Release 6 — Presentation primitives and data grid](../releases/release-6/index.md) | shipped (2026-12-07) | 11 Closed |
 | [Release 5](../releases/release-5/index.md) | shipped (2026-11-20) | 9 Closed |

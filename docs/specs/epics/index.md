@@ -19,7 +19,7 @@ Jump to:
 | -- | -- | -- | -- |
 | [E5 — Session client auth](E1-E10/E5-session-client-auth/index.md) | Active | 1 New · 4 Closed | release-3, release-4 |
 | [E6 — Asynchronous resource](E1-E10/E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
-| [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 1 Active · 3 Closed | release-7, release-8 |
+| [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
 
 ### Deferred
 
@@ -55,7 +55,7 @@ Jump to:
 | [E15 — Server-sent event stream](E11-E20/E15-event-stream/index.md) | Closed | 1 Closed | release-2 |
 | [E16 — Key invalidation for `httpResource`](E11-E20/E16-resource-invalidation/index.md) | Closed | 1 Closed | release-2 |
 | [E17 — kiln adoption](E11-E20/E17-kiln-adoption/index.md) | Closed | 4 Closed · 1 Removed | release-3 |
-| [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 1 Active · 3 Closed | release-7, release-8 |
+| [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
 | [E19 — ngkit simplification](E11-E20/E19-ngkit-simplification/index.md) | Closed | 8 Closed | release-5 |
 | [E20 — Virtual data grid](E11-E20/E20-data-grid/index.md) | Closed | 5 Closed | release-6 |
 

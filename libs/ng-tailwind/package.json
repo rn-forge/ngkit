@@ -38,7 +38,7 @@
         "zone.js": "~0.16.0",
         "@angular/aria": "22.2.6",
         "@angular/cdk": "22.2.6",
-        "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+        "@rn-forge/ng": "workspace:*"
       },
       "preload": [
         "@angular/compiler"

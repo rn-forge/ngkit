@@ -78,7 +78,7 @@
         "uuid": "^14.0.1",
         "jsdom": "31.0.1",
         "global-jsdom": "31.0.0",
-        "@rn-forge/ng": "file:../../../tarballs/rn-forge-ng-0.8.0.tgz"
+        "@rn-forge/ng": "workspace:*"
       },
       "preload": [
         "@angular/compiler",

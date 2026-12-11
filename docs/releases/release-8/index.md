@@ -30,7 +30,7 @@ owner approves.
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F18.2 — Consumer cells take the core peer once](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) | E18 | Closed |
-| [F18.3 — Consumer cells follow the workspace tarball](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md) | E18 | Active |
+| [F18.3 — Consumer cells follow the workspace tarball](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md) | E18 | Closed |
 | [F18.4 — CHANGELOG headings in the kiln standard shape](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md) | E18 | Closed |
 
 <!-- END derived scope -->
@@ -54,8 +54,9 @@ headings; no published package changes.
 
 Started 2026-12-10 on `feature/release-8`. S18.2.1 closed the same day, closing
 F18.2. F18.3 and F18.4 joined on 2026-12-11; S18.4.1 closed the same day, met by
-the kiln upgrade. Next: S18.3.1 and S18.4.2, then the release cut and its pull
-request.
+the kiln upgrade. S18.4.2 and S18.3.1 closed on 2026-12-11, closing F18.4 and
+F18.3. Next: the release notes under `[Unreleased]`, the release cut and its
+pull request.
 
 ## Absorbed Dependabot pull requests
 
