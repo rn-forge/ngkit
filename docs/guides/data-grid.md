@@ -4,7 +4,7 @@ How an application author puts a virtualised data grid on screen with
 `@rn-forge/ng` (the data layer) and `@rn-forge/ng-tailwind` (`rnf-grid` and
 `rnf-grid-column-manager`). For exact inputs and types, use the [links](#links)
 at the end; for the design, see
-[E20's design](../specs/epics/E20-data-grid/design.md).
+[E20's design](../specs/epics/E11-E20/E20-data-grid/design.md).
 
 ## Data
 
@@ -168,7 +168,7 @@ Every row and the header have one fixed height, set with `--rnf-grid-row-height`
 (default `2rem`); keep cell content within it, because the grid computes scroll
 positions from it. The grid is held to a frame gate: at most 5% of frames over
 20 ms scrolling 12,000 rows under a 4× CPU throttle. See the
-[performance gate](../specs/epics/E20-data-grid/design.md#performance-gate).
+[performance gate](../specs/epics/E11-E20/E20-data-grid/design.md#performance-gate).
 
 ## Links
 

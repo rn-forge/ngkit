@@ -18,27 +18,28 @@
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F5.1 — Client model and wire contract](../../specs/epics/E5-session-client-auth/F5.1-client-model.md) | E5 | Closed |
-| [F17.1 — The docs follow kiln's work model](../../specs/epics/E17-kiln-adoption/F17.1-docs-model.md) | E17 | Closed |
-| [F17.2 — Cut over onto kiln](../../specs/epics/E17-kiln-adoption/F17.2-cutover.md) | E17 | Closed |
-| [F17.3 — The instruction files follow kiln's standard](../../specs/epics/E17-kiln-adoption/F17.3-instructions-follow-kiln-standard.md) | E17 | Removed |
-| [F17.4 — Asset subpaths are declared in source](../../specs/epics/E17-kiln-adoption/F17.4-asset-exports.md) | E17 | Closed |
-| [F17.5 — The consumer checks run from `kiln-devops`](../../specs/epics/E17-kiln-adoption/F17.5-consumer-checks-in-kiln.md) | E17 | Closed |
+| [F5.1 — Client model and wire contract](../../specs/epics/E1-E10/E5-session-client-auth/F5.1-client-model.md) | E5 | Closed |
+| [F17.1 — The docs follow kiln's work model](../../specs/epics/E11-E20/E17-kiln-adoption/F17.1-docs-model.md) | E17 | Closed |
+| [F17.2 — Cut over onto kiln](../../specs/epics/E11-E20/E17-kiln-adoption/F17.2-cutover.md) | E17 | Closed |
+| [F17.3 — The instruction files follow kiln's standard](../../specs/epics/E11-E20/E17-kiln-adoption/F17.3-instructions-follow-kiln-standard.md) | E17 | Removed |
+| [F17.4 — Asset subpaths are declared in source](../../specs/epics/E11-E20/E17-kiln-adoption/F17.4-asset-exports.md) | E17 | Closed |
+| [F17.5 — The consumer checks run from `kiln-devops`](../../specs/epics/E11-E20/E17-kiln-adoption/F17.5-consumer-checks-in-kiln.md) | E17 | Closed |
 
 <!-- END derived scope -->
 
 Release 3 is the kiln cutover release (owner decision, 2026-11-14): its scope is
-[E17](../../specs/epics/E17-kiln-adoption/index.md) and
-[F5.1](../../specs/epics/E5-session-client-auth/F5.1-client-model.md). F5.2,
-F5.3, F5.4 and F11.1 moved to the backlog (owner decision, 2026-11-14), and
-[F5.5](../../specs/epics/E5-session-client-auth/F5.5-situational-client-extensions.md)
+[E17](../../specs/epics/E11-E20/E17-kiln-adoption/index.md) and
+[F5.1](../../specs/epics/E1-E10/E5-session-client-auth/F5.1-client-model.md).
+F5.2, F5.3, F5.4 and F11.1 moved to the backlog (owner decision, 2026-11-14),
+and
+[F5.5](../../specs/epics/E1-E10/E5-session-client-auth/F5.5-situational-client-extensions.md)
 stays deferred.
 
 ## Decisions
 
 - [ADR-0006](../../adr/ADR-0006.md): the browser holds a backend session, never
   a token. Accepted 2026-11-14 by
-  [S5.1.1](../../specs/epics/E5-session-client-auth/F5.1-client-model.md).
+  [S5.1.1](../../specs/epics/E1-E10/E5-session-client-auth/F5.1-client-model.md).
 
 ## Breaking changes
 
@@ -47,8 +48,8 @@ None expected. For consumers:
 - Internal peers publish as a caret range on the released version
   ([ADR-0003](../../adr/ADR-0003.md), amended 2026-11-14).
 - `@rn-forge/ng-bootstrap` declares its `./assets/*` export in source
-  ([F17.4](../../specs/epics/E17-kiln-adoption/F17.4-asset-exports.md)). The
-  published entry becomes a condition object,
+  ([F17.4](../../specs/epics/E11-E20/E17-kiln-adoption/F17.4-asset-exports.md)).
+  The published entry becomes a condition object,
   `{ "sass": "./assets/*.scss", "default": "./assets/*" }`, where it was a
   string. `default` is the old target, so every import that resolved before
   resolves to the same file; the `sass` condition only lets Sass add the

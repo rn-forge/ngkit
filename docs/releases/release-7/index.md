@@ -8,15 +8,16 @@
 
 [Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
 
-Release 7 carries [E7](../../specs/epics/E7-theme-controller/index.md), the
-headless colour-mode controller in `@rn-forge/ng/core`, with `rnf-color-mode` in
-`@rn-forge/ng-bootstrap/shell` rebuilt on it, the auth user settings becoming an
-optional sync. It also carries two E9 families for `ng-tailwind`: the
-[theme toggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md)
+Release 7 carries [E7](../../specs/epics/E1-E10/E7-theme-controller/index.md),
+the headless colour-mode controller in `@rn-forge/ng/core`, with
+`rnf-color-mode` in `@rn-forge/ng-bootstrap/shell` rebuilt on it, the auth user
+settings becoming an optional sync. It also carries two E9 families for
+`ng-tailwind`: the
+[theme toggle](../../specs/epics/E1-E10/E9-presentation-primitives/F9.5-theme-toggle.md)
 and the
-[file drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md),
-and [E10](../../specs/epics/E10-connected-menu/index.md), a dropdown menu for
-`ng-tailwind` on CDK Menu.
+[file drop zone](../../specs/epics/E1-E10/E9-presentation-primitives/F9.7-file-drop.md),
+and [E10](../../specs/epics/E1-E10/E10-connected-menu/index.md), a dropdown menu
+for `ng-tailwind` on CDK Menu.
 
 ## Entry criteria
 
@@ -29,11 +30,11 @@ owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F7.1 — Colour-mode service](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md) | E7 | Closed |
-| [F9.5 — ThemeToggle](../../specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md) | E9 | Closed |
-| [F9.7 — File drop zone](../../specs/epics/E9-presentation-primitives/F9.7-file-drop.md) | E9 | Closed |
-| [F10.1 — Menu](../../specs/epics/E10-connected-menu/F10.1-menu.md) | E10 | Closed |
-| [F18.1 — npm publishing](../../specs/epics/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md) | E18 | Closed |
+| [F7.1 — Colour-mode service](../../specs/epics/E1-E10/E7-theme-controller/F7.1-color-mode-service.md) | E7 | Closed |
+| [F9.5 — ThemeToggle](../../specs/epics/E1-E10/E9-presentation-primitives/F9.5-theme-toggle.md) | E9 | Closed |
+| [F9.7 — File drop zone](../../specs/epics/E1-E10/E9-presentation-primitives/F9.7-file-drop.md) | E9 | Closed |
+| [F10.1 — Menu](../../specs/epics/E1-E10/E10-connected-menu/F10.1-menu.md) | E10 | Closed |
+| [F18.1 — npm publishing](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md) | E18 | Closed |
 
 <!-- END derived scope -->
 
@@ -41,9 +42,9 @@ owner approves.
 
 - E7, F9.5 and F9.7 are scheduled into Release 7 (owner decision, 2026-12-07).
   E7 becomes one feature,
-  [F7.1](../../specs/epics/E7-theme-controller/F7.1-color-mode-service.md);
+  [F7.1](../../specs/epics/E1-E10/E7-theme-controller/F7.1-color-mode-service.md);
   its open questions are settled in F7.1's Design.
-- [F18.1](../../specs/epics/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md)
+- [F18.1](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md)
   joins Release 7, so its release is the first published to npm (owner
   decision, 2026-12-08).
 

@@ -4,7 +4,7 @@ The CRUD resource screen: `@rn-forge/ng/crud` holds the presentation-free
 controller and the wire contract, and `@rn-forge/ng-bootstrap/crud` renders it.
 The screen is a client of published wire standards, not of a backend
 ([ADR-0005](../adr/ADR-0005.md)). The work that remains is tracked in
-[E4](../specs/epics/E4-standard-resource-screen/index.md).
+[E4](../specs/epics/E1-E10/E4-standard-resource-screen/index.md).
 
 ## Standards
 
@@ -77,8 +77,9 @@ nothing visual. Its exports (`libs/ng/crud/src/index.ts`):
   when its media type is `application/problem+json`, so a 422
   `application/json` body with `errors` is `other`); `ProblemFieldError`;
   `SERVER_ERROR_KEY`. It reads problems through `problemOf` and `Problem` from
-  `@rn-forge/ng/core` ([E14](../specs/epics/E14-problem-client/index.md)). It
-  is hand-rolled under [ADR-0001](../adr/ADR-0001.md) exemption 1: npm was
+  `@rn-forge/ng/core`
+  ([E14](../specs/epics/E11-E20/E14-problem-client/index.md)). It is
+  hand-rolled under [ADR-0001](../adr/ADR-0001.md) exemption 1: npm was
   searched 2026-09-23 and no maintained package maps RFC 9457 pointers onto
   Angular forms. The pointer parse is a few lines, so it takes no JSON Pointer
   dependency.

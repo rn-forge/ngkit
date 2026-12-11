@@ -8,7 +8,7 @@
 [Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
 
 Release 8 carries
-[F18.2](../../specs/epics/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md):
+[F18.2](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md):
 `ng-tailwind` and `ng-bootstrap` name the packed `@rn-forge/ng` tarball once
 each, in their shared consumer dependencies, so a release cut edits one line per
 package instead of twelve.
@@ -24,7 +24,7 @@ owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F18.2 — Consumer cells take the core peer once](../../specs/epics/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) | E18 | Closed |
+| [F18.2 — Consumer cells take the core peer once](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) | E18 | Closed |
 
 <!-- END derived scope -->
 

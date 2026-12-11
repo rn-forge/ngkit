@@ -53,9 +53,9 @@ across the whole workspace. CI runs the `task ci:*` tasks in `tasks/ci.yml`
 
 `ng-demo-api-fastapi` is the default backend fixture for the resource screen's
 wire acceptance
-([F4.3](../specs/epics/E4-standard-resource-screen/F4.3-wire-acceptance.md)). It
-needs [`uv`](https://docs.astral.sh/uv/), which provides the Python it declares.
-Run it beside the demo built for it:
+([F4.3](../specs/epics/E1-E10/E4-standard-resource-screen/F4.3-wire-acceptance.md)).
+It needs [`uv`](https://docs.astral.sh/uv/), which provides the Python it
+declares. Run it beside the demo built for it:
 
 ```sh
 pnpm exec nx run ng-demo-api-fastapi:serve  # http://localhost:8100
@@ -83,7 +83,7 @@ NG_DEMO_BACKEND=django pnpm exec nx e2e ng-demo-e2e
 ```
 
 CI runs the FastAPI backend by default (see
-[F4.3](../specs/epics/E4-standard-resource-screen/F4.3-wire-acceptance.md)).
+[F4.3](../specs/epics/E1-E10/E4-standard-resource-screen/F4.3-wire-acceptance.md)).
 
 ### Scaffolding projects
 
