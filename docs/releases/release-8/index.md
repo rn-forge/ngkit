@@ -11,7 +11,12 @@ Release 8 carries
 [F18.2](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md):
 `ng-tailwind` and `ng-bootstrap` name the packed `@rn-forge/ng` tarball once
 each, in their shared consumer dependencies, so a release cut edits one line per
-package instead of twelve.
+package instead of twelve. With the kiln pinned at `81bf73c`, it also carries
+[F18.3](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md),
+so that line names the workspace library and a cut edits none, and
+[F18.4](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md),
+which gives every `CHANGELOG.md` release heading the `## [x.y.z] - YYYY-MM-DD`
+shape.
 
 ## Entry criteria
 
@@ -25,6 +30,8 @@ owner approves.
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F18.2 — Consumer cells take the core peer once](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) | E18 | Closed |
+| [F18.3 — Consumer cells follow the workspace tarball](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md) | E18 | Active |
+| [F18.4 — CHANGELOG headings in the kiln standard shape](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md) | E18 | Active |
 
 <!-- END derived scope -->
 
@@ -33,16 +40,22 @@ owner approves.
 - F18.2 is scheduled into Release 8 (owner decision, 2026-12-10). F18.3 and
   F18.4 stay deferred: the pinned kiln neither resolves a workspace library to
   its packed tarball nor stamps the standard CHANGELOG heading.
+- F18.3 and F18.4 join Release 8 (owner decision, 2026-12-11): the kiln upgrade
+  to `81bf73c` (`14076a2`) meets both entry criteria. Its consumer check
+  resolves a `workspace:*` member to its current packed tarball, and its
+  `task version` stamps `## [x.y.z] - YYYY-MM-DD`.
 
 ## Breaking changes
 
-None: the change is to the consumer check's manifests only; no published package
-changes.
+None: the changes are to the consumer check's manifests and the `CHANGELOG.md`
+headings; no published package changes.
 
 ## Progress
 
 Started 2026-12-10 on `feature/release-8`. S18.2.1 closed the same day, closing
-F18.2. Next: the release cut and its pull request, when the owner asks.
+F18.2. F18.3 and F18.4 joined on 2026-12-11; S18.4.1 closed the same day, met by
+the kiln upgrade. Next: S18.3.1 and S18.4.2, then the release cut and its pull
+request.
 
 ## Absorbed Dependabot pull requests
 
@@ -58,12 +71,12 @@ three e2e suites pass.
 ## Commits
 
 ```console
-$ git log --oneline -E --grep 'F18\.2|S18\.2\.[0-9]'
+$ git log --oneline -E --grep 'F18\.[234]|S18\.[234]\.[0-9]'
 ```
 
 ## Exit criteria
 
-- F18.2 is Closed and every line of its acceptance holds.
+- F18.2, F18.3 and F18.4 are Closed and every line of their acceptance holds.
 - `task validate` passes on `main`, and the release is tagged and published with
   the tarballs of every `publishable` project, per the runbook.
 - No Dependabot pull request is open against `main`, or each open one is listed

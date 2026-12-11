@@ -38,7 +38,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 8 — One core-peer line per consumer](../releases/release-8/index.md) | in progress | 1 Closed |
+| [Release 8 — One core-peer line per consumer](../releases/release-8/index.md) | in progress | 2 Active · 1 Closed |
 | [Release 7 — Colour mode, file drop and menu](../releases/release-7/index.md) | shipped (2026-12-09) | 5 Closed |
 | [Release 6 — Presentation primitives and data grid](../releases/release-6/index.md) | shipped (2026-12-07) | 11 Closed |
 | [Release 5](../releases/release-5/index.md) | shipped (2026-11-20) | 9 Closed |
@@ -58,7 +58,6 @@ Features with no Iteration, by State and epic.
 | [E5 — Session client auth](epics/E1-E10/E5-session-client-auth/index.md) | [F5.5](epics/E1-E10/E5-session-client-auth/F5.5-situational-client-extensions.md) | Per feature; see the epic. |
 | [E6 — Asynchronous resource](epics/E1-E10/E6-asynchronous-resource/index.md) | [F6.2](epics/E1-E10/E6-asynchronous-resource/F6.2-keep-previous.md) | Per feature; see the epic. |
 | [E12 — On-demand features](epics/E11-E20/E12-on-demand-features/index.md) | F12.1, F12.2, F12.3, F12.4, F12.5, F12.6, F12.7, F12.9, F12.10, F12.11, F12.12 | the row's trigger occurs |
-| [E18 — npm publishing and independent versions](epics/E11-E20/E18-npm-publishing-and-independent-versions/index.md) | [F18.3](epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md), [F18.4](epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md) | Per feature; see the epic. |
 
 <!-- END derived board -->
 
