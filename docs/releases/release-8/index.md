@@ -31,7 +31,7 @@ owner approves.
 | -- | -- | -- |
 | [F18.2 — Consumer cells take the core peer once](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md) | E18 | Closed |
 | [F18.3 — Consumer cells follow the workspace tarball](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md) | E18 | Active |
-| [F18.4 — CHANGELOG headings in the kiln standard shape](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md) | E18 | Active |
+| [F18.4 — CHANGELOG headings in the kiln standard shape](../../specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md) | E18 | Closed |
 
 <!-- END derived scope -->
 
