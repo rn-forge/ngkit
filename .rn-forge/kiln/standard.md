@@ -53,6 +53,7 @@ developer has no reason to call it:
 
 | Task | What it does |
 | -- | -- |
+| `task ci:changes` | CI only: Print whether the change touches only documentation, for $GITHUB_OUTPUT. |
 | `task ci:consumer` | CI only: Install a packed library per peer cell and smoke-test it (-- \<project-root>). |
 | `task ci:dist:resolve` | CI only: Resolve the workspace: ranges in a built package's package.json (-- \<dist-dir>). |
 | `task ci:dist:verify` | CI only: Check a built package's package.json: no workspace: ranges; name, version, entry point and types present (-- \<dist-dir>). |
