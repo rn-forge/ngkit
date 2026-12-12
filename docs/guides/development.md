@@ -53,9 +53,9 @@ across the whole workspace. CI runs the `task ci:*` tasks in `tasks/ci.yml`
 
 `ng-demo-api-fastapi` is the default backend fixture for the resource screen's
 wire acceptance
-([F4.3](../specs/epics/E4-standard-resource-screen/F4.3-wire-acceptance.md)). It
-needs [`uv`](https://docs.astral.sh/uv/), which provides the Python it declares.
-Run it beside the demo built for it:
+([F4.3](../specs/epics/E1-E10/E4-standard-resource-screen/F4.3-wire-acceptance.md)).
+It needs [`uv`](https://docs.astral.sh/uv/), which provides the Python it
+declares. Run it beside the demo built for it:
 
 ```sh
 pnpm exec nx run ng-demo-api-fastapi:serve  # http://localhost:8100
@@ -83,7 +83,7 @@ NG_DEMO_BACKEND=django pnpm exec nx e2e ng-demo-e2e
 ```
 
 CI runs the FastAPI backend by default (see
-[F4.3](../specs/epics/E4-standard-resource-screen/F4.3-wire-acceptance.md)).
+[F4.3](../specs/epics/E1-E10/E4-standard-resource-screen/F4.3-wire-acceptance.md)).
 
 ### Scaffolding projects
 
@@ -198,10 +198,11 @@ flags), then work through this list once:
    `packageRoot` (no `dryRun`). Before a release can publish it, do its manual
    first publish and set its trusted publisher
    ([npm publishing](../runbooks/releasing-repo.md#npm-publishing)).
-1. If it depends on a sibling publishable library, its consumer cells list the
-   sibling's packed tarball as a dependency
-   (`"file:../../../tarballs/<tarball>.tgz"`) and its `verify-consumer` target
-   depends on `^pack`, as `ng-bootstrap` does for `ng`.
+1. If it depends on a sibling publishable library, its
+   `workspace-ci.consumer.dependencies` name the sibling once, not in each
+   cell (`"<sibling name>": "workspace:*"`, not a tarball path) and its
+   `verify-consumer` target depends on `^pack`, as `ng-bootstrap` does for
+   `ng`.
 1. If the library ships non-TS assets alongside compiled entry points, declare
    their subpaths in its source `package.json` `exports`, as `ng-bootstrap`
    does ([details](../architecture/release-pipeline.md#asset-subpaths)).

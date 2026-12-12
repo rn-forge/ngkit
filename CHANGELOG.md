@@ -1,6 +1,25 @@
 ## [Unreleased]
 
-## 0.8.0 (2026-12-09)
+## [0.9.0] - 2026-12-12
+
+Release 8 changes how the packages are checked and released, not what they do:
+no public API changes. The consumer check installs the `@rn-forge/ng` tarball
+packed at the current version, so a release cut no longer edits the consumer
+cells (F18.2, F18.3), and every release heading in this file now has the Keep a
+Changelog shape (F18.4).
+
+### ⬆️ Upgrading
+
+- `@rn-forge/ng` now depends on `content-disposition` `^3.1.0`, up from
+  `^3.0.0`. No peer dependency range changes.
+
+### 🏡 Chores
+
+- The development dependencies are updated (Angular 22.3, Nx 24.1, jsdom 31,
+  `jsonc-eslint-parser` 3 and the Python docs tooling); the peer ranges stay
+  as they were, so Angular 22.0 and 22.1 are still supported.
+
+## [0.8.0] - 2026-12-09
 
 Release 7 adds a headless colour-mode service to `@rn-forge/ng` (E7), a theme
 toggle, a file drop zone and a dropdown menu to `@rn-forge/ng-tailwind` (F9.5,
@@ -31,7 +50,7 @@ additive.
   with provenance; install them with `pnpm add @rn-forge/ng` and so on. The
   tarballs stay attached to each GitHub Release.
 
-## 0.7.0 (2026-12-07)
+## [0.7.0] - 2026-12-07
 
 Release 6 adds the presentation primitives Tailwind apps need (E9 F9.1–F9.4,
 F9.6) and a virtual data grid (E20) to `@rn-forge/ng-tailwind`, and a headless
@@ -89,7 +108,7 @@ command registry (F9.8) and the grid's data layer (`@rn-forge/ng/data`) to
   `@angular/router`.
 - `@rn-forge/ng` gains `tinykeys` as a dependency.
 
-## 0.6.0 (2026-11-20)
+## [0.6.0] - 2026-11-20
 
 Release 5 simplifies ngkit (E19) without changing its public imports or wire
 formats, apart from the break below, and adds loading timings (F6.1).
@@ -120,7 +139,7 @@ formats, apart from the break below, and adds loading timings (F6.1).
   Angular forms; the field now reads and writes its control in the parent
   `FormGroup`.
 
-## 0.5.0 (2026-11-18)
+## [0.5.0] - 2026-11-18
 
 Release 4 adds the session client and its Bootstrap auth UI, and a new package,
 `@rn-forge/ng-plugin`.
@@ -149,7 +168,7 @@ Release 4 adds the session client and its Bootstrap auth UI, and a new package,
   `AuthComponent`'s login and logout modes and `UserComponent`'s use of
   `UserProfile`.
 
-## 0.4.0 (2026-11-15)
+## [0.4.0] - 2026-11-15
 
 Release 3 adopts kiln's `node-lib` archetype (E17) and settles the E5 wire
 contract (F5.1, ADR-0006). There are no breaking changes to the libraries' code;
@@ -167,7 +186,7 @@ the packaging changes are:
   The release job now tags `main` on a push and attaches the tarballs of `ng`,
   `ng-bootstrap` and `ng-tailwind` to a GitHub Release.
 
-## 0.3.0 (2026-10-25)
+## [0.3.0] - 2026-10-25
 
 ### 🚀 Features
 
@@ -188,7 +207,7 @@ the packaging changes are:
 - Claude Opus 5.5
 - Rohit Narayanan @rohitnarayanan
 
-## 0.2.0 (2026-10-14)
+## [0.2.0] - 2026-10-14
 
 ### 🩹 Fixes
 
@@ -221,7 +240,7 @@ the packaging changes are:
 - Claude Opus 5.5
 - Rohit Narayanan @rohitnarayanan
 
-## 0.1.3 (2026-10-14)
+## [0.1.3] - 2026-10-14
 
 ### 🩹 Fixes
 
@@ -233,6 +252,6 @@ the packaging changes are:
 - Claude Opus 5.5
 - Rohit Narayanan @rohitnarayanan
 
-## 0.1.2 (2026-08-04)
+## [0.1.2] - 2026-08-04
 
 This was a version bump only, there were no code changes.

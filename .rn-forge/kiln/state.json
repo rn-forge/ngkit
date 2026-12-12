@@ -114,7 +114,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "09d1b409bb2b3a7ae82eb37d77fe9b74a4447dca09831c99038b58625141d753",
+      "content_hash": "5eb05b2706873e4462953b0d5b8db24e05e485912a6d6457de0c1e2985f3f6cc",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -146,7 +146,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "9845abdd3b40dea778ee288e212f65ae6f8fd80503cc9fe8946706538b877735",
+      "content_hash": "ebdc0c55f0550047078c5a1e89b8df636743b48b9c234dc3dde1e3c37429047d",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -250,7 +250,7 @@
     },
     "docs/releases/_structure.md": {
       "begin_marker": null,
-      "content_hash": "883d3cebabadfb99c31b325c027bdfaf71a07c51e3e8a7a3a7081dd719ee320a",
+      "content_hash": "4702c2e2585253b6a20ba4f80ecae1bf97b1d683b6209caa1c367a3731954d08",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -298,7 +298,7 @@
     },
     "docs/runbooks/releasing.md": {
       "begin_marker": null,
-      "content_hash": "0b68ee3f83e51421beaffdec77d468653e52751ccbd9fb3f11eecea985418046",
+      "content_hash": "3b5df02b6e2ae58f49196b5a345fa6cd0c093cfb89b13cb45b6c563cf7d698f3",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -306,7 +306,7 @@
     },
     "docs/specs/_structure.md": {
       "begin_marker": null,
-      "content_hash": "563d7f53ba0028f002bcdd7f46bbaaea959827ac8fcc074f852f978bf3f42036",
+      "content_hash": "9489b56ff17600407adb789ba22e8841f26fd1f4bab94239cc6043ed6eea2dff",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -378,7 +378,7 @@
     },
     "tasks/kiln.yml": {
       "begin_marker": null,
-      "content_hash": "8cacf53b392e5f610d70ef1167b968df5216677061da07e40a17e175e2a4a35d",
+      "content_hash": "c6ea4e06c4fd433762f3e6fd2efc3a1988d437047c3b97b6ac80403c7b92b0c1",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -386,7 +386,7 @@
     },
     "tasks/node.yml": {
       "begin_marker": null,
-      "content_hash": "0fea387235fcea26bef7d374ae4b0779f4a25581594376da33c4c045538b5403",
+      "content_hash": "7658a66744a0b9a3b305af36f70418ba43295028abfa79c5b831ab96ac6436f2",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -426,7 +426,7 @@
     }
   },
   "metadata": {
-    "config_hash": "480fd8d91f2489d3510145f4a9e4f86756f6e3d0ec0c8305f8a082d2a38a9756",
+    "config_hash": "bfc83bdfbb0fcb393582030b4897ae0881eea1f6fd65bb9ca1ed7e7418d1ddac",
     "config_provenance": {
       "ci.doctor_full": {
         "layer": "defaults",
@@ -448,6 +448,10 @@
         "layer": "defaults",
         "value": "github"
       },
+      "ci.release": {
+        "layer": "repo",
+        "value": "npm"
+      },
       "ci.sonar": {
         "layer": "defaults",
         "value": true
@@ -462,7 +466,7 @@
         ]
       },
       "ci.sonar_exclusions": {
-        "layer": "source",
+        "layer": "repo",
         "value": [
           "apps/ng-demo-api/**",
           "apps/ng-demo-api-fastapi/**"
@@ -482,7 +486,11 @@
       },
       "kiln.ref": {
         "layer": "repo",
-        "value": "b1cb7bc213af96cce81da496308b15502014aa54"
+        "value": "81bf73c1b2817f9b3428a8e7fbadaffaab5e10d3"
+      },
+      "kiln.track": {
+        "layer": "repo",
+        "value": "feature/v1"
       },
       "repository.archetype": {
         "layer": "flags",
@@ -501,7 +509,7 @@
         "value": "rn-forge"
       },
       "schema_version": {
-        "layer": "source",
+        "layer": "defaults",
         "value": 1
       },
       "tasks.includes": {
@@ -509,23 +517,7 @@
         "value": []
       }
     },
-    "kiln_version": "0.1.0",
-    "scaffolded": [
-      ".nvmrc",
-      ".python-version",
-      ".vscode/extensions.json",
-      "CLAUDE.md",
-      "README.md",
-      "apps/.gitkeep",
-      "eslint.config.mjs",
-      "libs/.gitkeep",
-      "nx.json",
-      "package.json",
-      "pnpm-lock.yaml",
-      "pnpm-workspace.yaml",
-      "pyproject.toml",
-      "tsconfig.base.json"
-    ]
+    "kiln_version": "0.1.0"
   },
   "schema_version": "1"
 }

@@ -77,8 +77,8 @@ nav:
   - Runbooks:
       - runbooks/index.md
       - Releasing: runbooks/releasing.md
-      - Recovering from drift: runbooks/recovering-from-drift.md
       - Releasing — this repository's steps: runbooks/releasing-repo.md
+      - Recovering from drift: runbooks/recovering-from-drift.md
   - Reference:
       - reference/index.md
   - Releases: releases/index.md
@@ -87,106 +87,109 @@ nav:
       - Epics: specs/epics/index.md
       - E1–E10:
           - E1 — Packaging and compatibility:
-              - specs/epics/E1-packaging-and-compatibility/index.md
+              - specs/epics/E1-E10/E1-packaging-and-compatibility/index.md
           - E2 — Retire the HTTP entry point:
-              - specs/epics/E2-retire-http-entry-point/index.md
+              - specs/epics/E1-E10/E2-retire-http-entry-point/index.md
           - E3 — Core correctness:
-              - specs/epics/E3-core-correctness/index.md
+              - specs/epics/E1-E10/E3-core-correctness/index.md
           - E4 — Standard resource screen:
-              - specs/epics/E4-standard-resource-screen/index.md
-              - F4.1 — `@rn-forge/ng/crud` entry point: specs/epics/E4-standard-resource-screen/F4.1-crud-entry-point.md
-              - F4.2 — Bootstrap renderer and demo: specs/epics/E4-standard-resource-screen/F4.2-bootstrap-renderer-and-demo.md
-              - F4.3 — Accept the screen against a real backend: specs/epics/E4-standard-resource-screen/F4.3-wire-acceptance.md
+              - specs/epics/E1-E10/E4-standard-resource-screen/index.md
+              - F4.1 — `@rn-forge/ng/crud` entry point: specs/epics/E1-E10/E4-standard-resource-screen/F4.1-crud-entry-point.md
+              - F4.2 — Bootstrap renderer and demo: specs/epics/E1-E10/E4-standard-resource-screen/F4.2-bootstrap-renderer-and-demo.md
+              - F4.3 — Accept the screen against a real backend: specs/epics/E1-E10/E4-standard-resource-screen/F4.3-wire-acceptance.md
           - E5 — Session client auth:
-              - specs/epics/E5-session-client-auth/index.md
-              - F5.1 — Client model and wire contract: specs/epics/E5-session-client-auth/F5.1-client-model.md
-              - F5.2 — `@rn-forge/ng/auth` session client: specs/epics/E5-session-client-auth/F5.2-auth-wrapper.md
-              - F5.3 — Bootstrap auth UI: specs/epics/E5-session-client-auth/F5.3-bootstrap-auth-ui.md
-              - F5.4 — Acceptance against a session backend: specs/epics/E5-session-client-auth/F5.4-auth-acceptance.md
-              - F5.5 — Situational client extensions: specs/epics/E5-session-client-auth/F5.5-situational-client-extensions.md
-              - 'E5 — Design: the session wire contract': specs/epics/E5-session-client-auth/design.md
+              - specs/epics/E1-E10/E5-session-client-auth/index.md
+              - F5.1 — Client model and wire contract: specs/epics/E1-E10/E5-session-client-auth/F5.1-client-model.md
+              - F5.2 — `@rn-forge/ng/auth` session client: specs/epics/E1-E10/E5-session-client-auth/F5.2-auth-wrapper.md
+              - F5.3 — Bootstrap auth UI: specs/epics/E1-E10/E5-session-client-auth/F5.3-bootstrap-auth-ui.md
+              - F5.4 — Acceptance against a session backend: specs/epics/E1-E10/E5-session-client-auth/F5.4-auth-acceptance.md
+              - F5.5 — Situational client extensions: specs/epics/E1-E10/E5-session-client-auth/F5.5-situational-client-extensions.md
+              - 'E5 — Design: the session wire contract': specs/epics/E1-E10/E5-session-client-auth/design.md
           - E6 — Asynchronous resource:
-              - specs/epics/E6-asynchronous-resource/index.md
-              - F6.1 — `loadingTimings`: specs/epics/E6-asynchronous-resource/F6.1-loading-timings.md
-              - F6.2 — `keepPrevious`: specs/epics/E6-asynchronous-resource/F6.2-keep-previous.md
+              - specs/epics/E1-E10/E6-asynchronous-resource/index.md
+              - F6.1 — `loadingTimings`: specs/epics/E1-E10/E6-asynchronous-resource/F6.1-loading-timings.md
+              - F6.2 — `keepPrevious`: specs/epics/E1-E10/E6-asynchronous-resource/F6.2-keep-previous.md
           - E7 — Theme controller:
-              - specs/epics/E7-theme-controller/index.md
-              - F7.1 — Colour-mode service: specs/epics/E7-theme-controller/F7.1-color-mode-service.md
+              - specs/epics/E1-E10/E7-theme-controller/index.md
+              - F7.1 — Colour-mode service: specs/epics/E1-E10/E7-theme-controller/F7.1-color-mode-service.md
           - E8 — `@rn-forge/ng-tailwind` package:
-              - specs/epics/E8-tailwind-package/index.md
-              - F8.1 — The package and its release wiring: specs/epics/E8-tailwind-package/F8.1-package.md
-              - F8.2 — Tokens, tones, base sheet and Tailwind bridge: specs/epics/E8-tailwind-package/F8.2-css-contract.md
-              - F8.3 — `rnfButton`: specs/epics/E8-tailwind-package/F8.3-button.md
-              - F8.4 — Consumer and accessibility acceptance: specs/epics/E8-tailwind-package/F8.4-acceptance.md
+              - specs/epics/E1-E10/E8-tailwind-package/index.md
+              - F8.1 — The package and its release wiring: specs/epics/E1-E10/E8-tailwind-package/F8.1-package.md
+              - F8.2 — Tokens, tones, base sheet and Tailwind bridge: specs/epics/E1-E10/E8-tailwind-package/F8.2-css-contract.md
+              - F8.3 — `rnfButton`: specs/epics/E1-E10/E8-tailwind-package/F8.3-button.md
+              - F8.4 — Consumer and accessibility acceptance: specs/epics/E1-E10/E8-tailwind-package/F8.4-acceptance.md
           - E9 — Presentation primitives:
-              - specs/epics/E9-presentation-primitives/index.md
-              - 'F9.1 — Overlays: modal, drawer and confirm': specs/epics/E9-presentation-primitives/F9.1-overlays.md
-              - 'F9.2 — Feedback: badges, states, skeleton, progress and toast': specs/epics/E9-presentation-primitives/F9.2-feedback.md
-              - F9.3 — Form controls: specs/epics/E9-presentation-primitives/F9.3-form-controls.md
-              - F9.4 — Toolbar, selection chip and tabs: specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md
-              - F9.5 — ThemeToggle: specs/epics/E9-presentation-primitives/F9.5-theme-toggle.md
-              - F9.6 — Command palette: specs/epics/E9-presentation-primitives/F9.6-command-palette.md
-              - F9.7 — File drop zone: specs/epics/E9-presentation-primitives/F9.7-file-drop.md
-              - F9.8 — Command registry: specs/epics/E9-presentation-primitives/F9.8-command-registry.md
+              - specs/epics/E1-E10/E9-presentation-primitives/index.md
+              - 'F9.1 — Overlays: modal, drawer and confirm': specs/epics/E1-E10/E9-presentation-primitives/F9.1-overlays.md
+              - 'F9.2 — Feedback: badges, states, skeleton, progress and toast': specs/epics/E1-E10/E9-presentation-primitives/F9.2-feedback.md
+              - F9.3 — Form controls: specs/epics/E1-E10/E9-presentation-primitives/F9.3-form-controls.md
+              - F9.4 — Toolbar, selection chip and tabs: specs/epics/E1-E10/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md
+              - F9.5 — ThemeToggle: specs/epics/E1-E10/E9-presentation-primitives/F9.5-theme-toggle.md
+              - F9.6 — Command palette: specs/epics/E1-E10/E9-presentation-primitives/F9.6-command-palette.md
+              - F9.7 — File drop zone: specs/epics/E1-E10/E9-presentation-primitives/F9.7-file-drop.md
+              - F9.8 — Command registry: specs/epics/E1-E10/E9-presentation-primitives/F9.8-command-registry.md
           - E10 — Connected menu:
-              - specs/epics/E10-connected-menu/index.md
-              - F10.1 — Menu: specs/epics/E10-connected-menu/F10.1-menu.md
+              - specs/epics/E1-E10/E10-connected-menu/index.md
+              - F10.1 — Menu: specs/epics/E1-E10/E10-connected-menu/F10.1-menu.md
       - E11–E20:
           - E11 — Workspace generators:
-              - specs/epics/E11-workspace-generators/index.md
-              - F11.1 — `@rn-forge/ng-plugin`: specs/epics/E11-workspace-generators/F11.1-ng-plugin.md
-              - F11.2 — `@rn-forge/nx-plugin`: specs/epics/E11-workspace-generators/F11.2-nx-plugin.md
-              - F11.3 — `create-rn-forge-ng-workspace` CLI: specs/epics/E11-workspace-generators/F11.3-workspace-cli.md
-              - E11 — Design: specs/epics/E11-workspace-generators/design.md
+              - specs/epics/E11-E20/E11-workspace-generators/index.md
+              - F11.1 — `@rn-forge/ng-plugin`: specs/epics/E11-E20/E11-workspace-generators/F11.1-ng-plugin.md
+              - F11.2 — `@rn-forge/nx-plugin`: specs/epics/E11-E20/E11-workspace-generators/F11.2-nx-plugin.md
+              - F11.3 — `create-rn-forge-ng-workspace` CLI: specs/epics/E11-E20/E11-workspace-generators/F11.3-workspace-cli.md
+              - E11 — Design: specs/epics/E11-E20/E11-workspace-generators/design.md
           - E12 — On-demand features:
-              - specs/epics/E12-on-demand-features/index.md
+              - specs/epics/E11-E20/E12-on-demand-features/index.md
           - E13 — Portable CI:
-              - specs/epics/E13-portable-ci/index.md
-              - F13.1 — Discovered projects: specs/epics/E13-portable-ci/F13.1-discovered-projects.md
-              - F13.2 — One gate: specs/epics/E13-portable-ci/F13.2-one-gate.md
-              - F13.3 — Docs job: specs/epics/E13-portable-ci/F13.3-docs-job.md
-              - F13.4 — Safe release: specs/epics/E13-portable-ci/F13.4-safe-release.md
-              - F13.5 — Template contract: specs/epics/E13-portable-ci/F13.5-template-contract.md
-              - E13 design — Portable CI: specs/epics/E13-portable-ci/design.md
+              - specs/epics/E11-E20/E13-portable-ci/index.md
+              - F13.1 — Discovered projects: specs/epics/E11-E20/E13-portable-ci/F13.1-discovered-projects.md
+              - F13.2 — One gate: specs/epics/E11-E20/E13-portable-ci/F13.2-one-gate.md
+              - F13.3 — Docs job: specs/epics/E11-E20/E13-portable-ci/F13.3-docs-job.md
+              - F13.4 — Safe release: specs/epics/E11-E20/E13-portable-ci/F13.4-safe-release.md
+              - F13.5 — Template contract: specs/epics/E11-E20/E13-portable-ci/F13.5-template-contract.md
+              - E13 design — Portable CI: specs/epics/E11-E20/E13-portable-ci/design.md
           - E14 — RFC 9457 problem client support:
-              - specs/epics/E14-problem-client/index.md
-              - F14.1 — `Problem` and its helpers: specs/epics/E14-problem-client/F14.1-problem-types.md
-              - F14.2 — `ng/crud` and the HTTP guide: specs/epics/E14-problem-client/F14.2-crud-adoption.md
+              - specs/epics/E11-E20/E14-problem-client/index.md
+              - F14.1 — `Problem` and its helpers: specs/epics/E11-E20/E14-problem-client/F14.1-problem-types.md
+              - F14.2 — `ng/crud` and the HTTP guide: specs/epics/E11-E20/E14-problem-client/F14.2-crud-adoption.md
           - E15 — Server-sent event stream:
-              - specs/epics/E15-event-stream/index.md
-              - F15.1 — `createEventStream`: specs/epics/E15-event-stream/F15.1-event-stream.md
+              - specs/epics/E11-E20/E15-event-stream/index.md
+              - F15.1 — `createEventStream`: specs/epics/E11-E20/E15-event-stream/F15.1-event-stream.md
           - E16 — Key invalidation for `httpResource`:
-              - specs/epics/E16-resource-invalidation/index.md
-              - F16.1 — `Invalidation`: specs/epics/E16-resource-invalidation/F16.1-invalidation.md
+              - specs/epics/E11-E20/E16-resource-invalidation/index.md
+              - F16.1 — `Invalidation`: specs/epics/E11-E20/E16-resource-invalidation/F16.1-invalidation.md
           - E17 — kiln adoption:
-              - specs/epics/E17-kiln-adoption/index.md
-              - F17.1 — The docs follow kiln's work model: specs/epics/E17-kiln-adoption/F17.1-docs-model.md
-              - F17.2 — Cut over onto kiln: specs/epics/E17-kiln-adoption/F17.2-cutover.md
-              - F17.3 — The instruction files follow kiln's standard: specs/epics/E17-kiln-adoption/F17.3-instructions-follow-kiln-standard.md
-              - F17.4 — Asset subpaths are declared in source: specs/epics/E17-kiln-adoption/F17.4-asset-exports.md
-              - F17.5 — The consumer checks run from `kiln-devops`: specs/epics/E17-kiln-adoption/F17.5-consumer-checks-in-kiln.md
+              - specs/epics/E11-E20/E17-kiln-adoption/index.md
+              - F17.1 — The docs follow kiln's work model: specs/epics/E11-E20/E17-kiln-adoption/F17.1-docs-model.md
+              - F17.2 — Cut over onto kiln: specs/epics/E11-E20/E17-kiln-adoption/F17.2-cutover.md
+              - F17.3 — The instruction files follow kiln's standard: specs/epics/E11-E20/E17-kiln-adoption/F17.3-instructions-follow-kiln-standard.md
+              - F17.4 — Asset subpaths are declared in source: specs/epics/E11-E20/E17-kiln-adoption/F17.4-asset-exports.md
+              - F17.5 — The consumer checks run from `kiln-devops`: specs/epics/E11-E20/E17-kiln-adoption/F17.5-consumer-checks-in-kiln.md
           - E18 — npm publishing and independent versions:
-              - specs/epics/E18-npm-publishing-and-independent-versions/index.md
-              - F18.1 — npm publishing: specs/epics/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md
+              - specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/index.md
+              - F18.1 — npm publishing: specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.1-npm-publishing.md
+              - F18.2 — Consumer cells take the core peer once: specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.2-consumer-cells-take-the-core-peer-once.md
+              - F18.3 — Consumer cells follow the workspace tarball: specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.3-consumer-cells-follow-the-workspace-tarball.md
+              - F18.4 — CHANGELOG headings in the kiln standard shape: specs/epics/E11-E20/E18-npm-publishing-and-independent-versions/F18.4-changelog-headings-in-the-kiln-standard-shape.md
           - E19 — ngkit simplification:
-              - specs/epics/E19-ngkit-simplification/index.md
-              - F19.1 — Short records and disposable build briefs: specs/epics/E19-ngkit-simplification/F19.1-specs-and-briefs.md
-              - F19.2 — One current explanation per audience: specs/epics/E19-ngkit-simplification/F19.2-current-documentation.md
-              - F19.3 — Behavioral coverage and measured simplification: specs/epics/E19-ngkit-simplification/F19.3-behavioral-baselines.md
-              - F19.4 — Bounded stream and permission-view lifetimes: specs/epics/E19-ngkit-simplification/F19.4-core-and-permissions.md
-              - F19.5 — Configuration and widgets with explicit owners: specs/epics/E19-ngkit-simplification/F19.5-configuration-and-widgets.md
-              - F19.6 — Forms and CRUD preserve application values: specs/epics/E19-ngkit-simplification/F19.6-forms-and-crud.md
-              - F19.7 — Settings notifications with consumer lifetimes: specs/epics/E19-ngkit-simplification/F19.7-settings-lifetimes.md
-              - F19.8 — Executable package boundaries and consumer contracts: specs/epics/E19-ngkit-simplification/F19.8-boundaries-and-consumers.md
-              - ngkit simplification — review and proposed design: specs/epics/E19-ngkit-simplification/design.md
+              - specs/epics/E11-E20/E19-ngkit-simplification/index.md
+              - F19.1 — Short records and disposable build briefs: specs/epics/E11-E20/E19-ngkit-simplification/F19.1-specs-and-briefs.md
+              - F19.2 — One current explanation per audience: specs/epics/E11-E20/E19-ngkit-simplification/F19.2-current-documentation.md
+              - F19.3 — Behavioral coverage and measured simplification: specs/epics/E11-E20/E19-ngkit-simplification/F19.3-behavioral-baselines.md
+              - F19.4 — Bounded stream and permission-view lifetimes: specs/epics/E11-E20/E19-ngkit-simplification/F19.4-core-and-permissions.md
+              - F19.5 — Configuration and widgets with explicit owners: specs/epics/E11-E20/E19-ngkit-simplification/F19.5-configuration-and-widgets.md
+              - F19.6 — Forms and CRUD preserve application values: specs/epics/E11-E20/E19-ngkit-simplification/F19.6-forms-and-crud.md
+              - F19.7 — Settings notifications with consumer lifetimes: specs/epics/E11-E20/E19-ngkit-simplification/F19.7-settings-lifetimes.md
+              - F19.8 — Executable package boundaries and consumer contracts: specs/epics/E11-E20/E19-ngkit-simplification/F19.8-boundaries-and-consumers.md
+              - ngkit simplification — review and proposed design: specs/epics/E11-E20/E19-ngkit-simplification/design.md
           - E20 — Virtual data grid:
-              - specs/epics/E20-data-grid/index.md
-              - F20.1 — Grid decisions: specs/epics/E20-data-grid/F20.1-decisions.md
-              - F20.2 — Headless grid controller in ng/data: specs/epics/E20-data-grid/F20.2-headless-controller.md
-              - F20.3 — Grid renderer: specs/epics/E20-data-grid/F20.3-grid-renderer.md
-              - F20.4 — Column manager: specs/epics/E20-data-grid/F20.4-column-manager.md
-              - F20.5 — Performance gate, harness and docs: specs/epics/E20-data-grid/F20.5-gate-harness-docs.md
-              - E20 — Design: specs/epics/E20-data-grid/design.md
+              - specs/epics/E11-E20/E20-data-grid/index.md
+              - F20.1 — Grid decisions: specs/epics/E11-E20/E20-data-grid/F20.1-decisions.md
+              - F20.2 — Headless grid controller in ng/data: specs/epics/E11-E20/E20-data-grid/F20.2-headless-controller.md
+              - F20.3 — Grid renderer: specs/epics/E11-E20/E20-data-grid/F20.3-grid-renderer.md
+              - F20.4 — Column manager: specs/epics/E11-E20/E20-data-grid/F20.4-column-manager.md
+              - F20.5 — Performance gate, harness and docs: specs/epics/E11-E20/E20-data-grid/F20.5-gate-harness-docs.md
+              - E20 — Design: specs/epics/E11-E20/E20-data-grid/design.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

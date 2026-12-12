@@ -1,6 +1,6 @@
 {
   "name": "@rn-forge/ng",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Core Angular utilities for the rn-forge toolkit.",
   "license": "MIT",
   "repository": {
@@ -13,14 +13,14 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "content-disposition": "^3.0.0",
+    "content-disposition": "^3.1.0",
     "tinykeys": "^4.0.1"
   },
   "devDependencies": {
-    "@angular/common": "^22.2.5",
-    "@angular/core": "^22.2.5",
-    "@angular/forms": "^22.2.5",
-    "@angular/router": "^22.2.5",
+    "@angular/common": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/forms": "^22.3.2",
+    "@angular/router": "^22.3.2",
     "@types/lodash-es": "^4.17.12",
     "rxjs": "~7.8.2"
   },

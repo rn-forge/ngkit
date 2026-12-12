@@ -9,17 +9,17 @@
 [Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
 
 Release 6 carries E9's first four families for `ng-tailwind`:
-[overlays](../../specs/epics/E9-presentation-primitives/F9.1-overlays.md),
-[feedback](../../specs/epics/E9-presentation-primitives/F9.2-feedback.md),
-[form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md),
-[toolbar, selection chip and tabs](../../specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md),
+[overlays](../../specs/epics/E1-E10/E9-presentation-primitives/F9.1-overlays.md),
+[feedback](../../specs/epics/E1-E10/E9-presentation-primitives/F9.2-feedback.md),
+[form controls](../../specs/epics/E1-E10/E9-presentation-primitives/F9.3-form-controls.md),
+[toolbar, selection chip and tabs](../../specs/epics/E1-E10/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md),
 and the
-[command palette](../../specs/epics/E9-presentation-primitives/F9.6-command-palette.md)
+[command palette](../../specs/epics/E1-E10/E9-presentation-primitives/F9.6-command-palette.md)
 over its headless
-[command registry](../../specs/epics/E9-presentation-primitives/F9.8-command-registry.md)
+[command registry](../../specs/epics/E1-E10/E9-presentation-primitives/F9.8-command-registry.md)
 in `@rn-forge/ng`. It also carries
-[E20](../../specs/epics/E20-data-grid/index.md), the virtual data grid: a
-headless controller in a new `@rn-forge/ng/data` entry point and its renderer,
+[E20](../../specs/epics/E11-E20/E20-data-grid/index.md), the virtual data grid:
+a headless controller in a new `@rn-forge/ng/data` entry point and its renderer,
 `rnf-grid`, in `@rn-forge/ng-tailwind`, with a column manager, a performance
 gate, a test harness and docs.
 
@@ -34,17 +34,17 @@ owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F9.1 — Overlays: modal, drawer and confirm](../../specs/epics/E9-presentation-primitives/F9.1-overlays.md) | E9 | Closed |
-| [F9.2 — Feedback: badges, states, skeleton, progress and toast](../../specs/epics/E9-presentation-primitives/F9.2-feedback.md) | E9 | Closed |
-| [F9.3 — Form controls](../../specs/epics/E9-presentation-primitives/F9.3-form-controls.md) | E9 | Closed |
-| [F9.4 — Toolbar, selection chip and tabs](../../specs/epics/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md) | E9 | Closed |
-| [F9.6 — Command palette](../../specs/epics/E9-presentation-primitives/F9.6-command-palette.md) | E9 | Closed |
-| [F9.8 — Command registry](../../specs/epics/E9-presentation-primitives/F9.8-command-registry.md) | E9 | Closed |
-| [F20.1 — Grid decisions](../../specs/epics/E20-data-grid/F20.1-decisions.md) | E20 | Closed |
-| [F20.2 — Headless grid controller in ng/data](../../specs/epics/E20-data-grid/F20.2-headless-controller.md) | E20 | Closed |
-| [F20.3 — Grid renderer](../../specs/epics/E20-data-grid/F20.3-grid-renderer.md) | E20 | Closed |
-| [F20.4 — Column manager](../../specs/epics/E20-data-grid/F20.4-column-manager.md) | E20 | Closed |
-| [F20.5 — Performance gate, harness and docs](../../specs/epics/E20-data-grid/F20.5-gate-harness-docs.md) | E20 | Closed |
+| [F9.1 — Overlays: modal, drawer and confirm](../../specs/epics/E1-E10/E9-presentation-primitives/F9.1-overlays.md) | E9 | Closed |
+| [F9.2 — Feedback: badges, states, skeleton, progress and toast](../../specs/epics/E1-E10/E9-presentation-primitives/F9.2-feedback.md) | E9 | Closed |
+| [F9.3 — Form controls](../../specs/epics/E1-E10/E9-presentation-primitives/F9.3-form-controls.md) | E9 | Closed |
+| [F9.4 — Toolbar, selection chip and tabs](../../specs/epics/E1-E10/E9-presentation-primitives/F9.4-toolbar-selection-and-tabs.md) | E9 | Closed |
+| [F9.6 — Command palette](../../specs/epics/E1-E10/E9-presentation-primitives/F9.6-command-palette.md) | E9 | Closed |
+| [F9.8 — Command registry](../../specs/epics/E1-E10/E9-presentation-primitives/F9.8-command-registry.md) | E9 | Closed |
+| [F20.1 — Grid decisions](../../specs/epics/E11-E20/E20-data-grid/F20.1-decisions.md) | E20 | Closed |
+| [F20.2 — Headless grid controller in ng/data](../../specs/epics/E11-E20/E20-data-grid/F20.2-headless-controller.md) | E20 | Closed |
+| [F20.3 — Grid renderer](../../specs/epics/E11-E20/E20-data-grid/F20.3-grid-renderer.md) | E20 | Closed |
+| [F20.4 — Column manager](../../specs/epics/E11-E20/E20-data-grid/F20.4-column-manager.md) | E20 | Closed |
+| [F20.5 — Performance gate, harness and docs](../../specs/epics/E11-E20/E20-data-grid/F20.5-gate-harness-docs.md) | E20 | Closed |
 
 <!-- END derived scope -->
 
@@ -52,7 +52,7 @@ owner approves.
 
 - E9 is elaborated and F9.1–F9.4 are scheduled into Release 6, in that order
   (owner decision, 2026-12-02). F9.5–F9.7 stay deferred; the data grid becomes
-  [E20](../../specs/epics/E20-data-grid/index.md), deferred.
+  [E20](../../specs/epics/E11-E20/E20-data-grid/index.md), deferred.
 - F9.6 and the command registry, moved from E12's F12.8 to E9 as F9.8, join
   Release 6 before it is tagged; the palette searches an application's layout
   and static content, and `@rn-forge/ng` gains `tinykeys` as a dependency for
