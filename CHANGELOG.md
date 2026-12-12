@@ -1,5 +1,24 @@
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
+Release 8 changes how the packages are checked and released, not what they do:
+no public API changes. The consumer check installs the `@rn-forge/ng` tarball
+packed at the current version, so a release cut no longer edits the consumer
+cells (F18.2, F18.3), and every release heading in this file now has the Keep a
+Changelog shape (F18.4).
+
+### ⬆️ Upgrading
+
+- `@rn-forge/ng` now depends on `content-disposition` `^3.1.0`, up from
+  `^3.0.0`. No peer dependency range changes.
+
+### 🏡 Chores
+
+- The development dependencies are updated (Angular 22.3, Nx 24.1, jsdom 31,
+  `jsonc-eslint-parser` 3 and the Python docs tooling); the peer ranges stay
+  as they were, so Angular 22.0 and 22.1 are still supported.
+
 ## [0.8.0] - 2026-12-09
 
 Release 7 adds a headless colour-mode service to `@rn-forge/ng` (E7), a theme

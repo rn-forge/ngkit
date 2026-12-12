@@ -55,8 +55,8 @@ headings; no published package changes.
 Started 2026-12-10 on `feature/release-8`. S18.2.1 closed the same day, closing
 F18.2. F18.3 and F18.4 joined on 2026-12-11; S18.4.1 closed the same day, met by
 the kiln upgrade. S18.4.2 and S18.3.1 closed on 2026-12-11, closing F18.4 and
-F18.3. Next: the release notes under `[Unreleased]`, the release cut and its
-pull request.
+F18.3. The release was cut as `v0.9.0` (`task version -- minor` on
+`feature/release-8`).
 
 ## Absorbed Dependabot pull requests
 
