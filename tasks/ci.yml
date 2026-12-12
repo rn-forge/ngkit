@@ -53,6 +53,18 @@ tasks:
     cmds:
       - '{{.DEVOPS}} sonar-target'
 
+  changes:
+    desc: "CI only: Print whether the change touches only documentation, for $GITHUB_OUTPUT."
+    silent: true
+    cmds:
+      - |
+        set -euo pipefail
+        base="${BASE:-}"
+        if [ "${EVENT_NAME:-}" = push ]; then
+          base=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+        fi
+        {{.DEVOPS}} docs-only "$base"
+
   internal-ranges:
     desc: "CI only: Check that members depend on each other by workspace:^ or workspace:~, or also workspace:* in a fixed release group."
     silent: true
