@@ -23,10 +23,11 @@ and E9 on 2026-12-07; the owner then added E10 (F10.1) to it, which closed
 2026-12-08; F18.1 (npm publishing by Trusted Publishing) joined it, and Release
 7 shipped as `v0.8.0` (2026-12-09), the first release on npm.
 [Release 8](../releases/release-8/index.md) (F18.2–F18.4) shipped as `v0.9.0`
-(2026-12-12). [Release 9](../releases/release-9/index.md) (F9.9–F9.11) reopens
-E9 with disabled tabs, a tooltip and a time range control. E11's `nx-plugin` and
-workspace CLI (F11.2, F11.3) are retired: kiln owns repository-level setup. E6
-is elaborated (2026-10-24) down to loading timings in `ng/core`; F6.1's open
+(2026-12-12). [Release 9](../releases/release-9/index.md) (F9.9–F9.12, F20.6)
+reopens E9 with disabled tabs, a tooltip, a time range control and a slider, and
+E20 with column resize and visibility; it is cut as `v0.10.0`. E11's `nx-plugin`
+and workspace CLI (F11.2, F11.3) are retired: kiln owns repository-level setup.
+E6 is elaborated (2026-10-24) down to loading timings in `ng/core`; F6.1's open
 question was answered 2026-11-18; everything else is deferred. E17 (2026-11-02)
 adopts kiln's `node-lib` archetype: F17.1 converts the docs to kiln's work
 model, F17.2 cuts the CI over; it is in Release 3, F17.1 started 2026-11-03, and

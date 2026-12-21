@@ -1,5 +1,38 @@
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-21
+
+Release 9 adds disabled tabs, a tooltip, a time range control and a slider to
+`@rn-forge/ng-tailwind` (F9.9 to F9.12), and grid columns a viewer can resize,
+that cannot be hidden, or that are hidden by default (F20.6). Everything is
+additive.
+
+### 🚀 Features
+
+- `@rn-forge/ng-tailwind`: `rnfTab` takes `disabled`. A disabled tab stays
+  focusable and described but is never selected, and `rnfTabs` skips it when
+  it picks a fallback. Tabs can now be rendered from a list with `@for`.
+- `@rn-forge/ng-tailwind`: `RnfTooltip` (`[rnfTooltip]`), a themed tooltip shown
+  on hover and keyboard focus, and `disabledReason` on `RnfButton`, so a
+  disabled button stays reachable and explains itself.
+- `@rn-forge/ng-tailwind`: `RnfTimeRange` (`rnf-time-range`), a start and end
+  control inside a duration, with two thumbs and two time fields, bound by
+  `model()` (`RnfTimeRangeValue`).
+- `@rn-forge/ng-tailwind`: `RnfSlider` (`rnf-slider`), a single-value slider for
+  a seek bar, whose value can move on its own while the user is not dragging;
+  `committed` emits when the user lets go.
+- `@rn-forge/ng-tailwind`: grid columns have a header resize handle (`resizable`
+  and `minWidth` on the column, `resizable` on `rnf-grid`), can be kept out of
+  the column manager's hide list (`hideable`), and can start hidden
+  (`visible`). `RnfGridLabels` gains `resizeColumn` and `alwaysShown`.
+
+### 🏡 Chores
+
+- The development dependencies are updated (Nx 24.1.1, `pip-licenses` 6,
+  `mdformat-mkdocs` 6), and the lockfile takes `parse5` 8.1.1 for
+  GHSA-wp8c-jm64-5g84. No dependency or peer range of a published package
+  changes.
+
 ## [0.9.0] - 2026-12-12
 
 Release 8 changes how the packages are checked and released, not what they do:

@@ -60,7 +60,8 @@ S9.9.2 closed 2026-12-21, closing F9.9. S9.10.1 and S9.10.2 closed 2026-12-21,
 closing F9.10. S9.11.1 closed 2026-12-21, closing F9.11. F9.12 and F20.6 were
 added 2026-12-21; S9.12.1 closed 2026-12-21, closing F9.12; S20.6.1, S20.6.2 and
 S20.6.3 closed 2026-12-21, closing F20.6 and E20 again. Every story in scope is
-closed; the release cut and the Dependabot pull requests remain.
+closed. #43, #45 and #46 were absorbed, and the release was cut as `v0.10.0`
+(`task version -- minor` on `feature/release-9`).
 
 ## Absorbed Dependabot pull requests
 
@@ -89,9 +90,7 @@ $ git log --oneline -E --grep 'F9\.(9|10|11|12)|S9\.(9|10|11|12)\.[0-9]|F20\.6|S
 
 ## Deferred Dependabot pull requests
 
-Open against `main`, to be taken by `feature/release-9` before the cut: #43 (npm
-group, deferred from Release 8 because its CI fails in `test-cloud`), #45
-(`pip-licenses` 6.0.1) and #46 (`mdformat-mkdocs` 6.0.2).
+None: #43, #45 and #46 are absorbed (above).
 
 ## Shipped
 
