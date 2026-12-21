@@ -19,7 +19,7 @@ Jump to:
 | -- | -- | -- | -- |
 | [E5 — Session client auth](E1-E10/E5-session-client-auth/index.md) | Active | 1 New · 4 Closed | release-3, release-4 |
 | [E6 — Asynchronous resource](E1-E10/E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
-| [E9 — Presentation primitives](E1-E10/E9-presentation-primitives/index.md) | Active | 3 New · 8 Closed | release-6, release-7, release-9 |
+| [E9 — Presentation primitives](E1-E10/E9-presentation-primitives/index.md) | Active | 1 Active · 2 New · 8 Closed | release-6, release-7, release-9 |
 | [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
 
 ### Deferred
@@ -42,7 +42,7 @@ Jump to:
 | [E6 — Asynchronous resource](E1-E10/E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
 | [E7 — Theme controller](E1-E10/E7-theme-controller/index.md) | Closed | 1 Closed | release-7 |
 | [E8 — `@rn-forge/ng-tailwind` package](E1-E10/E8-tailwind-package/index.md) | Closed | 4 Closed | release-2 |
-| [E9 — Presentation primitives](E1-E10/E9-presentation-primitives/index.md) | Active | 3 New · 8 Closed | release-6, release-7, release-9 |
+| [E9 — Presentation primitives](E1-E10/E9-presentation-primitives/index.md) | Active | 1 Active · 2 New · 8 Closed | release-6, release-7, release-9 |
 | [E10 — Connected menu](E1-E10/E10-connected-menu/index.md) | Closed | 1 Closed | release-7 |
 
 ### E11–E20

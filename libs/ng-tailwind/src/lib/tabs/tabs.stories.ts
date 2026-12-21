@@ -35,6 +35,42 @@ class RnfTabsDemo {
   protected readonly tab = signal('tags');
 }
 
+@Component({
+  selector: 'rnf-tabs-disabled-demo',
+  imports: [RnfTabs, RnfTabList, RnfTab, RnfTabPanel, RnfTabContent],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <rnf-tabs [(selected)]="tab">
+        <div rnfTabList ariaLabel="Editor">
+          <button rnfTab value="tags">Tags</button>
+          <button
+            rnfTab
+            value="checks"
+            [disabled]="true"
+            aria-describedby="checks-why">
+            Checks
+          </button>
+          <button rnfTab value="notes">Notes</button>
+        </div>
+        <p id="checks-why">Checks needs a saved item</p>
+        <div rnfTabPanel value="tags">
+          <ng-template rnfTabContent>Tags panel</ng-template>
+        </div>
+        <div rnfTabPanel value="checks">
+          <ng-template rnfTabContent>Checks panel</ng-template>
+        </div>
+        <div rnfTabPanel value="notes">
+          <ng-template rnfTabContent>Notes panel</ng-template>
+        </div>
+      </rnf-tabs>
+    </div>
+  `,
+})
+class RnfTabsDisabledDemo {
+  protected readonly tab = signal('tags');
+}
+
 const meta: Meta<RnfTabs> = {
   title: 'Components/Tabs',
   component: RnfTabs,
@@ -49,5 +85,13 @@ export const Default: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfTabsDemo] },
     template: '<rnf-tabs-demo />',
+  }),
+};
+
+/** `Checks` is disabled and described by a visible hint: focusable, never selected. */
+export const Disabled: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfTabsDisabledDemo] },
+    template: '<rnf-tabs-disabled-demo />',
   }),
 };

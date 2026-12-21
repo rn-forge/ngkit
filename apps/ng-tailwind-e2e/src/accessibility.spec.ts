@@ -25,6 +25,7 @@ const fileDropStory = 'components-filedrop--default';
 const themeToggleStory = 'components-themetoggle--default';
 const menuStory = 'components-menu--default';
 const tabsStory = 'components-tabs--default';
+const tabsDisabledStory = 'components-tabs--disabled';
 const gridStories = [
   'components-grid--default',
   'components-grid--single-selection',
@@ -315,6 +316,29 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.locator('[role="tabpanel"]:visible')).toHaveText(
         'Checks panel',
       );
+    });
+
+    test('axe reports no violation in the disabled tabs', async ({ page }) => {
+      await open(page, tabsDisabledStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('a disabled tab is reachable but not selected', async ({ page }) => {
+      await open(page, tabsDisabledStory);
+      const tabs = page.locator('[role="tab"]');
+      await tabs.nth(0).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(tabs.nth(1)).toBeFocused();
+      await expect(tabs.nth(1)).toHaveAttribute('aria-disabled', 'true');
+      await expect(page.locator('[role="tabpanel"]:visible')).toHaveText(
+        'Tags panel',
+      );
+      await page.keyboard.press('ArrowRight');
+      await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
     });
 
     test('axe reports no violation in the tri-state field', async ({

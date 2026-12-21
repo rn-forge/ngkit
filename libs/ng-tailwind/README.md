@@ -561,7 +561,8 @@ tab; the library does not use the Router. The application writes the
 `rnfTabList` element, because aria finds a tab's list through DI, which follows
 where an element is declared. A panel's `rnfTabContent` template renders only
 while its tab is selected. A `selected` that matches no tab, including the
-initial `''`, becomes the first tab's value.
+initial `''`, becomes the first enabled tab's value, or `''` when every tab is
+disabled.
 
 ```ts
 import {
@@ -607,6 +608,19 @@ go(tab: string) {
 
 ```html
 <rnf-tabs [selected]="tab()" (selectedChange)="go($event)">...</rnf-tabs>
+```
+
+Add `[disabled]` to an `rnfTab` to show a tab that cannot be selected yet. It
+stays focusable (the arrow keys reach it), carries `aria-disabled`, and is never
+selected by a click or key; the fallback rule skips it. A tab that becomes
+disabled while selected stays selected until the application changes `selected`.
+Point `aria-describedby` at a visible or visually hidden reason:
+
+```html
+<button rnfTab value="checks" [disabled]="!saved()" aria-describedby="checks-why">
+  Checks
+</button>
+<span id="checks-why" class="sr-only">Needs a saved item</span>
 ```
 
 | Piece | Input | Values |

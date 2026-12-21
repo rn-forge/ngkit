@@ -34,6 +34,41 @@ class TabsHost {
 @Component({
   imports: tabImports,
   template: `
+    <rnf-tabs [(selected)]="tab">
+      <div rnfTabList ariaLabel="Editor">
+        <button rnfTab value="tags" [disabled]="tagsDisabled()">Tags</button>
+        <button
+          rnfTab
+          value="checks"
+          [disabled]="checksDisabled()"
+          aria-describedby="checks-why">
+          Checks
+        </button>
+        <button rnfTab value="notes" [disabled]="notesDisabled()">Notes</button>
+      </div>
+      <span id="checks-why">Needs a saved item</span>
+      <div rnfTabPanel value="tags">
+        <ng-template rnfTabContent><p>Tags content</p></ng-template>
+      </div>
+      <div rnfTabPanel value="checks">
+        <ng-template rnfTabContent><p>Checks content</p></ng-template>
+      </div>
+      <div rnfTabPanel value="notes">
+        <ng-template rnfTabContent><p>Notes content</p></ng-template>
+      </div>
+    </rnf-tabs>
+  `,
+})
+class DisabledHost {
+  readonly tab = signal('tags');
+  readonly tagsDisabled = signal(false);
+  readonly checksDisabled = signal(true);
+  readonly notesDisabled = signal(false);
+}
+
+@Component({
+  imports: tabImports,
+  template: `
     <rnf-tabs [selected]="tab()" (selectedChange)="go($event)">
       <div rnfTabList ariaLabel="Editor">
         <button rnfTab value="tags">Tags</button>
@@ -129,6 +164,93 @@ describe('RnfTabs (F9.4, S9.4.3)', () => {
       TestBed.resetTestingModule();
       await create('');
       expect(fixture.componentInstance.tab()).toBe('tags');
+    });
+  });
+
+  describe('disabled tabs (F9.9, S9.9.1)', () => {
+    let fixture: ComponentFixture<DisabledHost>;
+    const root = () => fixture.nativeElement as HTMLElement;
+    const tabs = () =>
+      Array.from(root().querySelectorAll<HTMLElement>('[role="tab"]'));
+    const list = () => root().querySelector('[role="tablist"]') as HTMLElement;
+    const host = () => fixture.componentInstance;
+    const press = async (key: string) => {
+      list().dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true }),
+      );
+      await settle(fixture);
+    };
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(DisabledHost);
+      await settle(fixture);
+    });
+
+    it('renders aria-disabled and keeps the tab focusable', () => {
+      const checks = tabs()[1];
+      expect(checks.getAttribute('aria-disabled')).toBe('true');
+      expect(checks.hasAttribute('disabled')).toBe(false);
+      expect(checks.getAttribute('aria-describedby')).toBe('checks-why');
+    });
+
+    it('a click does not select a disabled tab', async () => {
+      tabs()[1].click();
+      await settle(fixture);
+      expect(host().tab()).toBe('tags');
+    });
+
+    it('arrow keys pass over without selecting it', async () => {
+      tabs()[0].focus();
+      await press('ArrowRight');
+      expect(document.activeElement).toBe(tabs()[1]);
+      expect(host().tab()).toBe('tags');
+      expect(tabs()[1].getAttribute('aria-selected')).not.toBe('true');
+      await press('ArrowRight');
+      expect(host().tab()).toBe('notes');
+    });
+
+    it('Enter and Space on a disabled tab do nothing', async () => {
+      tabs()[0].focus();
+      await press('ArrowRight');
+      await press('Enter');
+      expect(host().tab()).toBe('tags');
+      await press(' ');
+      expect(host().tab()).toBe('tags');
+    });
+
+    it('selecting a disabled value falls back to the first enabled tab', async () => {
+      host().tab.set('checks');
+      await settle(fixture);
+      expect(host().tab()).toBe('tags');
+      host().tagsDisabled.set(true);
+      await settle(fixture);
+      host().tab.set('checks');
+      await settle(fixture);
+      expect(host().tab()).toBe('notes');
+    });
+
+    it('no enabled tab leaves nothing selected', async () => {
+      host().tagsDisabled.set(true);
+      host().notesDisabled.set(true);
+      await settle(fixture);
+      host().tab.set('checks');
+      await settle(fixture);
+      expect(host().tab()).toBe('');
+      expect(
+        tabs().some((t) => t.getAttribute('aria-selected') === 'true'),
+      ).toBe(false);
+      expect(root().textContent).not.toContain('content');
+    });
+
+    it('a selected tab that becomes disabled stays selected', async () => {
+      host().checksDisabled.set(false);
+      await settle(fixture);
+      host().tab.set('checks');
+      await settle(fixture);
+      host().checksDisabled.set(true);
+      await settle(fixture);
+      expect(host().tab()).toBe('checks');
+      expect(root().textContent).toContain('Checks content');
     });
   });
 
