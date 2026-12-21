@@ -22,95 +22,52 @@ const SHOW_DELAY = 500;
 const HIDE_DELAY = 100;
 
 /**
- * A short text shown beside a focusable element on hover (after 500 ms) and on keyboard focus,
- * and set as the element's accessible description through CDK's `AriaDescriber`, so it is
- * announced on focus whether or not the bubble is shown. Escape hides the bubble. An empty,
- * `null` or `undefined` text shows and describes nothing.
- *
- * Hand-rolled under the ADR-0001 principle 1 exemption: neither `@angular/cdk` nor
- * `@angular/aria` has a tooltip; description and positioning come from CDK.
+ * Attaches the tooltip behaviour to the current element. Call in an injection context.
+ * Shared by `RnfTooltip` and `RnfButton`'s `disabledReason`; not exported from the package.
  */
-@Directive({
-  selector: '[rnfTooltip]',
-  host: { '(keydown.escape)': 'hide()' },
-})
-export class RnfTooltip {
-  /** The text; empty, `null` or `undefined` shows nothing and describes nothing. */
-  readonly rnfTooltip = input<string | null | undefined>();
+export function useRnfTooltip(text: () => string | null | undefined): void {
+  const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  const injector = inject(Injector);
+  const describer = inject(AriaDescriber);
+  const focusMonitor = inject(FocusMonitor);
 
-  private readonly host =
-    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
-  private readonly describer = inject(AriaDescriber);
-  private readonly focusMonitor = inject(FocusMonitor);
+  let overlayRef: OverlayRef | null = null;
+  let panelRef: ComponentRef<RnfTooltipPanel> | null = null;
+  let showTimer: ReturnType<typeof setTimeout> | undefined;
+  let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
-  private overlayRef: OverlayRef | null = null;
-  private panelRef: ComponentRef<RnfTooltipPanel> | null = null;
-  private showTimer: ReturnType<typeof setTimeout> | undefined;
-  private hideTimer: ReturnType<typeof setTimeout> | undefined;
-  private readonly cancelHide = () => clearTimeout(this.hideTimer);
-  private readonly startHide = () => this.scheduleHide();
+  const clearTimers = (): void => {
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+  };
+  const cancelHide = (): void => clearTimeout(hideTimer);
 
-  constructor() {
-    effect((onCleanup) => {
-      const text = this.rnfTooltip();
-      if (!text) {
-        this.hide();
-        return;
-      }
-      this.describer.describe(this.host, text);
-      this.panelRef?.setInput('text', text);
-      onCleanup(() => this.describer.removeDescription(this.host, text));
-    });
-
-    this.host.addEventListener('mouseenter', () => this.scheduleShow());
-    this.host.addEventListener('mouseleave', () => {
-      clearTimeout(this.showTimer);
-      this.scheduleHide();
-    });
-    this.focusMonitor.monitor(this.host).subscribe((origin) => {
-      if (origin === 'keyboard') {
-        this.show();
-      } else if (origin === null) {
-        this.hide();
-      }
-    });
-
-    inject(DestroyRef).onDestroy(() => {
-      this.clearTimers();
-      this.focusMonitor.stopMonitoring(this.host);
-      this.overlayRef?.dispose();
-      this.overlayRef = null;
-      this.panelRef = null;
-    });
-  }
-
-  private scheduleShow(): void {
-    this.clearTimers();
-    this.showTimer = setTimeout(() => this.show(), SHOW_DELAY);
-  }
-
-  private scheduleHide(): void {
-    clearTimeout(this.hideTimer);
-    this.hideTimer = setTimeout(() => this.hide(), HIDE_DELAY);
-  }
-
-  private clearTimers(): void {
-    clearTimeout(this.showTimer);
-    clearTimeout(this.hideTimer);
-  }
-
-  private show(): void {
-    const text = this.rnfTooltip();
-    this.clearTimers();
-    if (!text || this.panelRef) {
+  const hide = (): void => {
+    clearTimers();
+    if (!panelRef) {
       return;
     }
-    this.overlayRef ??= createOverlayRef(this.injector, {
-      positionStrategy: createFlexibleConnectedPositionStrategy(
-        this.injector,
-        this.host,
-      )
+    const el = panelRef.location.nativeElement as HTMLElement;
+    el.removeEventListener('mouseenter', cancelHide);
+    el.removeEventListener('mouseleave', startHide);
+    overlayRef?.detach();
+    panelRef = null;
+  };
+
+  const scheduleHide = (): void => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, HIDE_DELAY);
+  };
+  const startHide = (): void => scheduleHide();
+
+  const show = (): void => {
+    const current = text();
+    clearTimers();
+    if (!current || panelRef) {
+      return;
+    }
+    overlayRef ??= createOverlayRef(injector, {
+      positionStrategy: createFlexibleConnectedPositionStrategy(injector, host)
         .withPositions([
           {
             originX: 'center',
@@ -130,26 +87,73 @@ export class RnfTooltip {
         .withFlexibleDimensions(false)
         .withViewportMargin(8)
         .withPush(false),
-      scrollStrategy: createRepositionScrollStrategy(this.injector),
+      scrollStrategy: createRepositionScrollStrategy(injector),
     });
-    this.panelRef = this.overlayRef.attach(
-      new ComponentPortal(RnfTooltipPanel),
-    );
-    this.panelRef.setInput('text', text);
-    const el = this.panelRef.location.nativeElement as HTMLElement;
-    el.addEventListener('mouseenter', this.cancelHide);
-    el.addEventListener('mouseleave', this.startHide);
-  }
+    panelRef = overlayRef.attach(new ComponentPortal(RnfTooltipPanel));
+    panelRef.setInput('text', current);
+    const el = panelRef.location.nativeElement as HTMLElement;
+    el.addEventListener('mouseenter', cancelHide);
+    el.addEventListener('mouseleave', startHide);
+  };
 
-  protected hide(): void {
-    this.clearTimers();
-    if (!this.panelRef) {
+  const scheduleShow = (): void => {
+    clearTimers();
+    showTimer = setTimeout(show, SHOW_DELAY);
+  };
+
+  effect((onCleanup) => {
+    const current = text();
+    if (!current) {
+      hide();
       return;
     }
-    const el = this.panelRef.location.nativeElement as HTMLElement;
-    el.removeEventListener('mouseenter', this.cancelHide);
-    el.removeEventListener('mouseleave', this.startHide);
-    this.overlayRef?.detach();
-    this.panelRef = null;
+    describer.describe(host, current);
+    panelRef?.setInput('text', current);
+    onCleanup(() => describer.removeDescription(host, current));
+  });
+
+  host.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      hide();
+    }
+  });
+  host.addEventListener('mouseenter', scheduleShow);
+  host.addEventListener('mouseleave', () => {
+    clearTimeout(showTimer);
+    scheduleHide();
+  });
+  focusMonitor.monitor(host).subscribe((origin) => {
+    if (origin === 'keyboard') {
+      show();
+    } else if (origin === null) {
+      hide();
+    }
+  });
+
+  inject(DestroyRef).onDestroy(() => {
+    clearTimers();
+    focusMonitor.stopMonitoring(host);
+    overlayRef?.dispose();
+    overlayRef = null;
+    panelRef = null;
+  });
+}
+
+/**
+ * A short text shown beside a focusable element on hover (after 500 ms) and on keyboard focus,
+ * and set as the element's accessible description through CDK's `AriaDescriber`, so it is
+ * announced on focus whether or not the bubble is shown. Escape hides the bubble. An empty,
+ * `null` or `undefined` text shows and describes nothing.
+ *
+ * Hand-rolled under the ADR-0001 principle 1 exemption: neither `@angular/cdk` nor
+ * `@angular/aria` has a tooltip; description and positioning come from CDK.
+ */
+@Directive({ selector: '[rnfTooltip]' })
+export class RnfTooltip {
+  /** The text; empty, `null` or `undefined` shows nothing and describes nothing. */
+  readonly rnfTooltip = input<string | null | undefined>();
+
+  constructor() {
+    useRnfTooltip(this.rnfTooltip);
   }
 }

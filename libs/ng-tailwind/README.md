@@ -118,10 +118,23 @@ import { RnfButton } from '@rn-forge/ng-tailwind';
 | `size` | `md`, `sm` | `md` |
 | `disabled` | boolean attribute | `false` |
 | `busy` | boolean attribute; sets `aria-busy` and disables as above | `false` |
+| `disabledReason` | text; shown as the tooltip while `disabled` | none |
 
 A disabled or busy `<button>` gets the native `disabled` attribute. A disabled
 or busy `<a>` gets `aria-disabled="true"` and `tabindex="-1"`, and its clicks
 are swallowed: neither `routerLink` nor a `(click)` handler on it runs.
+
+With `disabledReason`, a disabled button stays reachable and explains itself: it
+renders `aria-disabled="true"` instead of the native `disabled`, stays in the
+tab order, swallows activation (clicks, Enter, Space, form submission) and shows
+the reason as its tooltip. A reason on an enabled button does nothing, and
+`busy` alone still disables natively.
+
+```html
+<button rnfButton [disabled]="!canSave()" disabledReason="Nothing to save">
+  Save
+</button>
+```
 
 ### `rnf-status-badge`
 
@@ -658,8 +671,8 @@ closing it. The text is also set as the element's accessible description through
 `aria-describedby` (added to any id already there), so it is announced on focus
 whether or not the bubble is shown. An empty, `null` or `undefined` text shows
 and describes nothing. A natively `disabled` button gets no pointer or focus
-events, so it shows no tooltip; `disabledReason` on `rnfButton` (S9.10.2) is the
-way to explain a disabled button.
+events, so it shows no tooltip; see `disabledReason` on
+[`rnfButton`](#rnfbutton) to explain a disabled button.
 
 ```ts
 import { RnfTooltip } from '@rn-forge/ng-tailwind';

@@ -74,6 +74,28 @@ class RnfTooltipDisabledTabDemo {
   protected readonly tab = signal('tags');
 }
 
+@Component({
+  selector: 'rnf-tooltip-disabled-button-demo',
+  imports: [RnfButton],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:4rem 1rem;color-scheme:light dark">
+      <button
+        rnfButton
+        variant="primary"
+        [disabled]="true"
+        disabledReason="Nothing to save"
+        (click)="clicks.set(clicks() + 1)">
+        Save
+      </button>
+      <output>Clicks: {{ clicks() }}</output>
+    </div>
+  `,
+})
+class RnfTooltipDisabledButtonDemo {
+  protected readonly clicks = signal(0);
+}
+
 const meta: Meta<RnfTooltip> = {
   title: 'Components/Tooltip',
   component: RnfTooltip,
@@ -104,5 +126,13 @@ export const DisabledTab: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfTooltipDisabledTabDemo] },
     template: '<rnf-tooltip-disabled-tab-demo />',
+  }),
+};
+
+/** A disabled button with a `disabledReason` stays focusable, ignores activation and says why. */
+export const DisabledButton: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfTooltipDisabledButtonDemo] },
+    template: '<rnf-tooltip-disabled-button-demo />',
   }),
 };
