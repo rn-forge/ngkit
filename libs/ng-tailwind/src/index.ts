@@ -105,3 +105,4 @@ export {
   RnfMenuItem,
   RnfMenuTrigger,
 } from './lib/menu/menu.component';
+export { RnfTooltip } from './lib/tooltip/tooltip.directive';

@@ -648,6 +648,27 @@ Point `aria-describedby` at a visible or visually hidden reason:
 | `rnfTab` | `value` | required; names its panel |
 | `rnfTabPanel` | `value` | required; the tab it belongs to |
 
+### Tooltip
+
+`rnfTooltip` shows a short text beside a focusable element, in a CDK overlay.
+The bubble appears after 500 ms of hover, or at once when the element receives
+keyboard focus; mouse or programmatic focus does not show it. Escape hides it
+(the event is not stopped), and the pointer can move onto the bubble without
+closing it. The text is also set as the element's accessible description through
+`aria-describedby` (added to any id already there), so it is announced on focus
+whether or not the bubble is shown. An empty, `null` or `undefined` text shows
+and describes nothing. A natively `disabled` button gets no pointer or focus
+events, so it shows no tooltip; `disabledReason` on `rnfButton` (S9.10.2) is the
+way to explain a disabled button.
+
+```ts
+import { RnfTooltip } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<button rnfButton rnfTooltip="Saves the draft">Save</button>
+```
+
 ### Grid
 
 `rnf-grid` is a virtualised data grid over a windowed list from

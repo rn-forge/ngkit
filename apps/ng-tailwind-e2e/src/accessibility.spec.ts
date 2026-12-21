@@ -25,6 +25,7 @@ const fileDropStory = 'components-filedrop--default';
 const themeToggleStory = 'components-themetoggle--default';
 const menuStory = 'components-menu--default';
 const tabsStory = 'components-tabs--default';
+const tooltipStory = 'components-tooltip--default';
 const tabsDisabledStory = 'components-tabs--disabled';
 const gridStories = [
   'components-grid--default',
@@ -146,6 +147,20 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(violations).toEqual([]);
       });
     }
+
+    test('axe reports no violation with the tooltip shown', async ({
+      page,
+    }) => {
+      await open(page, tooltipStory);
+      await page.keyboard.press('Tab');
+      await page.locator('rnf-tooltip-panel').waitFor();
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .include('.cdk-overlay-container')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
 
     test('axe reports no violation in the open menu', async ({ page }) => {
       await open(page, menuStory);
