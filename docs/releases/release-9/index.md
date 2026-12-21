@@ -62,6 +62,16 @@ added 2026-12-21; S9.12.1 closed 2026-12-21, closing F9.12; S20.6.1, S20.6.2 and
 S20.6.3 closed 2026-12-21, closing F20.6 and E20 again. Every story in scope is
 closed; the release cut and the Dependabot pull requests remain.
 
+## Absorbed Dependabot pull requests
+
+`feature/release-9` takes the changes of #43, #45 and #46 (open against `main`),
+with the lockfiles regenerated rather than merged. The `tools/ng-plugin` peers
+are unchanged; #43's `ng-tailwind:build-storybook` failure did not reproduce
+locally, and `mdformat-mkdocs` 6 asks for no markdown changes. The three e2e
+suites pass. The lockfile also takes `parse5` 8.1.1 (within `@angular/cdk`'s
+`^8.0.0`), which fixes advisory GHSA-wp8c-jm64-5g84 that `node:lint:audit`
+reported on the branch before these changes. `task validate` passes.
+
 ## Commits
 
 ```console
