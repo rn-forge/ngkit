@@ -402,16 +402,19 @@ describe('RnfGrid', () => {
       {
         id: 'id',
         header: 'ID',
+        hideable: true,
         state: { id: 'id', visible: true, width: '80px' },
       },
       {
         id: 'name',
         header: 'Name',
+        hideable: true,
         state: { id: 'name', visible: true, width: '2fr' },
       },
       {
         id: 'qty',
         header: 'Qty',
+        hideable: true,
         state: { id: 'qty', visible: true, width: '1fr' },
       },
     ]);

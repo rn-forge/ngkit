@@ -381,6 +381,7 @@ export class RnfGrid<T, K> {
     this.definitions().map((d) => ({
       id: d.id(),
       header: d.header(),
+      hideable: d.hideable(),
       state: { id: d.id(), visible: true, width: d.width() },
     })),
   );
@@ -389,7 +390,7 @@ export class RnfGrid<T, K> {
     const byId = new Map(this.definitions().map((d) => [d.id(), d]));
     const defaults = this.columnDefaults().map((d) => d.state);
     return reconcileColumns(this.columnState(), defaults)
-      .filter((c) => c.visible)
+      .filter((c) => c.visible || byId.get(c.id)?.hideable() === false)
       .map((c) => {
         const def = byId.get(c.id) as RnfGridColumn;
         return { id: c.id, width: c.width, def, key: def.sortKey() ?? c.id };

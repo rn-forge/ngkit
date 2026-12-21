@@ -266,6 +266,127 @@ describe('RnfGridColumnManager', () => {
   });
 });
 
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridHeader, RnfGridColumnManager],
+  template: `
+    <rnf-grid-column-manager
+      [grid]="g"
+      [(columnState)]="state"
+      [labels]="labels()" />
+    <rnf-grid #g [list]="list" [(columnState)]="state" style="height: 200px">
+      <rnf-grid-column id="a" header="Alpha" width="100px" [hideable]="false" />
+      <rnf-grid-column id="b" header="Beta" width="110px" />
+      <rnf-grid-column id="c" header="Gamma" width="120px" />
+      <rnf-grid-column id="d" width="130px">
+        <ng-template rnfGridHeader let-text><b>Tpl</b></ng-template>
+      </rnf-grid-column>
+    </rnf-grid>
+  `,
+})
+class FixedHost extends Host {}
+
+async function mountFixed() {
+  const fixture = TestBed.createComponent(FixedHost);
+  await settle(fixture);
+  return {
+    fixture,
+    el: fixture.nativeElement as HTMLElement,
+    host: fixture.componentInstance,
+  };
+}
+
+describe('columns the manager cannot hide (S20.6.2)', () => {
+  afterEach(() => {
+    document.querySelectorAll('.cdk-overlay-container').forEach((c) => {
+      c.innerHTML = '';
+    });
+  });
+
+  it('the checkbox is aria-disabled and stays focusable', async () => {
+    const { fixture } = await mountFixed();
+    const manager = await managerOf(fixture);
+    await manager.open();
+    const box = boxes()[0];
+    expect(box.checked).toBe(true);
+    expect(box.getAttribute('aria-disabled')).toBe('true');
+    expect(box.disabled).toBe(false);
+    box.focus();
+    expect(document.activeElement).toBe(box);
+    expect(await manager.isHideable('Alpha')).toBe(false);
+    expect(await manager.isHideable('Beta')).toBe(true);
+  });
+
+  it('a toggle does nothing', async () => {
+    const { fixture, host } = await mountFixed();
+    const manager = await managerOf(fixture);
+    await manager.open();
+    await manager.toggle('Alpha');
+    expect(boxes()[0].checked).toBe(true);
+    expect(host.state()).toBeUndefined();
+    items()[0].querySelector('label')!.click();
+    await settle(fixture);
+    expect(boxes()[0].checked).toBe(true);
+    expect(host.state()).toBeUndefined();
+  });
+
+  it('it is described as always shown', async () => {
+    const { fixture, host } = await mountFixed();
+    const manager = await managerOf(fixture);
+    await manager.open();
+    const text = () =>
+      document
+        .getElementById(boxes()[0].getAttribute('aria-describedby') ?? '')
+        ?.textContent?.trim();
+    expect(text()).toBe('Alpha is always shown');
+    host.labels.set({ alwaysShown: (c) => c + ' bleibt' });
+    await settle(fixture);
+    expect(text()).toBe('Alpha bleibt');
+  });
+
+  it('it can still be reordered', async () => {
+    const { fixture } = await mountFixed();
+    const manager = await managerOf(fixture);
+    const grid = await gridOf(fixture);
+    await manager.moveDown('Alpha');
+    expect(await grid.getHeaders()).toEqual(['Beta', 'Alpha', 'Gamma', 'Tpl']);
+  });
+
+  it('a stored visible: false is overridden', async () => {
+    const { fixture, host } = await mountFixed();
+    host.state.set([
+      { id: 'a', visible: false, width: '100px' },
+      { id: 'b', visible: true, width: '110px' },
+      { id: 'c', visible: true, width: '120px' },
+      { id: 'd', visible: true, width: '130px' },
+    ]);
+    await settle(fixture);
+    const manager = await managerOf(fixture);
+    const grid = await gridOf(fixture);
+    expect(await grid.getHeaders()).toContain('Alpha');
+    expect((await manager.getColumns())[0]).toEqual({
+      name: 'Alpha',
+      visible: true,
+    });
+    expect(boxes()[0].getAttribute('aria-disabled')).toBe('true');
+    expect(await manager.getHiddenCountText()).toBeNull();
+  });
+
+  it('a forced column counts toward the last-visible rule', async () => {
+    const { fixture, host } = await mountFixed();
+    host.state.set([
+      { id: 'a', visible: false, width: '100px' },
+      { id: 'b', visible: true, width: '110px' },
+      { id: 'c', visible: false, width: '120px' },
+      { id: 'd', visible: false, width: '130px' },
+    ]);
+    await settle(fixture);
+    const manager = await managerOf(fixture);
+    await manager.open();
+    expect(boxes()[1].checked).toBe(true);
+    expect(boxes()[1].disabled).toBe(false);
+  });
+});
+
 function findDropList(): CdkDropList {
   const dropListEl = document.querySelector('[role=dialog] ul') as Element;
   const ng = (

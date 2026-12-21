@@ -803,6 +803,7 @@ import {
 | `rnf-grid-column` | `sortKey` | the `SortState` key; defaults to `id` |
 | `rnf-grid-column` | `resizable` | `true`; `false` hides this column's resize handle |
 | `rnf-grid-column` | `minWidth` | the narrowest a resize can make the column, a pixel length; default `'48px'` |
+| `rnf-grid-column` | `hideable` | `true`; `false` keeps the column shown whatever `columnState` says, and the column manager lists it as always shown |
 
 Each resizable header has a resize handle (a `role="separator"` at its inline
 end). Dragging it, or pressing ArrowRight or ArrowLeft on it (16 px, 64 px with
@@ -849,8 +850,8 @@ English defaults for the application (the provider is optional), and the
 `allMatchingSelected(count)`, `clearSelection`, `empty`, `error`, `retry`,
 `loading`, `loadingMore` and `pageError`, plus the column manager's `columns`,
 `hiddenCount(hidden)`, `moveUp(column)`, `moveDown(column)`,
-`moved(column, position, total)` and `reset`, and the header's
-`resizeColumn(column)`.
+`moved(column, position, total)` and `reset`, the header's
+`resizeColumn(column)` and `alwaysShown(column)`.
 
 `rnf-grid-column-manager` is a button that opens a non-modal panel listing the
 grid's columns: a checkbox shows or hides each (the last visible one stays on),
@@ -1051,8 +1052,8 @@ only the confirm, and focus returns to where it was.
 
 `@rn-forge/ng-tailwind/testing` holds `@angular/cdk/testing` harnesses for the
 grid: `GridHarness` (headers, sort, resize, rows, states, selection, retry) and
-`ColumnManagerHarness` (open, close, toggle, move, reset). They find the
-components by their host selectors, so the entry point imports only
+`ColumnManagerHarness` (open, close, toggle, isHideable, move, reset). They find
+the components by their host selectors, so the entry point imports only
 `@angular/cdk/testing`.
 
 ```ts

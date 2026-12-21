@@ -20,7 +20,7 @@ it is the largest piece and carries a performance gate.
 | [F20.3 — Grid renderer](F20.3-grid-renderer.md) | Closed | release-6 | 4 Closed |
 | [F20.4 — Column manager](F20.4-column-manager.md) | Closed | release-6 | 1 Closed |
 | [F20.5 — Performance gate, harness and docs](F20.5-gate-harness-docs.md) | Closed | release-6 | 3 Closed |
-| [F20.6 — Column resize and column visibility](F20.6-column-resize-and-visibility.md) | Active | release-9 | 2 New · 1 Closed |
+| [F20.6 — Column resize and column visibility](F20.6-column-resize-and-visibility.md) | Active | release-9 | 1 New · 2 Closed |
 
 <!-- END derived features -->
 

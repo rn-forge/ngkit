@@ -35,6 +35,11 @@ export class RnfGridColumn {
   readonly resizable = input(true, { transform: booleanAttribute });
   /** The narrowest the column can be resized to, a pixel length. */
   readonly minWidth = input('48px');
+  /**
+   * Whether the column manager can hide the column; `false` keeps it shown whatever
+   * `columnState` says.
+   */
+  readonly hideable = input(true, { transform: booleanAttribute });
 
   /** The column's cell template, if it declares one. */
   readonly cellTemplate = contentChild(RnfGridCell);
