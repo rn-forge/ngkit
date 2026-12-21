@@ -382,7 +382,11 @@ export class RnfGrid<T, K> {
       id: d.id(),
       header: d.header(),
       hideable: d.hideable(),
-      state: { id: d.id(), visible: true, width: d.width() },
+      state: {
+        id: d.id(),
+        visible: d.visible() || !d.hideable(),
+        width: d.width(),
+      },
     })),
   );
 

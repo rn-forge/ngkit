@@ -21,7 +21,6 @@ Jump to:
 | [E6 — Asynchronous resource](E1-E10/E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
 | [E9 — Presentation primitives](E1-E10/E9-presentation-primitives/index.md) | Active | 12 Closed | release-6, release-7, release-9 |
 | [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
-| [E20 — Virtual data grid](E11-E20/E20-data-grid/index.md) | Active | 1 Active · 5 Closed | release-6, release-9 |
 
 ### Deferred
 
@@ -59,6 +58,6 @@ Jump to:
 | [E17 — kiln adoption](E11-E20/E17-kiln-adoption/index.md) | Closed | 4 Closed · 1 Removed | release-3 |
 | [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
 | [E19 — ngkit simplification](E11-E20/E19-ngkit-simplification/index.md) | Closed | 8 Closed | release-5 |
-| [E20 — Virtual data grid](E11-E20/E20-data-grid/index.md) | Active | 1 Active · 5 Closed | release-6, release-9 |
+| [E20 — Virtual data grid](E11-E20/E20-data-grid/index.md) | Closed | 6 Closed | release-6, release-9 |
 
 <!-- END derived epics -->

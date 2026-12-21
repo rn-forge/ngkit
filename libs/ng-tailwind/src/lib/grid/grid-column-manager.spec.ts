@@ -387,6 +387,103 @@ describe('columns the manager cannot hide (S20.6.2)', () => {
   });
 });
 
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridHeader, RnfGridColumnManager],
+  template: `
+    <rnf-grid-column-manager [grid]="g" [(columnState)]="state" />
+    <rnf-grid #g [list]="list" [(columnState)]="state" style="height: 200px">
+      <rnf-grid-column
+        id="a"
+        header="Alpha"
+        width="100px"
+        [hideable]="hideA()"
+        [visible]="visibleA()" />
+      <rnf-grid-column id="b" header="Beta" width="110px" />
+      <rnf-grid-column id="c" header="Gamma" width="120px" [visible]="false" />
+      <rnf-grid-column id="d" width="130px">
+        <ng-template rnfGridHeader let-text><b>Tpl</b></ng-template>
+      </rnf-grid-column>
+    </rnf-grid>
+  `,
+})
+class HiddenHost extends Host {
+  readonly hideA = signal(true);
+  readonly visibleA = signal(true);
+}
+
+async function mountHidden() {
+  const fixture = TestBed.createComponent(HiddenHost);
+  await settle(fixture);
+  return { fixture, host: fixture.componentInstance };
+}
+
+describe('columns hidden by default (S20.6.3)', () => {
+  afterEach(() => {
+    document.querySelectorAll('.cdk-overlay-container').forEach((c) => {
+      c.innerHTML = '';
+    });
+  });
+
+  it('a column declared hidden stays hidden with no state', async () => {
+    const { fixture } = await mountHidden();
+    expect(await (await gridOf(fixture)).getHeaders()).toEqual([
+      'Alpha',
+      'Beta',
+      'Tpl',
+    ]);
+  });
+
+  it('the manager lists it unchecked', async () => {
+    const { fixture } = await mountHidden();
+    const manager = await managerOf(fixture);
+    await manager.open();
+    const cols = await manager.getColumns();
+    expect(cols.find((c) => c.name === 'Gamma')?.visible).toBe(false);
+    expect(await manager.getHiddenCountText()).toContain('1 hidden');
+    expect(reset().disabled).toBe(true);
+  });
+
+  it('Reset restores it to hidden after it was shown', async () => {
+    const { fixture, host } = await mountHidden();
+    const manager = await managerOf(fixture);
+    const grid = await gridOf(fixture);
+    await manager.open();
+    await manager.toggle('Gamma');
+    expect(await grid.getHeaders()).toContain('Gamma');
+    expect(reset().disabled).toBe(false);
+    await manager.reset();
+    expect(await grid.getHeaders()).toEqual(['Alpha', 'Beta', 'Tpl']);
+    expect(host.state()?.find((c) => c.id === 'c')?.visible).toBe(false);
+  });
+
+  it('a stored entry wins over the declared visibility', async () => {
+    const { fixture, host } = await mountHidden();
+    host.state.set([
+      { id: 'a', visible: true, width: '100px' },
+      { id: 'b', visible: true, width: '110px' },
+      { id: 'c', visible: true, width: '120px' },
+      { id: 'd', visible: true, width: '130px' },
+    ]);
+    await settle(fixture);
+    expect(await (await gridOf(fixture)).getHeaders()).toContain('Gamma');
+  });
+
+  it('hideable false overrides visible false', async () => {
+    const { fixture, host } = await mountHidden();
+    host.hideA.set(false);
+    host.visibleA.set(false);
+    await settle(fixture);
+    const manager = await managerOf(fixture);
+    await manager.open();
+    expect(await (await gridOf(fixture)).getHeaders()).toContain('Alpha');
+    expect((await manager.getColumns())[0]).toEqual({
+      name: 'Alpha',
+      visible: true,
+    });
+    expect(boxes()[0].getAttribute('aria-disabled')).toBe('true');
+  });
+});
+
 function findDropList(): CdkDropList {
   const dropListEl = document.querySelector('[role=dialog] ul') as Element;
   const ng = (

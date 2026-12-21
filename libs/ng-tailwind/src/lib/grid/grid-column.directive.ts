@@ -40,6 +40,11 @@ export class RnfGridColumn {
    * `columnState` says.
    */
   readonly hideable = input(true, { transform: booleanAttribute });
+  /**
+   * The column's declared visibility: hidden with no stored `columnState`, and what the
+   * column manager's Reset restores. `hideable: false` wins over `false` here.
+   */
+  readonly visible = input(true, { transform: booleanAttribute });
 
   /** The column's cell template, if it declares one. */
   readonly cellTemplate = contentChild(RnfGridCell);

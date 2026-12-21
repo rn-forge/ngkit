@@ -804,6 +804,7 @@ import {
 | `rnf-grid-column` | `resizable` | `true`; `false` hides this column's resize handle |
 | `rnf-grid-column` | `minWidth` | the narrowest a resize can make the column, a pixel length; default `'48px'` |
 | `rnf-grid-column` | `hideable` | `true`; `false` keeps the column shown whatever `columnState` says, and the column manager lists it as always shown |
+| `rnf-grid-column` | `visible` | `true`; `false` hides the column until `columnState` shows it, and is what Reset restores; `hideable: false` wins |
 
 Each resizable header has a resize handle (a `role="separator"` at its inline
 end). Dragging it, or pressing ArrowRight or ArrowLeft on it (16 px, 64 px with
