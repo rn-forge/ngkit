@@ -128,6 +128,9 @@ nav:
               - F9.6 — Command palette: specs/epics/E1-E10/E9-presentation-primitives/F9.6-command-palette.md
               - F9.7 — File drop zone: specs/epics/E1-E10/E9-presentation-primitives/F9.7-file-drop.md
               - F9.8 — Command registry: specs/epics/E1-E10/E9-presentation-primitives/F9.8-command-registry.md
+              - F9.9 — Disabled tabs: specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md
+              - F9.10 — Tooltip: specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md
+              - F9.11 — Time range control: specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md
           - E10 — Connected menu:
               - specs/epics/E1-E10/E10-connected-menu/index.md
               - F10.1 — Menu: specs/epics/E1-E10/E10-connected-menu/F10.1-menu.md
