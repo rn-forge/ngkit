@@ -131,6 +131,7 @@ nav:
               - F9.9 — Disabled tabs: specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md
               - F9.10 — Tooltip: specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md
               - F9.11 — Time range control: specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md
+              - F9.12 — Slider: specs/epics/E1-E10/E9-presentation-primitives/F9.12-slider.md
           - E10 — Connected menu:
               - specs/epics/E1-E10/E10-connected-menu/index.md
               - F10.1 — Menu: specs/epics/E1-E10/E10-connected-menu/F10.1-menu.md
@@ -192,6 +193,7 @@ nav:
               - F20.3 — Grid renderer: specs/epics/E11-E20/E20-data-grid/F20.3-grid-renderer.md
               - F20.4 — Column manager: specs/epics/E11-E20/E20-data-grid/F20.4-column-manager.md
               - F20.5 — Performance gate, harness and docs: specs/epics/E11-E20/E20-data-grid/F20.5-gate-harness-docs.md
+              - F20.6 — Column resize and column visibility: specs/epics/E11-E20/E20-data-grid/F20.6-column-resize-and-visibility.md
               - E20 — Design: specs/epics/E11-E20/E20-data-grid/design.md
       - Ideas:
           - specs/ideas/index.md

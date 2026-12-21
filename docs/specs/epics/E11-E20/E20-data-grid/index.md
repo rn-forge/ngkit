@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-05 |
-| **Closed Date** | 2026-12-06 |
 
 **Source:** a consumer's request, 2026-12-02; split from
 [E9](../../E1-E10/E9-presentation-primitives/index.md#further-families) because
@@ -21,6 +20,7 @@ it is the largest piece and carries a performance gate.
 | [F20.3 — Grid renderer](F20.3-grid-renderer.md) | Closed | release-6 | 4 Closed |
 | [F20.4 — Column manager](F20.4-column-manager.md) | Closed | release-6 | 1 Closed |
 | [F20.5 — Performance gate, harness and docs](F20.5-gate-harness-docs.md) | Closed | release-6 | 3 Closed |
+| [F20.6 — Column resize and column visibility](F20.6-column-resize-and-visibility.md) | New | release-9 | 3 New |
 
 <!-- END derived features -->
 
@@ -37,7 +37,8 @@ the split.
   12,000-row list; `totalSize` is a label and an ARIA count only.
 - **Columns**: id, header, cell template, width (fixed or fractional), sortable
   or not, and alignment. Visibility, order and width are a model, so the
-  consumer can persist them; a menu shows, hides and reorders them.
+  consumer can persist them; a menu shows, hides and reorders them, and a
+  header handle resizes them ([F20.6](F20.6-column-resize-and-visibility.md)).
 - **Sort**: header clicks cycle through a configurable sequence, shown with
   `aria-sort`. Sort is a model, so the URL can own it.
 - **Selection**: none, single or multi, with Shift-click ranges, ⌘-click toggles
@@ -59,7 +60,6 @@ the split.
 - Grouping and tree rows.
 - Inline editing.
 - Pinned columns.
-- Drag-to-resize columns: width is state, set by the application.
 - Seeking to rows not loaded; token paging cannot seek.
 - An ng-bootstrap renderer, a later epic.
 - Executing a bulk action on "all matching"; the application's backend does

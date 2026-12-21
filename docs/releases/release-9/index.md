@@ -1,4 +1,4 @@
-# Release 9 — Disabled states, tooltip and time range
+# Release 9 — Disabled states, tooltip, time range, slider and grid columns
 
 |  |  |
 | -- | -- |
@@ -7,13 +7,19 @@
 
 [Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
 
-Release 9 carries three `ng-tailwind` additions to E9, each from a consumer
-request: disabled tabs that stay reachable and tabs rendered from a list
+Release 9 carries four `ng-tailwind` additions to E9 and one to E20, each from a
+consumer request: disabled tabs that stay reachable and tabs rendered from a
+list
 ([F9.9](../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md)),
 a tooltip and a disabled button that explains itself
 ([F9.10](../../specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md)),
-and a start and end control inside a duration
-([F9.11](../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md)).
+a start and end control inside a duration
+([F9.11](../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md)),
+a single-value slider for a seek bar
+([F9.12](../../specs/epics/E1-E10/E9-presentation-primitives/F9.12-slider.md)),
+and grid columns a viewer can resize, that cannot be hidden, or that are hidden
+by default
+([F20.6](../../specs/epics/E11-E20/E20-data-grid/F20.6-column-resize-and-visibility.md)).
 
 ## Entry criteria
 
@@ -29,6 +35,8 @@ owner approves.
 | [F9.9 — Disabled tabs](../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md) | E9 | Closed |
 | [F9.10 — Tooltip](../../specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md) | E9 | Closed |
 | [F9.11 — Time range control](../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md) | E9 | Closed |
+| [F9.12 — Slider](../../specs/epics/E1-E10/E9-presentation-primitives/F9.12-slider.md) | E9 | New |
+| [F20.6 — Column resize and column visibility](../../specs/epics/E11-E20/E20-data-grid/F20.6-column-resize-and-visibility.md) | E20 | New |
 
 <!-- END derived scope -->
 
@@ -37,6 +45,9 @@ owner approves.
 - F9.9, F9.10 and F9.11 are scheduled into Release 9 (owner decision,
   2026-12-21). No ADR is added: `rnf-time-range` binds by `model()` with no
   `ControlValueAccessor`, as the other form controls do.
+- F9.12 and F20.6 are added to Release 9 after its first three features closed
+  (owner decision, 2026-12-21). F20.6 reopens E20 and retires its
+  drag-to-resize non-goal.
 
 ## Breaking changes
 
@@ -46,18 +57,20 @@ None expected: each change adds an input, a directive or a component.
 
 Started 2026-12-21 on `feature/release-9`; stories run one at a time. S9.9.1 and
 S9.9.2 closed 2026-12-21, closing F9.9. S9.10.1 and S9.10.2 closed 2026-12-21,
-closing F9.10. S9.11.1 closed 2026-12-21, closing F9.11. Every story in scope is
-closed; the release cut and the Dependabot pull requests remain.
+closing F9.10. S9.11.1 closed 2026-12-21, closing F9.11. F9.12 and F20.6 were
+added 2026-12-21 and have not started; the release cut and the Dependabot pull
+requests follow them.
 
 ## Commits
 
 ```console
-$ git log --oneline -E --grep 'F9\.(9|10|11)|S9\.(9|10|11)\.[0-9]'
+$ git log --oneline -E --grep 'F9\.(9|10|11|12)|S9\.(9|10|11|12)\.[0-9]|F20\.6|S20\.6\.[0-9]'
 ```
 
 ## Exit criteria
 
-- F9.9, F9.10 and F9.11 are Closed and every line of their acceptance holds.
+- F9.9, F9.10, F9.11, F9.12 and F20.6 are Closed and every line of their
+  acceptance holds.
 - `task validate` passes on `main`, and the release is tagged and published with
   the tarballs of every `publishable` project, per the runbook.
 - No Dependabot pull request is open against `main`, or each open one is listed
