@@ -34,7 +34,10 @@ test.describe('time range', () => {
     await open(page);
     await thumb(page, 'Start').focus();
     await page.keyboard.press('End');
-    expect(await now(page, 'Start')).toBe(await now(page, 'End'));
+    await expect(thumb(page, 'Start')).toHaveAttribute(
+      'aria-valuenow',
+      String(await now(page, 'End')),
+    );
   });
 
   test('typing', async ({ page }) => {
