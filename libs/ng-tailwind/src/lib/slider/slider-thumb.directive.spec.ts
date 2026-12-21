@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RnfSliderThumb } from './slider-thumb.directive';
+import { pointerValue, RnfSliderThumb } from './slider-thumb.directive';
 
 @Component({
   imports: [RnfSliderThumb],
@@ -17,6 +17,7 @@ import { RnfSliderThumb } from './slider-thumb.directive';
       [valueText]="'v' + value()"
       label="Thumb"
       [disabled]="disabled()"
+      (released)="released = released + 1"
       [track]="track"></div>
   `,
 })
@@ -28,6 +29,7 @@ class Host {
   readonly trackMax = signal(10);
   readonly step = signal(1);
   readonly disabled = signal(false);
+  released = 0;
 }
 
 describe('RnfSliderThumb (S9.11.1)', () => {
@@ -131,5 +133,31 @@ describe('RnfSliderThumb (S9.11.1)', () => {
     fixture.detectChanges();
     key('ArrowRight');
     expect(host.value()).toBe(0.3);
+  });
+
+  it('pointerValue snaps and rounds', () => {
+    const rect = { left: 0, width: 100 };
+    expect(pointerValue(64, rect, 0, 10, 1)).toBe(6);
+    expect(pointerValue(33, rect, 0, 1, 0.1)).toBe(0.3);
+    expect(pointerValue(150, rect, 0, 10, 1)).toBe(15);
+  });
+
+  it('reports dragging and released', () => {
+    const t = thumb();
+    let captured = false;
+    t.setPointerCapture = () => (captured = true);
+    t.hasPointerCapture = () => captured;
+    t.releasePointerCapture = () => (captured = false);
+    const thumbDir = fixture.debugElement
+      .query((d) => d.nativeElement === t)
+      .injector.get(RnfSliderThumb);
+    expect(thumbDir.dragging()).toBe(false);
+    t.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(thumbDir.dragging()).toBe(true);
+    t.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+    expect(thumbDir.dragging()).toBe(false);
+    expect(host.released).toBe(1);
+    t.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+    expect(host.released).toBe(1);
   });
 });

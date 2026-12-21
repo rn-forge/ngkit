@@ -110,3 +110,4 @@ export {
   RnfTimeRange,
   type RnfTimeRangeValue,
 } from './lib/time-range/time-range.component';
+export { RnfSlider } from './lib/slider/slider.component';

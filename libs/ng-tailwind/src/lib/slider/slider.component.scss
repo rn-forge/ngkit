@@ -1,0 +1,66 @@
+@layer rnf {
+  :host {
+    display: block;
+    font-family: var(--rnf-font-ui);
+  }
+
+  .rnf-slider-track {
+    position: relative;
+    block-size: 0.25rem;
+    margin-inline: 0.5rem;
+    margin-block: 0.75rem;
+    border-radius: var(--rnf-radius-pill);
+    background-color: var(--rnf-surface-2);
+    cursor: pointer;
+  }
+
+  .rnf-slider-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: var(--rnf-radius-pill);
+    background-color: var(--rnf-accent);
+  }
+
+  .rnf-slider-thumb {
+    position: absolute;
+    inset-block-start: 50%;
+    translate: -50% -50%;
+    box-sizing: border-box;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid var(--rnf-surface-0);
+    border-radius: 50%;
+    background-color: var(--rnf-accent);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .rnf-slider-thumb:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+  }
+
+  .rnf-slider-thumb[aria-disabled='true'] {
+    background-color: var(--rnf-text-subtle);
+    cursor: not-allowed;
+  }
+
+  :host:has([aria-disabled='true']) .rnf-slider-track {
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .rnf-slider-thumb {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+
+    .rnf-slider-track {
+      border: 1px solid CanvasText;
+    }
+
+    .rnf-slider-fill {
+      background-color: Highlight;
+    }
+  }
+}

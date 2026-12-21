@@ -717,6 +717,47 @@ import { RnfTimeRange, type RnfTimeRangeValue } from '@rn-forge/ng-tailwind';
   endLabel="End" />
 ```
 
+### Slider
+
+`rnf-slider` is one thumb on a track, for a seek bar. It binds by `value`
+(`model()`), with no `ControlValueAccessor`, and shares its thumb with
+`rnf-time-range`.
+
+| Input | Type | Default | Meaning |
+| -- | -- | -- | -- |
+| `min` | `number` | `0` | Lowest value |
+| `max` | `number` | — | Highest value |
+| `value` | `number` | `0` | The committed value (two-way) |
+| `step` | `number` | `1` | Keyboard and pointer step |
+| `label` | `string` | — | Accessible name of the thumb |
+| `valueText` | `(value: number) => string` | the number | Formats `aria-valuetext` |
+| `disabled` | `boolean` | `false` | Makes the slider inert |
+
+| Output | Type | Meaning |
+| -- | -- | -- |
+| `committed` | `number` | The value once a drag is released, or at once for a key or a track click |
+
+While the thumb is dragged, `value` stays still and the thumb follows the
+pointer; the release sets `value` and emits `committed` once, so a seek bar
+seeks once rather than on every move. A press with no move changes nothing. A
+click on the track moves the thumb there and commits.
+
+Keys on the thumb: Arrow keys move by `step`, PageUp and PageDown by ten steps,
+Home and End to `min` and `max`.
+
+```ts
+import { RnfSlider } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-slider
+  [max]="225"
+  [(value)]="position"
+  label="Playback position"
+  [valueText]="format"
+  (committed)="seek($event)" />
+```
+
 ### Grid
 
 `rnf-grid` is a virtualised data grid over a windowed list from
