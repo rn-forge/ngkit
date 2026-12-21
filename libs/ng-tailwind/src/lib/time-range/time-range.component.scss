@@ -1,0 +1,79 @@
+@layer rnf {
+  :host {
+    display: block;
+    font-family: var(--rnf-font-ui);
+  }
+
+  .rnf-time-range-track {
+    position: relative;
+    block-size: 0.25rem;
+    margin-inline: 0.5rem;
+    margin-block: 0.75rem;
+    border-radius: var(--rnf-radius-pill);
+    background-color: var(--rnf-surface-2);
+  }
+
+  .rnf-time-range-fill {
+    position: absolute;
+    inset-block: 0;
+    background-color: var(--rnf-accent);
+  }
+
+  .rnf-time-range-thumb {
+    position: absolute;
+    inset-block-start: 50%;
+    translate: -50% -50%;
+    box-sizing: border-box;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid var(--rnf-surface-0);
+    border-radius: 50%;
+    background-color: var(--rnf-accent);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .rnf-time-range-thumb:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+  }
+
+  .rnf-time-range-thumb[aria-disabled='true'] {
+    background-color: var(--rnf-text-subtle);
+    cursor: not-allowed;
+  }
+
+  .rnf-time-range-fields {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .rnf-time-range-field {
+    box-sizing: border-box;
+    inline-size: 7rem;
+    block-size: var(--rnf-control-md);
+    padding-inline: 0.5rem;
+    border: 1px solid var(--rnf-border-strong);
+    border-radius: var(--rnf-radius-control);
+    background-color: var(--rnf-surface-0);
+    color: var(--rnf-text);
+    font: inherit;
+    font-family: var(--rnf-font-data);
+    font-size: var(--rnf-text-sm);
+  }
+
+  .rnf-time-range-field:focus-visible {
+    outline: 2px solid var(--rnf-focus);
+  }
+
+  @media (forced-colors: active) {
+    .rnf-time-range-thumb {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+
+    .rnf-time-range-track,
+    .rnf-time-range-field {
+      border: 1px solid CanvasText;
+    }
+  }
+}

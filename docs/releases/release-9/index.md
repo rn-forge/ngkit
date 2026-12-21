@@ -28,7 +28,7 @@ owner approves.
 | -- | -- | -- |
 | [F9.9 — Disabled tabs](../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md) | E9 | Closed |
 | [F9.10 — Tooltip](../../specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md) | E9 | Closed |
-| [F9.11 — Time range control](../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md) | E9 | New |
+| [F9.11 — Time range control](../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md) | E9 | Closed |
 
 <!-- END derived scope -->
 
@@ -46,7 +46,8 @@ None expected: each change adds an input, a directive or a component.
 
 Started 2026-12-21 on `feature/release-9`; stories run one at a time. S9.9.1 and
 S9.9.2 closed 2026-12-21, closing F9.9. S9.10.1 and S9.10.2 closed 2026-12-21,
-closing F9.10.
+closing F9.10. S9.11.1 closed 2026-12-21, closing F9.11. Every story in scope is
+closed; the release cut and the Dependabot pull requests remain.
 
 ## Commits
 

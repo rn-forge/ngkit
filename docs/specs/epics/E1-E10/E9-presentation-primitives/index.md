@@ -29,7 +29,7 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.8 — Command registry](F9.8-command-registry.md) | Closed | release-6 | 2 Closed |
 | [F9.9 — Disabled tabs](F9.9-disabled-tabs.md) | Closed | release-9 | 2 Closed |
 | [F9.10 — Tooltip](F9.10-tooltip.md) | Closed | release-9 | 2 Closed |
-| [F9.11 — Time range control](F9.11-time-range.md) | New | release-9 | 1 New |
+| [F9.11 — Time range control](F9.11-time-range.md) | Closed | release-9 | 1 Closed |
 
 <!-- END derived features -->
 

@@ -682,6 +682,41 @@ import { RnfTooltip } from '@rn-forge/ng-tailwind';
 <button rnfButton rnfTooltip="Saves the draft">Save</button>
 ```
 
+### TimeRange
+
+`rnf-time-range` sets a start and an end inside a known duration: drag the two
+thumbs, use the keyboard, or type in the two time fields. It binds by `value`
+(`model()`), with no `ControlValueAccessor`, as the other form controls do.
+
+| Input | Type | Default | Meaning |
+| -- | -- | -- | -- |
+| `duration` | `number` | — | Track length in seconds (greater than 0) |
+| `value` | `RnfTimeRangeValue` | `{ start: 0, end: 0 }` | The range in seconds (two-way) |
+| `step` | `number` | `0.1` | Keyboard and pointer step in seconds |
+| `startLabel` | `string` | — | Accessible name of the start thumb and field |
+| `endLabel` | `string` | — | Accessible name of the end thumb and field |
+| `disabled` | `boolean` | `false` | Makes thumbs and fields inert |
+
+Times show as `m:ss.s` (`2:05.3`), or `h:mm:ss.s` (`1:15:00.0`) when the
+duration is an hour or more. A field accepts those forms or bare seconds (`75`,
+`12.5`), commits on Enter and on blur, clamps to what its thumb allows, and
+reverts when the text does not parse. A shorter `duration` clamps `value`.
+
+Keys on a thumb: Arrow keys move by `step`, PageUp and PageDown by ten steps,
+Home and End to the thumb's lowest and highest value.
+
+```ts
+import { RnfTimeRange, type RnfTimeRangeValue } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-time-range
+  [duration]="180"
+  [(value)]="range"
+  startLabel="Start"
+  endLabel="End" />
+```
+
 ### Grid
 
 `rnf-grid` is a virtualised data grid over a windowed list from
