@@ -34,7 +34,8 @@ let nextId = 0;
  * buttons or by drag, with the hidden count in the button and a reset. It writes the whole
  * reconciled `GridColumnState[]` to `columnState`; bind the same signal to the grid:
  * `<rnf-grid #g [(columnState)]="cols" />` and
- * `<rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />`. Widths are never changed.
+ * `<rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />`. Reset also restores each
+ * declared width.
  *
  * The panel is a non-modal `role="dialog"` (not a menu, because its items hold buttons) that
  * Escape and an outside click close, returning focus to the button.

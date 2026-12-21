@@ -37,6 +37,7 @@ const gridStories = [
   'components-grid--error',
   'components-grid--page-error',
   'components-grid--column-manager',
+  'components-grid--resizable-columns',
 ];
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];

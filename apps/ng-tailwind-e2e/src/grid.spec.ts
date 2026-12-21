@@ -130,4 +130,40 @@ test.describe('grid', () => {
       'Kind',
     ]);
   });
+
+  test('dragging a resize handle narrower stops at the minimum', async ({
+    page,
+  }) => {
+    await page.goto(
+      '/iframe.html?id=components-grid--resizable-columns&viewMode=story',
+    );
+    const handle = page.locator('.rnf-grid-resize').first();
+    await handle.waitFor();
+    const box = await handle.boundingBox();
+    if (!box) throw new Error('no handle');
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 400, y, { steps: 10 });
+    await page.mouse.up();
+    await expect(handle).toHaveAttribute('aria-valuenow', '48');
+  });
+
+  test('the keyboard resizes a column', async ({ page }) => {
+    await page.goto(
+      '/iframe.html?id=components-grid--resizable-columns&viewMode=story',
+    );
+    const handle = page.locator('.rnf-grid-resize').nth(1);
+    await handle.waitFor();
+    const header = page.locator('[role=columnheader]').nth(1);
+    const before = (await header.boundingBox())?.width ?? 0;
+    await handle.focus();
+    const now = Number(await handle.getAttribute('aria-valuenow'));
+    await page.keyboard.press('ArrowRight');
+    await expect(handle).toHaveAttribute('aria-valuenow', String(now + 16));
+    await expect
+      .poll(async () => (await header.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(before);
+  });
 });

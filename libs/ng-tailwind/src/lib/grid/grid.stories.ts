@@ -1,3 +1,4 @@
+import { JsonPipe } from '@angular/common';
 import {
   Component,
   inject,
@@ -279,6 +280,53 @@ export const ColumnManager: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridColumnManagerDemo] },
     template: '<rnf-grid-column-manager-demo />',
+  }),
+};
+
+@Component({
+  selector: 'rnf-grid-resizable-demo',
+  imports: [RnfGrid, RnfGridColumn, JsonPipe],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;max-width:28rem;color-scheme:light dark">
+      <rnf-grid [list]="list" [(columnState)]="cols" style="height: 240px">
+        <rnf-grid-column id="name" header="Name" width="1fr" />
+        <rnf-grid-column id="size" header="Size" width="120px" />
+        <rnf-grid-column
+          id="kind"
+          header="Kind"
+          width="100px"
+          resizable="false" />
+      </rnf-grid>
+      <pre data-testid="state">{{ cols() | json }}</pre>
+    </div>
+  `,
+})
+class RnfGridResizableDemo {
+  protected readonly cols = signal<readonly GridColumnState[] | undefined>(
+    undefined,
+  );
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(
+    fromArray(
+      signal(
+        Array.from({ length: 40 }, (_, i) => ({
+          id: i + 1,
+          name: `Item ${i + 1}`,
+          size: i * 3,
+          kind: i % 2 ? 'File' : 'Folder',
+        })),
+      ),
+    ),
+    { rowId: (r) => r.id, pageSize: 40, injector: this.injector },
+  );
+}
+
+/** A fractional, a pixel and a non-resizable column; the state shows below the grid. */
+export const ResizableColumns: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridResizableDemo] },
+    template: '<rnf-grid-resizable-demo />',
   }),
 };
 

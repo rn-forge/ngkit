@@ -792,6 +792,7 @@ import {
 | `rnf-grid` | `sort` | two-way; `SortState[]`; a value set from outside is applied to the list |
 | `rnf-grid` | `sortCycle` | `'tri'` (asc, desc, none; default) or `'bi'` (asc, desc) |
 | `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do |
+| `rnf-grid` | `resizable` | `true`; `false` hides every column's resize handle |
 | `rnf-grid` | `labels` | `Partial<RnfGridLabels>`; overrides `provideRnForgeGridConfig` and the English defaults, key by key |
 | `rnf-grid` | `rowActivate` | output; `{ row, index }` when Enter is pressed on the focused row |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
@@ -800,6 +801,14 @@ import {
 | `rnf-grid-column` | `width` | a CSS track size, `'120px'` or `'2fr'`; default `'1fr'` |
 | `rnf-grid-column` | `sortable` | the header becomes a sort button with `aria-sort`; Shift-click adds a key |
 | `rnf-grid-column` | `sortKey` | the `SortState` key; defaults to `id` |
+| `rnf-grid-column` | `resizable` | `true`; `false` hides this column's resize handle |
+| `rnf-grid-column` | `minWidth` | the narrowest a resize can make the column, a pixel length; default `'48px'` |
+
+Each resizable header has a resize handle (a `role="separator"` at its inline
+end). Dragging it, or pressing ArrowRight or ArrowLeft on it (16 px, 64 px with
+Shift), writes the column's width in pixels, never below `minWidth`, to the
+grid's `columnState`, so the consumer can persist it. Enter or a double-click
+resets the column to its declared `width`.
 
 An `ng-template[rnfGridCell]` in a column receives the row (`let-row`) and
 `index`; bind the grid's list to it (`[rnfGridCell]="list"`) so `row` is typed.
@@ -840,7 +849,8 @@ English defaults for the application (the provider is optional), and the
 `allMatchingSelected(count)`, `clearSelection`, `empty`, `error`, `retry`,
 `loading`, `loadingMore` and `pageError`, plus the column manager's `columns`,
 `hiddenCount(hidden)`, `moveUp(column)`, `moveDown(column)`,
-`moved(column, position, total)` and `reset`.
+`moved(column, position, total)` and `reset`, and the header's
+`resizeColumn(column)`.
 
 `rnf-grid-column-manager` is a button that opens a non-modal panel listing the
 grid's columns: a checkbox shows or hides each (the last visible one stays on),
@@ -1040,7 +1050,7 @@ only the confirm, and focus returns to where it was.
 ## Testing
 
 `@rn-forge/ng-tailwind/testing` holds `@angular/cdk/testing` harnesses for the
-grid: `GridHarness` (headers, sort, rows, states, selection, retry) and
+grid: `GridHarness` (headers, sort, resize, rows, states, selection, retry) and
 `ColumnManagerHarness` (open, close, toggle, move, reset). They find the
 components by their host selectors, so the entry point imports only
 `@angular/cdk/testing`.
