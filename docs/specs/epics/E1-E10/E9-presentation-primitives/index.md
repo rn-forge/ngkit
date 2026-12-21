@@ -27,7 +27,7 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.6 — Command palette](F9.6-command-palette.md) | Closed | release-6 | 1 Closed |
 | [F9.7 — File drop zone](F9.7-file-drop.md) | Closed | release-7 | 1 Closed |
 | [F9.8 — Command registry](F9.8-command-registry.md) | Closed | release-6 | 2 Closed |
-| [F9.9 — Disabled tabs](F9.9-disabled-tabs.md) | Active | release-9 | 1 New · 1 Closed |
+| [F9.9 — Disabled tabs](F9.9-disabled-tabs.md) | Closed | release-9 | 2 Closed |
 | [F9.10 — Tooltip](F9.10-tooltip.md) | New | release-9 | 2 New |
 | [F9.11 — Time range control](F9.11-time-range.md) | New | release-9 | 1 New |
 

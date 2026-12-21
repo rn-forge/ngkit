@@ -562,7 +562,7 @@ tab; the library does not use the Router. The application writes the
 where an element is declared. A panel's `rnfTabContent` template renders only
 while its tab is selected. A `selected` that matches no tab, including the
 initial `''`, becomes the first enabled tab's value, or `''` when every tab is
-disabled.
+disabled. Tabs and panels may be rendered from `@for`.
 
 ```ts
 import {
@@ -586,6 +586,23 @@ import {
   <div rnfTabPanel value="checks">
     <ng-template rnfTabContent>...</ng-template>
   </div>
+</rnf-tabs>
+```
+
+To render tabs and panels from an array, use `@for` with `track` on the value:
+
+```html
+<rnf-tabs [(selected)]="tab">
+  <div rnfTabList ariaLabel="Editor">
+    @for (item of items(); track item.value) {
+    <button rnfTab [value]="item.value">{{ item.label }}</button>
+    }
+  </div>
+  @for (item of items(); track item.value) {
+  <div rnfTabPanel [value]="item.value">
+    <ng-template rnfTabContent>...</ng-template>
+  </div>
+  }
 </rnf-tabs>
 ```
 

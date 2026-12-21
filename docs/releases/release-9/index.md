@@ -26,7 +26,7 @@ owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F9.9 — Disabled tabs](../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md) | E9 | Active |
+| [F9.9 — Disabled tabs](../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md) | E9 | Closed |
 | [F9.10 — Tooltip](../../specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md) | E9 | New |
 | [F9.11 — Time range control](../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md) | E9 | New |
 
@@ -44,8 +44,8 @@ None expected: each change adds an input, a directive or a component.
 
 ## Progress
 
-Started 2026-12-21 on `feature/release-9`; stories run one at a time. S9.9.1
-closed 2026-12-21.
+Started 2026-12-21 on `feature/release-9`; stories run one at a time. S9.9.1 and
+S9.9.2 closed 2026-12-21, closing F9.9.
 
 ## Commits
 

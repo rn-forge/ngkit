@@ -99,6 +99,36 @@ class RoutedHost {
   }
 }
 
+@Component({
+  imports: tabImports,
+  template: `
+    <rnf-tabs [(selected)]="tab">
+      <div rnfTabList ariaLabel="Editor">
+        @for (item of items(); track item.value) {
+          <button rnfTab [value]="item.value" [disabled]="item.disabled">
+            {{ item.value }}
+          </button>
+        }
+      </div>
+      @for (item of items(); track item.value) {
+        <div rnfTabPanel [value]="item.value">
+          <ng-template rnfTabContent
+            ><p>{{ item.value }} content</p></ng-template
+          >
+        </div>
+      }
+    </rnf-tabs>
+  `,
+})
+class ListHost {
+  readonly tab = signal('');
+  readonly items = signal([
+    { value: 'a', disabled: false },
+    { value: 'b', disabled: true },
+    { value: 'c', disabled: false },
+  ]);
+}
+
 describe('RnfTabs (F9.4, S9.4.3)', () => {
   afterEach(() => TestBed.resetTestingModule());
 
@@ -251,6 +281,72 @@ describe('RnfTabs (F9.4, S9.4.3)', () => {
       await settle(fixture);
       expect(host().tab()).toBe('checks');
       expect(root().textContent).toContain('Checks content');
+    });
+  });
+
+  describe('tabs from a list (F9.9, S9.9.2)', () => {
+    let fixture: ComponentFixture<ListHost>;
+    const root = () => fixture.nativeElement as HTMLElement;
+    const tabs = () =>
+      Array.from(root().querySelectorAll<HTMLElement>('[role="tab"]'));
+    const host = () => fixture.componentInstance;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(ListHost);
+      await settle(fixture);
+    });
+
+    it('renders without NG0950 and falls back to the first enabled tab', () => {
+      expect(tabs()).toHaveLength(3);
+      expect(tabs()[1].getAttribute('aria-disabled')).toBe('true');
+      expect(host().tab()).toBe('a');
+    });
+
+    it('selects by selected and by click', async () => {
+      host().tab.set('c');
+      await settle(fixture);
+      expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+      expect(root().textContent).toContain('c content');
+      tabs()[0].click();
+      await settle(fixture);
+      expect(host().tab()).toBe('a');
+      host().tab.set('b');
+      await settle(fixture);
+      expect(host().tab()).toBe('a');
+    });
+
+    it('removing the selected item falls back', async () => {
+      host().tab.set('c');
+      await settle(fixture);
+      host().items.set(
+        host()
+          .items()
+          .filter((i) => i.value !== 'c'),
+      );
+      await settle(fixture);
+      expect(host().tab()).toBe('a');
+    });
+
+    it('adding an item keeps a valid selection', async () => {
+      host().items.update((items) => [
+        ...items,
+        { value: 'd', disabled: false },
+      ]);
+      await settle(fixture);
+      expect(host().tab()).toBe('a');
+      expect(tabs()).toHaveLength(4);
+    });
+
+    it('adding an enabled item when none is enabled selects it', async () => {
+      host().items.set([{ value: 'b', disabled: true }]);
+      await settle(fixture);
+      expect(host().tab()).toBe('');
+      host().items.update((items) => [
+        ...items,
+        { value: 'e', disabled: false },
+      ]);
+      await settle(fixture);
+      expect(host().tab()).toBe('e');
     });
   });
 

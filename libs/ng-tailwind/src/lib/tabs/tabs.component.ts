@@ -1,9 +1,9 @@
 import { Tabs } from '@angular/aria/tabs';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   contentChildren,
-  effect,
   model,
   untracked,
 } from '@angular/core';
@@ -17,7 +17,8 @@ import { RnfTab } from './tab.component';
  * list through DI, which follows where an element is declared. A `selected` that matches no
  * enabled tab, including the initial empty string, becomes the first enabled tab's value, or
  * `''` when every tab is disabled (then no tab and no panel content is selected). A tab that
- * becomes disabled while selected stays selected; the application decides what to do.
+ * becomes disabled while selected stays selected; the application decides what to do. Tabs
+ * and panels may be rendered from `@for`.
  */
 @Component({
   selector: 'rnf-tabs',
@@ -33,7 +34,7 @@ export class RnfTabs {
   private readonly tabs = contentChildren(RnfTab, { descendants: true });
 
   constructor() {
-    effect(() => {
+    afterRenderEffect(() => {
       const tabs = this.tabs();
       const selected = this.selected();
       const values = tabs.map((tab) => tab.value());
