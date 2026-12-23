@@ -25,13 +25,13 @@ and E9 on 2026-12-07; the owner then added E10 (F10.1) to it, which closed
 [Release 8](../releases/release-8/index.md) (F18.2–F18.4) shipped as `v0.9.0`
 (2026-12-12). [Release 9](../releases/release-9/index.md) (F9.9–F9.12, F20.6)
 reopens E9 with disabled tabs, a tooltip, a time range control and a slider, and
-E20 with column resize and visibility; it is cut as `v0.10.0`. E11's `nx-plugin`
-and workspace CLI (F11.2, F11.3) are retired: kiln owns repository-level setup.
-E6 is elaborated (2026-10-24) down to loading timings in `ng/core`; F6.1's open
-question was answered 2026-11-18; everything else is deferred. E17 (2026-11-02)
-adopts kiln's `node-lib` archetype: F17.1 converts the docs to kiln's work
-model, F17.2 cuts the CI over; it is in Release 3, F17.1 started 2026-11-03, and
-E17 closed 2026-11-14.
+E20 with column resize and visibility; it shipped as `v0.10.0` (2026-12-22).
+E11's `nx-plugin` and workspace CLI (F11.2, F11.3) are retired: kiln owns
+repository-level setup. E6 is elaborated (2026-10-24) down to loading timings in
+`ng/core`; F6.1's open question was answered 2026-11-18; everything else is
+deferred. E17 (2026-11-02) adopts kiln's `node-lib` archetype: F17.1 converts
+the docs to kiln's work model, F17.2 cuts the CI over; it is in Release 3, F17.1
+started 2026-11-03, and E17 closed 2026-11-14.
 
 The Releases and Backlog sections below are derived from the epic, feature and
 release pages by `task docs:generate`; never edit inside their fence.
@@ -42,7 +42,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 9 — Disabled states, tooltip, time range, slider and grid columns](../releases/release-9/index.md) | in progress | 5 Closed |
+| [Release 9 — Disabled states, tooltip, time range, slider and grid columns](../releases/release-9/index.md) | shipped (2026-12-22) | 5 Closed |
 | [Release 8 — One core-peer line per consumer](../releases/release-8/index.md) | shipped (2026-12-12) | 3 Closed |
 | [Release 7 — Colour mode, file drop and menu](../releases/release-7/index.md) | shipped (2026-12-09) | 5 Closed |
 | [Release 6 — Presentation primitives and data grid](../releases/release-6/index.md) | shipped (2026-12-07) | 11 Closed |
