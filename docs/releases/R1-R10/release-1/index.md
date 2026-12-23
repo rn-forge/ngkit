@@ -5,7 +5,7 @@
 | **Status** | shipped |
 | **Finish Date** | 2026-10-14 |
 
-[Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
+[Back to releases](../../index.md) · [Releasing](../../../runbooks/releasing.md)
 
 ## Entry criteria
 
@@ -17,13 +17,13 @@ Every scope story is done, and the owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F4.1 — `@rn-forge/ng/crud` entry point](../../specs/epics/E1-E10/E4-standard-resource-screen/F4.1-crud-entry-point.md) | E4 | Closed |
-| [F4.2 — Bootstrap renderer and demo](../../specs/epics/E1-E10/E4-standard-resource-screen/F4.2-bootstrap-renderer-and-demo.md) | E4 | Closed |
-| [F13.1 — Discovered projects](../../specs/epics/E11-E20/E13-portable-ci/F13.1-discovered-projects.md) | E13 | Closed |
-| [F13.2 — One gate](../../specs/epics/E11-E20/E13-portable-ci/F13.2-one-gate.md) | E13 | Closed |
-| [F13.3 — Docs job](../../specs/epics/E11-E20/E13-portable-ci/F13.3-docs-job.md) | E13 | Closed |
-| [F13.4 — Safe release](../../specs/epics/E11-E20/E13-portable-ci/F13.4-safe-release.md) | E13 | Closed |
-| [F13.5 — Template contract](../../specs/epics/E11-E20/E13-portable-ci/F13.5-template-contract.md) | E13 | Closed |
+| [F4.1 — `@rn-forge/ng/crud` entry point](../../../specs/epics/E1-E10/E4-standard-resource-screen/F4.1-crud-entry-point.md) | E4 | Closed |
+| [F4.2 — Bootstrap renderer and demo](../../../specs/epics/E1-E10/E4-standard-resource-screen/F4.2-bootstrap-renderer-and-demo.md) | E4 | Closed |
+| [F13.1 — Discovered projects](../../../specs/epics/E11-E20/E13-portable-ci/F13.1-discovered-projects.md) | E13 | Closed |
+| [F13.2 — One gate](../../../specs/epics/E11-E20/E13-portable-ci/F13.2-one-gate.md) | E13 | Closed |
+| [F13.3 — Docs job](../../../specs/epics/E11-E20/E13-portable-ci/F13.3-docs-job.md) | E13 | Closed |
+| [F13.4 — Safe release](../../../specs/epics/E11-E20/E13-portable-ci/F13.4-safe-release.md) | E13 | Closed |
+| [F13.5 — Template contract](../../../specs/epics/E11-E20/E13-portable-ci/F13.5-template-contract.md) | E13 | Closed |
 
 <!-- END derived scope -->
 
@@ -31,15 +31,15 @@ Every scope story is done, and the owner approves.
 
 | Epic | Delivered | Implemented |
 | -- | -- | -- |
-| [E2 — Retire the HTTP entry point](../../specs/epics/E1-E10/E2-retire-http-entry-point/index.md) | `@rn-forge/ng/http` and `/http/crud` removed with no aliases; `HttpClient` is the pattern | 2026-09-23 (`c30d63a`) |
-| [E3 — Core correctness](../../specs/epics/E1-E10/E3-core-correctness/index.md) | Safe browser storage and correctness fixes to `DateUtil`, `FormUtil`, `ObjectUtil.diff`, `HtmlAttributesDirective` and `RouteService` | 2026-09-23 (`1f54842`) |
+| [E2 — Retire the HTTP entry point](../../../specs/epics/E1-E10/E2-retire-http-entry-point/index.md) | `@rn-forge/ng/http` and `/http/crud` removed with no aliases; `HttpClient` is the pattern | 2026-09-23 (`c30d63a`) |
+| [E3 — Core correctness](../../../specs/epics/E1-E10/E3-core-correctness/index.md) | Safe browser storage and correctness fixes to `DateUtil`, `FormUtil`, `ObjectUtil.diff`, `HtmlAttributesDirective` and `RouteService` | 2026-09-23 (`1f54842`) |
 
 ## Decisions
 
-- [ADR-0004](../../adr/ADR-0004.md): ngkit ships no HTTP client; applications
+- [ADR-0004](../../../adr/ADR-0004.md): ngkit ships no HTTP client; applications
   use Angular's `HttpClient` (backs E2).
-- [ADR-0005](../../adr/ADR-0005.md): the resource screen targets published wire
-  standards, not a backend (backs E4).
+- [ADR-0005](../../../adr/ADR-0005.md): the resource screen targets published
+  wire standards, not a backend (backs E4).
 
 ## Breaking changes
 
@@ -62,7 +62,7 @@ Every scope story is done, and the owner approves.
    numbered pages.
 
 How a breaking change reaches the changelog is in
-[Releasing](../../runbooks/releasing-repo.md#breaking-changes).
+[Releasing](../../../runbooks/releasing-repo.md#breaking-changes).
 
 ## Progress
 

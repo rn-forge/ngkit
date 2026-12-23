@@ -26,8 +26,9 @@ check the `CHANGELOG.md` section `task version` wrote shows them:
 - edit the `CHANGELOG.md` section in the release pull request (the GitHub
   Release notes come from it).
 
-The release page ([Release 1](../releases/release-1/index.md#breaking-changes))
-lists what each release must announce.
+The release page
+([Release 1](../releases/R1-R10/release-1/index.md#breaking-changes)) lists what
+each release must announce.
 
 ## After the release
 

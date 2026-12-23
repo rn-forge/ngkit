@@ -3,15 +3,13 @@
 # The repository standard — ngkit
 
 This is `docs/reference/standard-repo.md` from the kiln repo, rendered with this
-repo's archetype, docs profile and task surface filled in. It is the normative
-text for anyone — human or agent — working here. The reasoning behind each rule
-is a kiln ADR; this file states the rule.
+repo's archetype and task surface filled in. It is the normative text for anyone
+— human or agent — working here. The reasoning behind each rule is a kiln ADR;
+this file states the rule.
 
 - **Archetype:** `node-lib` — a pnpm-managed Nx workspace of Angular libraries,
   one release group, with no projects until the repository adds them; docs
   tooling through uv, GitHub Actions.
-- **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
-  site build inside `task validate`.
 - **CI:** GitHub Actions, Sonar on, release on a push to the default branch,
   tagged `v<version>`, release to npm by trusted publishing.
 
@@ -29,7 +27,7 @@ The developer surface for this repo is exactly:
 | Verb | What it does |
 | -- | -- |
 | `task build` | Build every project with Nx. |
-| `task clean` | Remove build outputs, caches, and the rendered docs site. |
+| `task clean` | Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after. |
 | `task docs:build` | Build the MkDocs site into .docs-site/ (or $1 when given). |
 | `task docs:generate` | Regenerate the docs' derived regions. |
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |
@@ -41,6 +39,7 @@ The developer surface for this repo is exactly:
 | `task lint` | Every lint — Nx projects, Prettier formatting, Markdown, TOML and YAML formatting, kiln's checks, workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the pnpm workspace and the docs tooling. |
 | `task sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate. Needs SONAR_TOKEN and sonar-scanner on PATH; pass --dry-run after -- to print the commands. |
+| `task sync` | Re-install exactly what the lock files list, and prune the toolchain caches in the repository. |
 | `task test` | Run every project's tests with Nx. |
 | `task test:coverage` | Run every project's tests, writing lcov reports to coverage/. |
 | `task typecheck` | Type-check every project through its Angular build. |
@@ -73,6 +72,7 @@ developer has no reason to call it:
 | `task ci:smoke` | CI only: Pack the publishable projects and verify their tarballs. |
 | `task ci:sonar:reports` | CI only: Print the lcov reports found under coverage/ as a reports=\<list> $GITHUB_OUTPUT line, failing when a project wrote none. |
 | `task ci:sonar:target` | CI only: Print the Sonar branch argument for this run as a $GITHUB_OUTPUT line. |
+| `task ci:sonar:test` | CI only: Run the tests of the projects with a test target and no lcov report under coverage/ (the local test path's reports are downloaded first). |
 | `task ci:test` | CI only: Run Nx targets (-- \<targets>) on the affected projects, or on all of them for a dispatch or a change outside every project. |
 | `task ci:test:has-e2e` | CI only: Print whether any project has an e2e target, as a $GITHUB_OUTPUT line. |
 | `task ci:test:playwright` | CI only: Install Playwright's browsers and their system dependencies. |
@@ -233,13 +233,12 @@ nothing checks them.
 ## 8. Configuration
 
 `.rn-forge/kiln/config.toml` is the one committed input. Kiln owns only its
-`.rn-forge/kiln/` namespace and ignores sibling directories. Configuration is
-resolved once: `kiln new --config <path|git-url[@ref]>` deep-merges kiln
-defaults, each source layer and flags — lists replace — and records a `git+`
-source in a `[source]` table; a local file is read and not recorded.
-`kiln apply` and `kiln doctor` read only the committed file. `task kiln:upgrade`
-re-resolves the source with the kiln it moves to, and keeps a key edited here as
-a repo override.
+`.rn-forge/kiln/` namespace and ignores sibling directories. It is sparse: a key
+set here is active, and every other key is commented out with kiln's current
+default, which it follows. `kiln new --config <path>` reads a local file as the
+starting choices and does not record it. `kiln apply` and `kiln doctor` read
+only the committed file. `task kiln:upgrade` re-renders it with the kiln it
+moves to, keeping the keys set here.
 
 ## CI checks
 
@@ -253,12 +252,12 @@ model.
 | zizmor, actionlint | `task lint` | S |
 | `pnpm-audit` | `task node:lint:audit` | S |
 | Nx lint, typecheck, test, build | `task node:*`, `task ci:test` | S |
-| Docs strict build | `task docs:build` | D: `[docs] profile = "mkdocs"` |
+| Docs strict build | `task docs:build` | D: every repository |
 | `dependency-review` | action | S |
 | Sonar | `sonar` job | C: `[ci] sonar`, default `true` |
 | Release | `release` job | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
 | `verify-release` | `task ci:verify-release` | D: a release mode other than `none` |
-| Docs deploy | `docs` job | D: `[docs] profile = "mkdocs"` |
+| Docs deploy | `docs` job | D: every repository |
 | Package tarballs | `task ci:smoke` | S |
 | `ci-ok` | none | S |
 | `licenses` | `task node:lint:licenses` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |

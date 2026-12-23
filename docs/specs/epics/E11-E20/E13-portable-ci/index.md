@@ -8,7 +8,7 @@
 
 Implemented in commit `d1e026c`.
 
-**Release:** [Release 1](../../../../releases/release-1/index.md)
+**Release:** [Release 1](../../../../releases/R1-R10/release-1/index.md)
 
 **Source:** owner decision, 2026-09-28.
 
@@ -78,6 +78,6 @@ push to `main` that deploys the docs site; a `dry-run: false` release that
 completes (F13.4); branch protection requiring only `ci-ok`. Run on GitHub:
 `ci-ok` on pull requests, the docs deploys on `main` (2026-10-14 onward) and the
 real release `v0.2.0` (run `38650165030`). Owner checks deferred to
-[Release 2](../../../../releases/release-2/index.md) and run 2026-10-26: the
-gate's negative check (run `40253665800`) and the resume rerun (run
+[Release 2](../../../../releases/R1-R10/release-2/index.md) and run 2026-10-26:
+the gate's negative check (run `40253665800`) and the resume rerun (run
 `40253844803`); see [F13.4](F13.4-safe-release.md).

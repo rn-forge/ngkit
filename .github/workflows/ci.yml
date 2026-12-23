@@ -7,7 +7,7 @@ name: CI
 # test-local:  the same on the runner, unless `USE_NX_CLOUD` is `true` or dispatch checks it.
 #
 # Every step goes through `task`; `kiln doctor`'s ci-entrypoint rule fails the
-# build if a step invokes uv/mkdocs/pnpm/npx/nx/ng/kiln directly. kiln runs
+# build if a step invokes uv/mkdocs/kiln/pnpm/npx/nx/ng directly. kiln runs
 # here only as the version `[kiln] ref` pins, read-only, through
 # `task validate`: it checks the tree against the committed
 # .rn-forge/kiln/state.json and never runs `kiln apply`.
@@ -199,6 +199,14 @@ jobs:
       - uses: nrwl/nx-set-shas@afb73a62d26e41464e9254689e1fd6122ee683c1 # v5.0.1
 
       - run: task ci:test -- lint test build e2e
+
+      - name: Upload the coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-node
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 1
 
   # Scans one tree, so it runs after either path. Skipped for Dependabot and fork
   # pull requests: GitHub sandboxes both (no Actions secrets), so SONAR_TOKEN is
