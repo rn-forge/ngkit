@@ -25,7 +25,7 @@ dev = [
     "google-yamlfmt>=0.21.0",
     "import-linter>=2.17",
     "pip-audit>=2.10",
-    "pip-licenses>=5",
+    "pip-licenses>=6.0.1",
     "pyright>=1.1",
     "pytest>=9.1",
     "pytest-cov>=7.1",
@@ -37,7 +37,7 @@ docs = [
     "mdformat>=1.0.0",
     "mdformat-front-matters>=2.2.0",
     "mdformat-gfm>=0.4",
-    "mdformat-mkdocs>=5.3.0",
+    "mdformat-mkdocs>=6.0.2",
     "mkdocs-material>=9.8.2",
     "mkdocstrings[python]>=1.0.8",
 ]

@@ -31,6 +31,20 @@ export class RnfGridColumn {
   readonly align = input<RnfGridAlign>('start');
   /** The default CSS track size: '120px' or '2fr'. */
   readonly width = input('1fr');
+  /** Whether the header shows a resize handle; the grid's `resizable` must be on too. */
+  readonly resizable = input(true, { transform: booleanAttribute });
+  /** The narrowest the column can be resized to, a pixel length. */
+  readonly minWidth = input('48px');
+  /**
+   * Whether the column manager can hide the column; `false` keeps it shown whatever
+   * `columnState` says.
+   */
+  readonly hideable = input(true, { transform: booleanAttribute });
+  /**
+   * The column's declared visibility: hidden with no stored `columnState`, and what the
+   * column manager's Reset restores. `hideable: false` wins over `false` here.
+   */
+  readonly visible = input(true, { transform: booleanAttribute });
 
   /** The column's cell template, if it declares one. */
   readonly cellTemplate = contentChild(RnfGridCell);

@@ -14,7 +14,10 @@ import {
   type SortState,
   type WindowedList,
 } from '@rn-forge/ng/data';
-import { GridHarness } from '@rn-forge/ng-tailwind/testing';
+import {
+  ColumnManagerHarness,
+  GridHarness,
+} from '@rn-forge/ng-tailwind/testing';
 import { RnfGridColumn } from './grid-column.directive';
 import {
   RnfGridCell,
@@ -25,6 +28,7 @@ import {
 } from './grid-templates.directive';
 import { provideRnForgeGridConfig, type RnfGridLabels } from './grid.config';
 import { RnfGrid } from './grid.component';
+import { RnfGridColumnManager } from './grid-column-manager.component';
 
 interface Row {
   id: number;
@@ -298,6 +302,38 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 const harnessOf = (fixture: ComponentFixture<unknown>) =>
   TestbedHarnessEnvironment.harnessForFixture(fixture, GridHarness);
 
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridColumnManager],
+  template: `
+    <rnf-grid-column-manager [grid]="g" [(columnState)]="state" />
+    <rnf-grid
+      #g
+      [list]="list"
+      [(columnState)]="state"
+      [(sort)]="sort"
+      [resizable]="gridResizable()"
+      [labels]="labels()"
+      style="height: 300px">
+      <rnf-grid-column id="name" header="Name" width="1fr" />
+      <rnf-grid-column
+        id="size"
+        header="Size"
+        width="120px"
+        sortable
+        [minWidth]="sizeMin()" />
+      <rnf-grid-column id="kind" header="Kind" resizable="false" />
+    </rnf-grid>
+  `,
+})
+class ResizeHost {
+  readonly list: WindowedList<Row, number> = makeList(30, 30);
+  readonly state = signal<readonly GridColumnState[] | undefined>(undefined);
+  readonly sort = signal<readonly SortState[] | undefined>(undefined);
+  readonly gridResizable = signal(true);
+  readonly sizeMin = signal('48px');
+  readonly labels = signal<Partial<RnfGridLabels> | undefined>(undefined);
+}
+
 const bodyRows = (el: HTMLElement) =>
   Array.from(el.querySelectorAll<HTMLElement>('[role=rowgroup] [role=row]'));
 
@@ -366,16 +402,19 @@ describe('RnfGrid', () => {
       {
         id: 'id',
         header: 'ID',
+        hideable: true,
         state: { id: 'id', visible: true, width: '80px' },
       },
       {
         id: 'name',
         header: 'Name',
+        hideable: true,
         state: { id: 'name', visible: true, width: '2fr' },
       },
       {
         id: 'qty',
         header: 'Qty',
+        hideable: true,
         state: { id: 'qty', visible: true, width: '1fr' },
       },
     ]);
@@ -1101,4 +1140,195 @@ describe('RnfGrid', () => {
       void ctx.$implicit.missing;
     }
   });
+});
+
+describe('column resize (S20.6.1)', () => {
+  const handle = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLElement>(`.rnf-grid-resize[data-column="${id}"]`)!;
+  const widthOf = (host: ResizeHost, id: string) =>
+    host.state()?.find((c) => c.id === id)?.width;
+  const pointer = (
+    target: Element,
+    type: string,
+    init: MouseEventInit = {},
+  ) => {
+    target.dispatchEvent(
+      new MouseEvent(type, { bubbles: true, cancelable: true, ...init }),
+    );
+  };
+  const drag = async (
+    fixture: ComponentFixture<unknown>,
+    target: Element,
+    ...xs: number[]
+  ) => {
+    pointer(target, 'pointerdown', { button: 0, clientX: 0 });
+    for (const x of xs) {
+      pointer(target, 'pointermove', { clientX: x });
+      await settle(fixture);
+    }
+    pointer(target, 'pointerup', { clientX: xs[xs.length - 1] });
+    await settle(fixture);
+  };
+  const press = (
+    target: Element,
+    key: string,
+    init: KeyboardEventInit = {},
+  ) => {
+    const event = new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  afterEach(() => {
+    document.querySelectorAll('.cdk-overlay-container').forEach((c) => {
+      c.innerHTML = '';
+    });
+  });
+
+  it('renders a separator per resizable column', async () => {
+    const { el } = await mount(ResizeHost);
+    const handles = el.querySelectorAll('.rnf-grid-resize');
+    expect(handles).toHaveLength(2);
+    for (const h of Array.from(handles)) {
+      expect(h.getAttribute('role')).toBe('separator');
+      expect(h.getAttribute('aria-orientation')).toBe('vertical');
+      expect(h.getAttribute('tabindex')).toBe('0');
+    }
+    const size = handle(el, 'size');
+    expect(size.getAttribute('aria-label')).toBe('Resize Size');
+    expect(size.getAttribute('aria-valuenow')).toBe('120');
+    expect(size.getAttribute('aria-valuemin')).toBe('48');
+    expect(handle(el, 'kind')).toBeNull();
+  });
+
+  it('the grid input turns every handle off', async () => {
+    const { fixture, el } = await mount(ResizeHost);
+    expect(el.querySelectorAll('.rnf-grid-resize')).toHaveLength(2);
+    fixture.componentInstance.gridResizable.set(false);
+    await settle(fixture);
+    expect(el.querySelectorAll('.rnf-grid-resize')).toHaveLength(0);
+  });
+
+  it('a drag writes pixel widths live', async () => {
+    const { fixture, el, host } = await mountHost();
+    const size = handle(el, 'size');
+    pointer(size, 'pointerdown', { button: 0, clientX: 0 });
+    pointer(size, 'pointermove', { clientX: 200 });
+    await settle(fixture);
+    expect(widthOf(host, 'size')).toBe('200px');
+    pointer(size, 'pointermove', { clientX: 180 });
+    await settle(fixture);
+    expect(widthOf(host, 'size')).toBe('180px');
+    expect(host.state()).toHaveLength(3);
+    pointer(size, 'pointerup', { clientX: 180 });
+  });
+
+  it('a drag turns a fractional width into pixels', async () => {
+    const { fixture, el, host } = await mountHost();
+    await drag(fixture, handle(el, 'name'), 150);
+    expect(widthOf(host, 'name')).toBe('150px');
+  });
+
+  it('a column never shrinks below minWidth', async () => {
+    const { fixture, el, host } = await mountHost();
+    await drag(fixture, handle(el, 'size'), 10);
+    expect(widthOf(host, 'size')).toBe('48px');
+    host.sizeMin.set('80px');
+    await settle(fixture);
+    await drag(fixture, handle(el, 'size'), 10);
+    expect(widthOf(host, 'size')).toBe('80px');
+  });
+
+  it('keys resize from the current width', async () => {
+    const { fixture, el, host } = await mountHost();
+    const size = handle(el, 'size');
+    size.focus();
+    const keys: [string, KeyboardEventInit, string][] = [
+      ['ArrowRight', {}, '136px'],
+      ['ArrowLeft', {}, '120px'],
+      ['ArrowRight', { shiftKey: true }, '184px'],
+      ['ArrowLeft', { shiftKey: true }, '120px'],
+    ];
+    for (const [key, init, expected] of keys) {
+      const event = press(size, key, init);
+      await settle(fixture);
+      expect(event.defaultPrevented).toBe(true);
+      expect(widthOf(host, 'size')).toBe(expected);
+    }
+    expect(press(size, 'a').defaultPrevented).toBe(false);
+  });
+
+  it('Enter and double-click reset to the declared width', async () => {
+    const { fixture, el, host } = await mountHost();
+    const size = handle(el, 'size');
+    await drag(fixture, size, 200);
+    expect(widthOf(host, 'size')).toBe('200px');
+    expect(press(size, 'Enter').defaultPrevented).toBe(true);
+    await settle(fixture);
+    expect(widthOf(host, 'size')).toBe('120px');
+    await drag(fixture, size, 200);
+    size.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await settle(fixture);
+    expect(widthOf(host, 'size')).toBe('120px');
+    const name = handle(el, 'name');
+    await drag(fixture, name, 150);
+    press(name, 'Enter');
+    await settle(fixture);
+    expect(widthOf(host, 'name')).toBe('1fr');
+  });
+
+  it('a resize does not sort or move row focus', async () => {
+    const { fixture, el, host } = await mountHost();
+    const size = handle(el, 'size');
+    const focused = () =>
+      el
+        .querySelector('[role=rowgroup] [tabindex="0"]')
+        ?.getAttribute('data-row-index') ?? null;
+    const before = focused();
+    await drag(fixture, size, 200);
+    size.focus();
+    press(size, 'ArrowRight');
+    size.click();
+    await settle(fixture);
+    expect(host.sort()).toBeUndefined();
+    expect(focused()).toBe(before);
+  });
+
+  it('the harness resizes a column', async () => {
+    const { fixture, host } = await mountHost();
+    const grid = await harnessOf(fixture);
+    await grid.resizeColumn('size', 240);
+    expect(widthOf(host, 'size')).toBe('240px');
+    await expect(grid.resizeColumn('kind', 100)).rejects.toThrow();
+  });
+
+  it('Reset in the column manager restores declared widths', async () => {
+    const { fixture, host } = await mountHost();
+    const grid = await harnessOf(fixture);
+    await grid.resizeColumn('size', 240);
+    expect(widthOf(host, 'size')).toBe('240px');
+    const manager = await TestbedHarnessEnvironment.harnessForFixture(
+      fixture,
+      ColumnManagerHarness,
+    );
+    await manager.reset();
+    expect(widthOf(host, 'size')).toBe('120px');
+  });
+
+  it('labels override resizeColumn', async () => {
+    const { fixture, el, host } = await mountHost();
+    host.labels.set({ resizeColumn: (c) => 'Größe ' + c });
+    await settle(fixture);
+    expect(handle(el, 'size').getAttribute('aria-label')).toBe('Größe Size');
+  });
+
+  async function mountHost() {
+    const { fixture, el } = await mount(ResizeHost);
+    return { fixture, el, host: fixture.componentInstance };
+  }
 });

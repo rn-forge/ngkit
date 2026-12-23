@@ -162,4 +162,42 @@
   .rnf-grid-state {
     padding: 1rem var(--rnf-grid-cell-padding-x);
   }
+
+  .rnf-grid-header .rnf-grid-cell {
+    position: relative;
+  }
+
+  .rnf-grid-resize {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 0.5rem;
+    cursor: col-resize;
+    touch-action: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      inline-size: 2px;
+      background-color: var(--rnf-border-strong);
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      background-color: var(--rnf-accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rnf-focus);
+      outline-offset: -2px;
+    }
+
+    @media (forced-colors: active) {
+      &::after {
+        background-color: CanvasText;
+      }
+    }
+  }
 }

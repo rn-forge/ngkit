@@ -134,6 +134,23 @@ export class GridHarness extends ComponentHarness {
     await box.click();
   }
 
+  /**
+   * Drags the column's resize handle so the column ends `px` pixels wide: `pointerdown` at 0,
+   * `pointermove` to `px`, `pointerup`. It is exact in a unit test, where the header cell's left
+   * edge is 0; in a browser the width is `px` minus the cell's left edge.
+   */
+  async resizeColumn(id: string, px: number): Promise<void> {
+    const handle = await this.locatorForOptional(
+      `.rnf-grid-resize[data-column="${id}"]`,
+    )();
+    if (!handle) {
+      throw new Error(`GridHarness: column "${id}" has no resize handle.`);
+    }
+    await handle.dispatchEvent('pointerdown', { button: 0, clientX: 0 });
+    await handle.dispatchEvent('pointermove', { clientX: px });
+    await handle.dispatchEvent('pointerup');
+  }
+
   private async header(text: string): Promise<GridHeaderHarness> {
     for (const h of await this.locatorForAll(GridHeaderHarness)()) {
       if ((await h.getText()) === text) return h;

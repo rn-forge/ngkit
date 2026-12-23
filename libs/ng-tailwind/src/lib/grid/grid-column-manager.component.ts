@@ -34,7 +34,8 @@ let nextId = 0;
  * buttons or by drag, with the hidden count in the button and a reset. It writes the whole
  * reconciled `GridColumnState[]` to `columnState`; bind the same signal to the grid:
  * `<rnf-grid #g [(columnState)]="cols" />` and
- * `<rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />`. Widths are never changed.
+ * `<rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />`. Reset also restores each
+ * declared width.
  *
  * The panel is a non-modal `role="dialog"` (not a menu, because its items hold buttons) that
  * Escape and an outside click close, returning focus to the button.
@@ -103,10 +104,22 @@ let nextId = 0;
                 <input
                   type="checkbox"
                   [checked]="item.visible"
-                  [disabled]="item.visible && visibleCount() === 1"
+                  [disabled]="
+                    item.hideable && item.visible && visibleCount() === 1
+                  "
+                  [attr.aria-disabled]="item.hideable ? null : 'true'"
+                  [attr.aria-describedby]="
+                    item.hideable ? null : panelId + '-always-' + item.id
+                  "
+                  (click)="item.hideable || $event.preventDefault()"
                   (change)="toggleColumn(item.id)" />
                 <span>{{ item.name }}</span>
               </label>
+              @if (!item.hideable) {
+                <span hidden [id]="panelId + '-always-' + item.id">{{
+                  strings().alwaysShown(item.name)
+                }}</span>
+              }
               <button
                 type="button"
                 class="rnf-grid-column-manager-move"
@@ -188,10 +201,19 @@ export class RnfGridColumnManager {
   protected readonly items = computed(() => {
     const defaults = this.defaults();
     const names = new Map(defaults.map((d) => [d.id, d.header || d.id]));
+    const fixed = new Set(defaults.filter((d) => !d.hideable).map((d) => d.id));
     return reconcileColumns(
       this.columnState(),
       defaults.map((d) => d.state),
-    ).map((c) => ({ ...c, name: names.get(c.id) ?? c.id }));
+    ).map((c) => {
+      const hideable = !fixed.has(c.id);
+      return {
+        ...c,
+        visible: c.visible || !hideable,
+        hideable,
+        name: names.get(c.id) ?? c.id,
+      };
+    });
   });
   protected readonly visibleCount = computed(
     () => this.items().filter((c) => c.visible).length,
@@ -259,6 +281,7 @@ export class RnfGridColumnManager {
   }
 
   protected toggleColumn(id: string): void {
+    if (!this.items().find((c) => c.id === id)?.hideable) return;
     this.write(
       this.items().map((c) =>
         c.id === id ? { ...c, visible: !c.visible } : c,

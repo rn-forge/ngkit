@@ -5,6 +5,7 @@ import {
 } from '@angular/cdk/scrolling';
 import {
   afterEveryRender,
+  booleanAttribute,
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
@@ -145,6 +146,26 @@ type Item<T> = T | typeof LOADER;
                 <ng-container
                   [rnfGridOutlet]="headContent"
                   [rnfGridOutletContext]="{ column }" />
+              }
+              @if (resizable() && column.def.resizable()) {
+                <div
+                  class="rnf-grid-resize"
+                  role="separator"
+                  tabindex="0"
+                  aria-orientation="vertical"
+                  [attr.aria-label]="
+                    strings().resizeColumn(column.def.header() || column.id)
+                  "
+                  [attr.aria-valuenow]="valueNow(column)"
+                  [attr.aria-valuemin]="minOf(column.def)"
+                  [attr.data-column]="column.id"
+                  (focus)="measure(column.id, $event)"
+                  (pointerdown)="onResizeDown(column.id, $event)"
+                  (pointermove)="onResizeMove(column.id, $event)"
+                  (pointerup)="endResize($event)"
+                  (pointercancel)="endResize($event)"
+                  (dblclick)="resetWidth(column.id)"
+                  (keydown)="onResizeKey(column.id, $event)"></div>
               }
             </div>
           }
@@ -307,6 +328,9 @@ export class RnfGrid<T, K> {
   /** Enter on the focused row. */
   readonly rowActivate = output<{ readonly row: T; readonly index: number }>();
 
+  /** Whether headers show resize handles; a column's own `resizable` must be on too. */
+  readonly resizable = input(true, { transform: booleanAttribute });
+
   /** Overrides the labels of `provideRnForgeGridConfig` and the English defaults, key by key. */
   readonly labels = input<Partial<RnfGridLabels>>();
 
@@ -357,7 +381,12 @@ export class RnfGrid<T, K> {
     this.definitions().map((d) => ({
       id: d.id(),
       header: d.header(),
-      state: { id: d.id(), visible: true, width: d.width() },
+      hideable: d.hideable(),
+      state: {
+        id: d.id(),
+        visible: d.visible() || !d.hideable(),
+        width: d.width(),
+      },
     })),
   );
 
@@ -365,7 +394,7 @@ export class RnfGrid<T, K> {
     const byId = new Map(this.definitions().map((d) => [d.id(), d]));
     const defaults = this.columnDefaults().map((d) => d.state);
     return reconcileColumns(this.columnState(), defaults)
-      .filter((c) => c.visible)
+      .filter((c) => c.visible || byId.get(c.id)?.hideable() === false)
       .map((c) => {
         const def = byId.get(c.id) as RnfGridColumn;
         return { id: c.id, width: c.width, def, key: def.sortKey() ?? c.id };
@@ -532,6 +561,107 @@ export class RnfGrid<T, K> {
   protected onRowCheck(event: Event, index: number): void {
     event.stopPropagation();
     this.selection()?.toggle(index);
+  }
+
+  private readonly measured = signal<ReadonlyMap<string, number>>(new Map());
+  private drag: { readonly id: string; readonly pointerId: number } | null =
+    null;
+
+  protected minOf(def: RnfGridColumn): number {
+    return parseFloat(def.minWidth());
+  }
+
+  protected valueNow(column: { id: string; width: string }): number | null {
+    if (column.width.endsWith('px')) return parseFloat(column.width);
+    return this.measured().get(column.id) ?? null;
+  }
+
+  private cellOf(target: EventTarget | null): HTMLElement {
+    return (target as HTMLElement).closest(
+      '[role=columnheader]',
+    ) as HTMLElement;
+  }
+
+  private currentWidth(id: string, cell: HTMLElement): number {
+    const column = this.columns().find((c) => c.id === id);
+    if (column?.width.endsWith('px')) return parseFloat(column.width);
+    const measured = Math.round(cell.getBoundingClientRect().width);
+    return measured > 0 ? measured : this.minOf(column?.def as RnfGridColumn);
+  }
+
+  protected measure(id: string, event: Event): void {
+    const width = this.currentWidth(id, this.cellOf(event.target));
+    this.measured.update((m) => new Map(m).set(id, width));
+  }
+
+  private writeWidth(id: string, width: (state: GridColumnState) => string) {
+    const defaults = this.columnDefaults().map((d) => d.state);
+    this.columnState.set(
+      reconcileColumns(this.columnState(), defaults).map((c) => ({
+        id: c.id,
+        visible: c.visible,
+        width: c.id === id ? width(c) : c.width,
+      })),
+    );
+  }
+
+  private setWidth(id: string, px: number): void {
+    const def = this.definitions().find((d) => d.id() === id);
+    const min = def ? this.minOf(def) : 0;
+    this.writeWidth(id, () => `${Math.round(Math.max(px, min))}px`);
+  }
+
+  protected resetWidth(id: string): void {
+    const declared = this.definitions()
+      .find((d) => d.id() === id)
+      ?.width();
+    this.writeWidth(id, (c) => declared ?? c.width);
+    this.measured.update((m) => {
+      const next = new Map(m);
+      next.delete(id);
+      return next;
+    });
+  }
+
+  protected onResizeDown(id: string, event: PointerEvent): void {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.measure(id, event);
+    this.drag = { id, pointerId: event.pointerId };
+    const target = event.target as HTMLElement;
+    if (target.setPointerCapture) target.setPointerCapture(event.pointerId);
+  }
+
+  protected onResizeMove(id: string, event: PointerEvent): void {
+    if (this.drag?.id !== id) return;
+    const left = this.cellOf(event.target).getBoundingClientRect().left;
+    this.setWidth(id, event.clientX - left);
+  }
+
+  protected endResize(event: PointerEvent): void {
+    if (!this.drag) return;
+    const target = event.target as HTMLElement;
+    if (target.hasPointerCapture?.(this.drag.pointerId)) {
+      target.releasePointerCapture(this.drag.pointerId);
+    }
+    this.drag = null;
+  }
+
+  protected onResizeKey(id: string, event: KeyboardEvent): void {
+    const step = event.shiftKey ? 64 : 16;
+    let delta = 0;
+    if (event.key === 'ArrowRight') delta = step;
+    else if (event.key === 'ArrowLeft') delta = -step;
+    else if (event.key !== 'Enter') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === 'Enter') {
+      this.resetWidth(id);
+      return;
+    }
+    const width = this.currentWidth(id, this.cellOf(event.target));
+    this.setWidth(id, width + delta);
   }
 
   protected onHeaderCheck(): void {

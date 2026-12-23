@@ -42,6 +42,10 @@ export interface RnfGridLabels {
   readonly moved: (column: string, position: number, total: number) => string;
   /** The column manager's reset button. */
   readonly reset: string;
+  /** The accessible name of a column's resize handle. */
+  readonly resizeColumn: (column: string) => string;
+  /** The description of a column the manager cannot hide. */
+  readonly alwaysShown: (column: string) => string;
 }
 
 /** The grid's application-wide configuration; every key is optional. */
@@ -76,6 +80,8 @@ export const RNF_GRID_DEFAULT_LABELS: RnfGridLabels = {
   moved: (column, position, total) =>
     `${column} moved to position ${position} of ${total}`,
   reset: 'Reset columns',
+  resizeColumn: (column) => `Resize ${column}`,
+  alwaysShown: (column) => `${column} is always shown`,
 };
 
 /** Holds the provided configuration; read it with `inject(RNF_GRID_CONFIG, { optional: true })`. */

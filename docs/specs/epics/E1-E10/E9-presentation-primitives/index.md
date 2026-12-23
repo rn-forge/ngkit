@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-03 |
-| **Closed Date** | 2026-12-07 |
 
 **Source:** former roadmap item T2; elaborated 2026-12-02 into features from the
 [survey](#survey-2026-10-24) and a consumer's request for overlays, feedback,
@@ -28,6 +27,10 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.6 — Command palette](F9.6-command-palette.md) | Closed | release-6 | 1 Closed |
 | [F9.7 — File drop zone](F9.7-file-drop.md) | Closed | release-7 | 1 Closed |
 | [F9.8 — Command registry](F9.8-command-registry.md) | Closed | release-6 | 2 Closed |
+| [F9.9 — Disabled tabs](F9.9-disabled-tabs.md) | Closed | release-9 | 2 Closed |
+| [F9.10 — Tooltip](F9.10-tooltip.md) | Closed | release-9 | 2 Closed |
+| [F9.11 — Time range control](F9.11-time-range.md) | Closed | release-9 | 1 Closed |
+| [F9.12 — Slider](F9.12-slider.md) | Closed | release-9 | 1 Closed |
 
 <!-- END derived features -->
 

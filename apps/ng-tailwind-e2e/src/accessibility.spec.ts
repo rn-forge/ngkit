@@ -25,6 +25,10 @@ const fileDropStory = 'components-filedrop--default';
 const themeToggleStory = 'components-themetoggle--default';
 const menuStory = 'components-menu--default';
 const tabsStory = 'components-tabs--default';
+const tooltipStory = 'components-tooltip--default';
+const timeRangeStory = 'components-timerange--default';
+const sliderStory = 'components-slider--default';
+const tabsDisabledStory = 'components-tabs--disabled';
 const gridStories = [
   'components-grid--default',
   'components-grid--single-selection',
@@ -33,6 +37,7 @@ const gridStories = [
   'components-grid--error',
   'components-grid--page-error',
   'components-grid--column-manager',
+  'components-grid--resizable-columns',
 ];
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];
@@ -145,6 +150,38 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(violations).toEqual([]);
       });
     }
+
+    test('axe reports no violation with the tooltip shown', async ({
+      page,
+    }) => {
+      await open(page, tooltipStory);
+      await page.keyboard.press('Tab');
+      await page.locator('rnf-tooltip-panel').waitFor();
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .include('.cdk-overlay-container')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the time range', async ({ page }) => {
+      await open(page, timeRangeStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the slider', async ({ page }) => {
+      await open(page, sliderStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
 
     test('axe reports no violation in the open menu', async ({ page }) => {
       await open(page, menuStory);
@@ -315,6 +352,29 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.locator('[role="tabpanel"]:visible')).toHaveText(
         'Checks panel',
       );
+    });
+
+    test('axe reports no violation in the disabled tabs', async ({ page }) => {
+      await open(page, tabsDisabledStory);
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('a disabled tab is reachable but not selected', async ({ page }) => {
+      await open(page, tabsDisabledStory);
+      const tabs = page.locator('[role="tab"]');
+      await tabs.nth(0).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(tabs.nth(1)).toBeFocused();
+      await expect(tabs.nth(1)).toHaveAttribute('aria-disabled', 'true');
+      await expect(page.locator('[role="tabpanel"]:visible')).toHaveText(
+        'Tags panel',
+      );
+      await page.keyboard.press('ArrowRight');
+      await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
     });
 
     test('axe reports no violation in the tri-state field', async ({

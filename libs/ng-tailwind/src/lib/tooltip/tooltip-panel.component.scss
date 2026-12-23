@@ -1,0 +1,21 @@
+@layer rnf {
+  :host {
+    display: block;
+    box-sizing: border-box;
+    max-inline-size: 20rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--rnf-border);
+    border-radius: var(--rnf-radius);
+    background: var(--rnf-surface-3);
+    box-shadow: var(--rnf-shadow-overlay);
+    color: var(--rnf-text);
+    font-family: var(--rnf-font-ui);
+    font-size: var(--rnf-text-xs);
+  }
+
+  @media (forced-colors: active) {
+    :host {
+      border-color: CanvasText;
+    }
+  }
+}

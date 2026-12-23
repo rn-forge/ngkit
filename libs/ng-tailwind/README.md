@@ -118,10 +118,23 @@ import { RnfButton } from '@rn-forge/ng-tailwind';
 | `size` | `md`, `sm` | `md` |
 | `disabled` | boolean attribute | `false` |
 | `busy` | boolean attribute; sets `aria-busy` and disables as above | `false` |
+| `disabledReason` | text; shown as the tooltip while `disabled` | none |
 
 A disabled or busy `<button>` gets the native `disabled` attribute. A disabled
 or busy `<a>` gets `aria-disabled="true"` and `tabindex="-1"`, and its clicks
 are swallowed: neither `routerLink` nor a `(click)` handler on it runs.
+
+With `disabledReason`, a disabled button stays reachable and explains itself: it
+renders `aria-disabled="true"` instead of the native `disabled`, stays in the
+tab order, swallows activation (clicks, Enter, Space, form submission) and shows
+the reason as its tooltip. A reason on an enabled button does nothing, and
+`busy` alone still disables natively.
+
+```html
+<button rnfButton [disabled]="!canSave()" disabledReason="Nothing to save">
+  Save
+</button>
+```
 
 ### `rnf-status-badge`
 
@@ -561,7 +574,8 @@ tab; the library does not use the Router. The application writes the
 `rnfTabList` element, because aria finds a tab's list through DI, which follows
 where an element is declared. A panel's `rnfTabContent` template renders only
 while its tab is selected. A `selected` that matches no tab, including the
-initial `''`, becomes the first tab's value.
+initial `''`, becomes the first enabled tab's value, or `''` when every tab is
+disabled. Tabs and panels may be rendered from `@for`.
 
 ```ts
 import {
@@ -588,6 +602,23 @@ import {
 </rnf-tabs>
 ```
 
+To render tabs and panels from an array, use `@for` with `track` on the value:
+
+```html
+<rnf-tabs [(selected)]="tab">
+  <div rnfTabList ariaLabel="Editor">
+    @for (item of items(); track item.value) {
+    <button rnfTab [value]="item.value">{{ item.label }}</button>
+    }
+  </div>
+  @for (item of items(); track item.value) {
+  <div rnfTabPanel [value]="item.value">
+    <ng-template rnfTabContent>...</ng-template>
+  </div>
+  }
+</rnf-tabs>
+```
+
 To let the URL own the tab, derive the signal from the query parameter and
 navigate on change:
 
@@ -609,6 +640,19 @@ go(tab: string) {
 <rnf-tabs [selected]="tab()" (selectedChange)="go($event)">...</rnf-tabs>
 ```
 
+Add `[disabled]` to an `rnfTab` to show a tab that cannot be selected yet. It
+stays focusable (the arrow keys reach it), carries `aria-disabled`, and is never
+selected by a click or key; the fallback rule skips it. A tab that becomes
+disabled while selected stays selected until the application changes `selected`.
+Point `aria-describedby` at a visible or visually hidden reason:
+
+```html
+<button rnfTab value="checks" [disabled]="!saved()" aria-describedby="checks-why">
+  Checks
+</button>
+<span id="checks-why" class="sr-only">Needs a saved item</span>
+```
+
 | Piece | Input | Values |
 | -- | -- | -- |
 | `rnf-tabs` | `selected` | two-way; the selected tab's value |
@@ -616,6 +660,103 @@ go(tab: string) {
 | `rnfTabList` | `orientation` | `'horizontal'` or `'vertical'` |
 | `rnfTab` | `value` | required; names its panel |
 | `rnfTabPanel` | `value` | required; the tab it belongs to |
+
+### Tooltip
+
+`rnfTooltip` shows a short text beside a focusable element, in a CDK overlay.
+The bubble appears after 500 ms of hover, or at once when the element receives
+keyboard focus; mouse or programmatic focus does not show it. Escape hides it
+(the event is not stopped), and the pointer can move onto the bubble without
+closing it. The text is also set as the element's accessible description through
+`aria-describedby` (added to any id already there), so it is announced on focus
+whether or not the bubble is shown. An empty, `null` or `undefined` text shows
+and describes nothing. A natively `disabled` button gets no pointer or focus
+events, so it shows no tooltip; see `disabledReason` on
+[`rnfButton`](#rnfbutton) to explain a disabled button.
+
+```ts
+import { RnfTooltip } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<button rnfButton rnfTooltip="Saves the draft">Save</button>
+```
+
+### TimeRange
+
+`rnf-time-range` sets a start and an end inside a known duration: drag the two
+thumbs, use the keyboard, or type in the two time fields. It binds by `value`
+(`model()`), with no `ControlValueAccessor`, as the other form controls do.
+
+| Input | Type | Default | Meaning |
+| -- | -- | -- | -- |
+| `duration` | `number` | — | Track length in seconds (greater than 0) |
+| `value` | `RnfTimeRangeValue` | `{ start: 0, end: 0 }` | The range in seconds (two-way) |
+| `step` | `number` | `0.1` | Keyboard and pointer step in seconds |
+| `startLabel` | `string` | — | Accessible name of the start thumb and field |
+| `endLabel` | `string` | — | Accessible name of the end thumb and field |
+| `disabled` | `boolean` | `false` | Makes thumbs and fields inert |
+
+Times show as `m:ss.s` (`2:05.3`), or `h:mm:ss.s` (`1:15:00.0`) when the
+duration is an hour or more. A field accepts those forms or bare seconds (`75`,
+`12.5`), commits on Enter and on blur, clamps to what its thumb allows, and
+reverts when the text does not parse. A shorter `duration` clamps `value`.
+
+Keys on a thumb: Arrow keys move by `step`, PageUp and PageDown by ten steps,
+Home and End to the thumb's lowest and highest value.
+
+```ts
+import { RnfTimeRange, type RnfTimeRangeValue } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-time-range
+  [duration]="180"
+  [(value)]="range"
+  startLabel="Start"
+  endLabel="End" />
+```
+
+### Slider
+
+`rnf-slider` is one thumb on a track, for a seek bar. It binds by `value`
+(`model()`), with no `ControlValueAccessor`, and shares its thumb with
+`rnf-time-range`.
+
+| Input | Type | Default | Meaning |
+| -- | -- | -- | -- |
+| `min` | `number` | `0` | Lowest value |
+| `max` | `number` | — | Highest value |
+| `value` | `number` | `0` | The committed value (two-way) |
+| `step` | `number` | `1` | Keyboard and pointer step |
+| `label` | `string` | — | Accessible name of the thumb |
+| `valueText` | `(value: number) => string` | the number | Formats `aria-valuetext` |
+| `disabled` | `boolean` | `false` | Makes the slider inert |
+
+| Output | Type | Meaning |
+| -- | -- | -- |
+| `committed` | `number` | The value once a drag is released, or at once for a key or a track click |
+
+While the thumb is dragged, `value` stays still and the thumb follows the
+pointer; the release sets `value` and emits `committed` once, so a seek bar
+seeks once rather than on every move. A press with no move changes nothing. A
+click on the track moves the thumb there and commits.
+
+Keys on the thumb: Arrow keys move by `step`, PageUp and PageDown by ten steps,
+Home and End to `min` and `max`.
+
+```ts
+import { RnfSlider } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<rnf-slider
+  [max]="225"
+  [(value)]="position"
+  label="Playback position"
+  [valueText]="format"
+  (committed)="seek($event)" />
+```
 
 ### Grid
 
@@ -651,6 +792,7 @@ import {
 | `rnf-grid` | `sort` | two-way; `SortState[]`; a value set from outside is applied to the list |
 | `rnf-grid` | `sortCycle` | `'tri'` (asc, desc, none; default) or `'bi'` (asc, desc) |
 | `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do |
+| `rnf-grid` | `resizable` | `true`; `false` hides every column's resize handle |
 | `rnf-grid` | `labels` | `Partial<RnfGridLabels>`; overrides `provideRnForgeGridConfig` and the English defaults, key by key |
 | `rnf-grid` | `rowActivate` | output; `{ row, index }` when Enter is pressed on the focused row |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
@@ -659,6 +801,16 @@ import {
 | `rnf-grid-column` | `width` | a CSS track size, `'120px'` or `'2fr'`; default `'1fr'` |
 | `rnf-grid-column` | `sortable` | the header becomes a sort button with `aria-sort`; Shift-click adds a key |
 | `rnf-grid-column` | `sortKey` | the `SortState` key; defaults to `id` |
+| `rnf-grid-column` | `resizable` | `true`; `false` hides this column's resize handle |
+| `rnf-grid-column` | `minWidth` | the narrowest a resize can make the column, a pixel length; default `'48px'` |
+| `rnf-grid-column` | `hideable` | `true`; `false` keeps the column shown whatever `columnState` says, and the column manager lists it as always shown |
+| `rnf-grid-column` | `visible` | `true`; `false` hides the column until `columnState` shows it, and is what Reset restores; `hideable: false` wins |
+
+Each resizable header has a resize handle (a `role="separator"` at its inline
+end). Dragging it, or pressing ArrowRight or ArrowLeft on it (16 px, 64 px with
+Shift), writes the column's width in pixels, never below `minWidth`, to the
+grid's `columnState`, so the consumer can persist it. Enter or a double-click
+resets the column to its declared `width`.
 
 An `ng-template[rnfGridCell]` in a column receives the row (`let-row`) and
 `index`; bind the grid's list to it (`[rnfGridCell]="list"`) so `row` is typed.
@@ -699,7 +851,8 @@ English defaults for the application (the provider is optional), and the
 `allMatchingSelected(count)`, `clearSelection`, `empty`, `error`, `retry`,
 `loading`, `loadingMore` and `pageError`, plus the column manager's `columns`,
 `hiddenCount(hidden)`, `moveUp(column)`, `moveDown(column)`,
-`moved(column, position, total)` and `reset`.
+`moved(column, position, total)` and `reset`, the header's
+`resizeColumn(column)` and `alwaysShown(column)`.
 
 `rnf-grid-column-manager` is a button that opens a non-modal panel listing the
 grid's columns: a checkbox shows or hides each (the last visible one stays on),
@@ -899,9 +1052,9 @@ only the confirm, and focus returns to where it was.
 ## Testing
 
 `@rn-forge/ng-tailwind/testing` holds `@angular/cdk/testing` harnesses for the
-grid: `GridHarness` (headers, sort, rows, states, selection, retry) and
-`ColumnManagerHarness` (open, close, toggle, move, reset). They find the
-components by their host selectors, so the entry point imports only
+grid: `GridHarness` (headers, sort, resize, rows, states, selection, retry) and
+`ColumnManagerHarness` (open, close, toggle, isHideable, move, reset). They find
+the components by their host selectors, so the entry point imports only
 `@angular/cdk/testing`.
 
 ```ts

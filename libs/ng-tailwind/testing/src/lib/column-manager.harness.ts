@@ -20,6 +20,10 @@ class ColumnItemHarness extends ComponentHarness {
     return (await this.box()).getProperty<boolean>('checked');
   }
 
+  async isHideable(): Promise<boolean> {
+    return (await (await this.box()).getAttribute('aria-disabled')) !== 'true';
+  }
+
   async toggle(): Promise<void> {
     await (await this.box()).click();
   }
@@ -107,6 +111,11 @@ export class ColumnManagerHarness extends ComponentHarness {
         visible: await i.isVisible(),
       })),
     );
+  }
+
+  /** Whether the named column can be hidden; false for a `hideable: false` column. */
+  async isHideable(name: string): Promise<boolean> {
+    return (await this.item(name)).isHideable();
   }
 
   /** Shows or hides the named column. */

@@ -105,3 +105,9 @@ export {
   RnfMenuItem,
   RnfMenuTrigger,
 } from './lib/menu/menu.component';
+export { RnfTooltip } from './lib/tooltip/tooltip.directive';
+export {
+  RnfTimeRange,
+  type RnfTimeRangeValue,
+} from './lib/time-range/time-range.component';
+export { RnfSlider } from './lib/slider/slider.component';

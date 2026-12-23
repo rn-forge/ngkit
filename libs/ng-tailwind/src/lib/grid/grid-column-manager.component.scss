@@ -55,6 +55,11 @@
     gap: 0.5rem;
   }
 
+  .rnf-grid-column-manager-name:has([aria-disabled='true']) {
+    color: var(--rnf-text-muted);
+    cursor: not-allowed;
+  }
+
   .rnf-grid-column-manager-move,
   .rnf-grid-column-manager-reset {
     border: 1px solid var(--rnf-border-strong);
