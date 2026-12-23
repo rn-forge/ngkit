@@ -26,7 +26,7 @@ contracts, explicit lifetimes and one owner per fact. Correctness regressions
 come before refactoring; performance changes follow measurements. The
 [review and proposed design](design.md) records the source observations and
 their limits. The owner scheduled this epic into
-[Release 5](../../../../releases/release-5/index.md) on 2026-11-18.
+[Release 5](../../../../releases/R1-R10/release-5/index.md) on 2026-11-18.
 
 ## Order
 

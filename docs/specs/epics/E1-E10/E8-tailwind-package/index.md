@@ -19,7 +19,7 @@ the packed tarball; the component families are
 [E10](../E10-connected-menu/index.md).
 
 **Depends on:** [E1](../E1-packaging-and-compatibility/index.md) (done).
-**Release:** [Release 2](../../../../releases/release-2/index.md) (owner
+**Release:** [Release 2](../../../../releases/R1-R10/release-2/index.md) (owner
 decision, 2026-10-24).
 
 [Back to the board](../../../index.md)

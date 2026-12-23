@@ -6,21 +6,21 @@
 | **Start Date** | 2026-12-21 |
 | **Finish Date** | 2026-12-22 |
 
-[Back to releases](../index.md) · [Releasing](../../runbooks/releasing.md)
+[Back to releases](../../index.md) · [Releasing](../../../runbooks/releasing.md)
 
 Release 9 carries four `ng-tailwind` additions to E9 and one to E20, each from a
 consumer request: disabled tabs that stay reachable and tabs rendered from a
 list
-([F9.9](../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md)),
+([F9.9](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md)),
 a tooltip and a disabled button that explains itself
-([F9.10](../../specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md)),
+([F9.10](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md)),
 a start and end control inside a duration
-([F9.11](../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md)),
+([F9.11](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md)),
 a single-value slider for a seek bar
-([F9.12](../../specs/epics/E1-E10/E9-presentation-primitives/F9.12-slider.md)),
+([F9.12](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.12-slider.md)),
 and grid columns a viewer can resize, that cannot be hidden, or that are hidden
 by default
-([F20.6](../../specs/epics/E11-E20/E20-data-grid/F20.6-column-resize-and-visibility.md)).
+([F20.6](../../../specs/epics/E11-E20/E20-data-grid/F20.6-column-resize-and-visibility.md)).
 
 ## Entry criteria
 
@@ -33,11 +33,11 @@ owner approves.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F9.9 — Disabled tabs](../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md) | E9 | Closed |
-| [F9.10 — Tooltip](../../specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md) | E9 | Closed |
-| [F9.11 — Time range control](../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md) | E9 | Closed |
-| [F9.12 — Slider](../../specs/epics/E1-E10/E9-presentation-primitives/F9.12-slider.md) | E9 | Closed |
-| [F20.6 — Column resize and column visibility](../../specs/epics/E11-E20/E20-data-grid/F20.6-column-resize-and-visibility.md) | E20 | Closed |
+| [F9.9 — Disabled tabs](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.9-disabled-tabs.md) | E9 | Closed |
+| [F9.10 — Tooltip](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md) | E9 | Closed |
+| [F9.11 — Time range control](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md) | E9 | Closed |
+| [F9.12 — Slider](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.12-slider.md) | E9 | Closed |
+| [F20.6 — Column resize and column visibility](../../../specs/epics/E11-E20/E20-data-grid/F20.6-column-resize-and-visibility.md) | E20 | Closed |
 
 <!-- END derived scope -->
 

@@ -5,8 +5,9 @@
 | **State** | Active |
 | **Start Date** | 2026-11-14 |
 
-**Release:** F5.1 is in [Release 3](../../../../releases/release-3/index.md);
-F5.2, F5.3 and F5.4 are in [Release 4](../../../../releases/release-4/index.md).
+**Release:** F5.1 is in
+[Release 3](../../../../releases/R1-R10/release-3/index.md); F5.2, F5.3 and F5.4
+are in [Release 4](../../../../releases/R1-R10/release-4/index.md).
 
 **Source:** former roadmap item H5; redefined by the owner on 2026-10-16 around
 a backend-for-frontend session model.

@@ -8,8 +8,8 @@
 
 Implemented in commit `1fc3c8d`.
 
-**Release:** [Release 1](../../../../releases/release-1/index.md) (F4.1, F4.2),
-[Release 2](../../../../releases/release-2/index.md) (F4.3)
+**Release:** [Release 1](../../../../releases/R1-R10/release-1/index.md) (F4.1,
+F4.2), [Release 2](../../../../releases/R1-R10/release-2/index.md) (F4.3)
 
 **Source:** former roadmap item H4.
 

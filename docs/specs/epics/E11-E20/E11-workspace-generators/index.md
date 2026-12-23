@@ -7,8 +7,8 @@
 | **Closed Date** | 2026-11-18 |
 
 **Release:** F11.1 shipped in
-[Release 4](../../../../releases/release-4/index.md) (`v0.5.0`, 2026-11-18); the
-owner moved it out of Release 3 on 2026-11-14.
+[Release 4](../../../../releases/R1-R10/release-4/index.md) (`v0.5.0`,
+2026-11-18); the owner moved it out of Release 3 on 2026-11-14.
 
 **Source:** former plan item "Workspace Setup Tooling"; owner decisions,
 2026-10-17.

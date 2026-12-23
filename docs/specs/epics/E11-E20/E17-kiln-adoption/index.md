@@ -6,7 +6,7 @@
 | **Start Date** | 2026-11-03 |
 | **Closed Date** | 2026-11-14 |
 
-**Release:** [Release 3](../../../../releases/release-3/index.md)
+**Release:** [Release 3](../../../../releases/R1-R10/release-3/index.md)
 
 **Source:** owner decision, 2026-11-02: ngkit adopts
 [kiln](https://github.com/rn-forge/kiln)'s `node-lib` archetype, and its docs
@@ -68,8 +68,8 @@ Release 4 (`v0.5.0`, 2026-11-18).
   repository and `pnpm audit` fails on the older Angular and Nx dependency
   tree.
 - **Release:** Release 3, with F5.1: the owner closed
-  [Release 3](../../../../releases/release-3/index.md)'s scope as the kiln
-  cutover release (2026-11-14).
+  [Release 3](../../../../releases/R1-R10/release-3/index.md)'s scope as the
+  kiln cutover release (2026-11-14).
 - **Retired by the cutover, not open:** the older-major hotfix line. ADR-0003
   has hotfixes cut from `release/<major>.x` with `dist-tag: v<major>-lts`;
   kiln releases from the default branch only (owner decision in kiln,

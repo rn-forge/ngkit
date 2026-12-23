@@ -6,7 +6,7 @@
 | **Start Date** | 2026-10-24 |
 | **Closed Date** | 2026-10-24 |
 
-**Release:** [Release 2](../../../../releases/release-2/index.md)
+**Release:** [Release 2](../../../../releases/R1-R10/release-2/index.md)
 
 **Source:** owner request, 2026-10-21, revised 2026-10-23: an application
 rewrite on the current published release reads RFC 9457 problems from its
