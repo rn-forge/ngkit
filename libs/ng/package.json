@@ -17,10 +17,10 @@
     "tinykeys": "^4.0.1"
   },
   "devDependencies": {
-    "@angular/common": "^22.3.2",
-    "@angular/core": "^22.3.2",
-    "@angular/forms": "^22.3.2",
-    "@angular/router": "^22.3.2",
+    "@angular/common": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/forms": "^22.3.3",
+    "@angular/router": "^22.3.3",
     "@types/lodash-es": "^4.17.12",
     "rxjs": "~7.8.2"
   },
