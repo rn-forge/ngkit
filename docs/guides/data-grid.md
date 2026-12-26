@@ -98,7 +98,8 @@ A filter change clears the selection.
 
 `columnState` is a two-way `GridColumnState[]` (`id`, `visible`, `width`)
 holding the order, visibility and widths. `rnf-grid-column-manager` opens a
-panel to show, hide and reorder columns; bind one signal to both.
+panel to show, hide and reorder columns; bind one signal to both. Its panel
+stays inside the viewport, and its list scrolls when it is long.
 
 ```html
 <rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />

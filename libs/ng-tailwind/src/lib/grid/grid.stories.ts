@@ -1,6 +1,8 @@
+import { Dir } from '@angular/cdk/bidi';
 import { JsonPipe } from '@angular/common';
 import {
   Component,
+  computed,
   inject,
   Injector,
   input,
@@ -280,6 +282,79 @@ export const ColumnManager: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridColumnManagerDemo] },
     template: '<rnf-grid-column-manager-demo />',
+  }),
+};
+
+@Component({
+  selector: 'rnf-grid-column-manager-toolbar-demo',
+  imports: [Dir, RnfGrid, RnfGridColumn, RnfGridColumnManager],
+  template: `
+    <div
+      [dir]="direction()"
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <div
+        style="display:flex"
+        [style.justify-content]="justify()"
+        [style.margin-top.px]="top()">
+        <rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />
+      </div>
+      <rnf-grid
+        #g
+        [list]="list"
+        [(columnState)]="cols"
+        style="height: 300px; margin-top: 0.5rem">
+        @for (n of numbers(); track n) {
+          <rnf-grid-column [id]="'column-' + n" [header]="'Column ' + n" />
+        }
+      </rnf-grid>
+    </div>
+  `,
+})
+class RnfGridColumnManagerToolbarDemo {
+  readonly count = input(15);
+  readonly justify = input('flex-end');
+  readonly top = input(0);
+  readonly direction = input<'ltr' | 'rtl'>('ltr');
+  protected readonly numbers = computed(() =>
+    Array.from({ length: this.count() }, (_, i) => i + 1),
+  );
+  protected readonly cols = signal<readonly GridColumnState[] | undefined>(
+    undefined,
+  );
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(
+    fromArray(signal(Array.from({ length: 10 }, (_, i) => ({ id: i + 1 })))),
+    { rowId: (r) => r.id, pageSize: 10, injector: this.injector },
+  );
+}
+
+type ToolbarArgs = {
+  count: number;
+  justify: string;
+  top: number;
+  dir: 'ltr' | 'rtl';
+};
+
+/**
+ * A column manager in a toolbar, at its end by default. The args (`count` of columns, the
+ * toolbar's `justify`, the `top` space above it and `dir`) place the button for the e2e tests.
+ */
+export const ColumnManagerToolbarEnd: StoryObj<ToolbarArgs> = {
+  args: { count: 15, justify: 'flex-end', top: 0, dir: 'ltr' },
+  argTypes: {
+    count: { control: 'number' },
+    justify: { control: 'text' },
+    top: { control: 'number' },
+    dir: { control: 'inline-radio', options: ['ltr', 'rtl'] },
+  },
+  render: (args) => ({
+    moduleMetadata: { imports: [RnfGridColumnManagerToolbarDemo] },
+    props: args,
+    template: `<rnf-grid-column-manager-toolbar-demo
+      [count]="count"
+      [justify]="justify"
+      [top]="top"
+      [direction]="dir" />`,
   }),
 };
 

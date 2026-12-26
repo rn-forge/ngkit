@@ -30,7 +30,7 @@ the owner approves.
 | -- | -- | -- |
 | [F9.13 — Disabled tabs look disabled](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.13-disabled-tab-style.md) | E9 | Closed |
 | [F9.14 — A double-click does not dismiss what it opened](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.14-modal-double-click.md) | E9 | Closed |
-| [F20.7 — Column manager stays on screen](../../../specs/epics/E11-E20/E20-data-grid/F20.7-column-manager-placement.md) | E20 | New |
+| [F20.7 — Column manager stays on screen](../../../specs/epics/E11-E20/E20-data-grid/F20.7-column-manager-placement.md) | E20 | Closed |
 | [F20.8 — A row click can open the row](../../../specs/epics/E11-E20/E20-data-grid/F20.8-row-click-activates.md) | E20 | New |
 
 <!-- END derived scope -->
@@ -52,10 +52,10 @@ at once must wait.
 
 ## Progress
 
-Started 2026-12-26 on `feature/release-10`; stories run one at a time. S9.13.1
-closed 2026-12-26, closing F9.13; S9.14.1 closed 2026-12-26, closing F9.14.
-S20.7.1 is next, then F20.8's stories; the Dependabot pull request and the
-release cut follow them.
+Started 2026-12-26 on `feature/release-10`; stories run one at a time. S9.13.1,
+S9.14.1 and S20.7.1 closed 2026-12-26, closing F9.13, F9.14 and F20.7. F20.8's
+stories are next, in order; the Dependabot pull request and the release cut
+follow them.
 
 ## Commits
 
