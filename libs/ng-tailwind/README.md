@@ -644,7 +644,8 @@ Add `[disabled]` to an `rnfTab` to show a tab that cannot be selected yet. It
 stays focusable (the arrow keys reach it), carries `aria-disabled`, and is never
 selected by a click or key; the fallback rule skips it. A tab that becomes
 disabled while selected stays selected until the application changes `selected`.
-Point `aria-describedby` at a visible or visually hidden reason:
+Its text and underline are dimmed; content that sets its own colour, such as a
+badge, is not. Point `aria-describedby` at a visible or visually hidden reason:
 
 ```html
 <button rnfTab value="checks" [disabled]="!saved()" aria-describedby="checks-why">

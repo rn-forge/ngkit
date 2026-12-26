@@ -17,13 +17,22 @@
   }
 
   :host([aria-disabled='true']) {
-    color: var(--rnf-text-subtle);
+    color: color-mix(in srgb, var(--rnf-text-muted) 50%, transparent);
     cursor: not-allowed;
   }
 
   :host([aria-selected='true']) {
     border-block-end-color: var(--rnf-accent);
     color: var(--rnf-text);
+  }
+
+  :host([aria-selected='true'][aria-disabled='true']) {
+    border-block-end-color: color-mix(
+      in srgb,
+      var(--rnf-accent) 50%,
+      transparent
+    );
+    color: color-mix(in srgb, var(--rnf-text) 50%, transparent);
   }
 
   :host(:focus-visible) {
@@ -37,6 +46,11 @@
 
     :host([aria-selected='true']) {
       border-block-end-color: Highlight;
+    }
+
+    :host([aria-selected='true'][aria-disabled='true']) {
+      border-block-end-color: Highlight;
+      color: GrayText;
     }
   }
 }
