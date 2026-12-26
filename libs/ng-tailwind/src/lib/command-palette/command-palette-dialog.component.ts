@@ -15,6 +15,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { onBackdropDismiss } from '../modal/backdrop-dismiss';
 import type { Command } from '@rn-forge/ng/core';
 import { CommandRegistry, formatShortcut } from '@rn-forge/ng/core';
 import type {
@@ -148,7 +149,7 @@ export class RnfCommandPaletteDialog {
     this.ref.keydownEvents.subscribe((event) => {
       if (event.key === 'Escape' && !event.defaultPrevented) this.dismiss();
     });
-    this.ref.backdropClick.subscribe(() => this.dismiss());
+    onBackdropDismiss(this.ref, () => this.dismiss());
     effect(() => {
       const id = this.listbox()?.activeDescendant();
       if (!id) return;

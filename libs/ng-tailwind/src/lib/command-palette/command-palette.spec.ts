@@ -87,6 +87,7 @@ describe('RnfCommandPalette (F9.6, S9.6.1)', () => {
   });
 
   beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['performance'] });
     // jsdom has no layout, so CDK would treat every element as hidden and not focus it, and no
     // scrollIntoView; both are stubbed.
     vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
@@ -106,6 +107,7 @@ describe('RnfCommandPalette (F9.6, S9.6.1)', () => {
     trigger().focus();
   });
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     document
       .querySelectorAll('.cdk-overlay-container')
@@ -181,6 +183,26 @@ describe('RnfCommandPalette (F9.6, S9.6.1)', () => {
     expect(dialog()).toBeNull();
     expect(ran).toEqual([]);
     expect(document.activeElement).toBe(trigger());
+  });
+
+  it('ignores a backdrop press within 500 ms of opening', async () => {
+    const press = (): void => {
+      const backdrop = document.querySelector(
+        '.cdk-overlay-backdrop',
+      ) as HTMLElement;
+      for (const type of ['pointerdown', 'click']) {
+        backdrop.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+      }
+    };
+    trigger().click();
+    await settle();
+    press();
+    await settle();
+    expect(dialog()).not.toBeNull();
+    vi.advanceTimersByTime(500);
+    press();
+    await settle();
+    expect(dialog()).toBeNull();
   });
 
   it('offers the fallback as the only option and emits the query', async () => {

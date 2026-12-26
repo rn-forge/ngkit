@@ -60,6 +60,7 @@ describe('RnfModals (F9.1, S9.1.1)', () => {
   let opener: HTMLButtonElement;
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['performance'] });
     // The DOM here has no layout, so CDK would treat every element as hidden and not focus it.
     vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
       {},
@@ -70,6 +71,7 @@ describe('RnfModals (F9.1, S9.1.1)', () => {
     opener.focus();
   });
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     document
       .querySelectorAll('.cdk-overlay-container')
@@ -130,6 +132,7 @@ describe('RnfModals (F9.1, S9.1.1)', () => {
     await settle();
     let closed = false;
     ref.closed.subscribe(() => (closed = true));
+    vi.advanceTimersByTime(500);
     fire(backdrop(), 'pointerdown');
     fire(backdrop(), 'click');
     await settle();
@@ -141,11 +144,58 @@ describe('RnfModals (F9.1, S9.1.1)', () => {
     await settle();
     let closed = false;
     ref.closed.subscribe(() => (closed = true));
+    vi.advanceTimersByTime(500);
     fire(dialog(), 'pointerdown');
     fire(backdrop(), 'click');
     await settle();
     expect(closed).toBe(false);
     expect(dialog()).not.toBeNull();
+  });
+
+  it('ignores a backdrop press within 500 ms of opening', async () => {
+    const ref = modals.open(Titled);
+    await settle();
+    let closed = false;
+    ref.closed.subscribe(() => (closed = true));
+    vi.advanceTimersByTime(499);
+    fire(backdrop(), 'pointerdown');
+    fire(backdrop(), 'click');
+    await settle();
+    expect(closed).toBe(false);
+    vi.advanceTimersByTime(1);
+    fire(backdrop(), 'pointerdown');
+    fire(backdrop(), 'click');
+    await settle();
+    expect(closed).toBe(true);
+  });
+
+  it('a press before 500 ms released after it does not dismiss', async () => {
+    const ref = modals.open(Titled);
+    await settle();
+    let closed = false;
+    ref.closed.subscribe(() => (closed = true));
+    vi.advanceTimersByTime(400);
+    fire(backdrop(), 'pointerdown');
+    vi.advanceTimersByTime(300);
+    fire(backdrop(), 'click');
+    await settle();
+    expect(closed).toBe(false);
+  });
+
+  it('Escape closes at once', async () => {
+    const ref = modals.open(Titled);
+    await settle();
+    let closed = false;
+    ref.closed.subscribe(() => (closed = true));
+    dialog().dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        code: 'Escape',
+        bubbles: true,
+      }),
+    );
+    await settle();
+    expect(closed).toBe(true);
   });
 
   it('reflects the size as data-size', async () => {
@@ -227,11 +277,22 @@ describe('RnfModals (F9.1, S9.1.1)', () => {
     it('treats a backdrop press and click like Escape', async () => {
       modals.open(Guarded);
       await settle();
+      vi.advanceTimersByTime(500);
       fire(backdrop(), 'pointerdown');
       fire(backdrop(), 'click');
       await settle();
       expect(Guarded.last.attempts()).toBe(1);
       expect(dialogs().length).toBe(2);
+    });
+
+    it('an early backdrop press emits no dismissAttempt', async () => {
+      modals.open(Guarded);
+      await settle();
+      fire(backdrop(), 'pointerdown');
+      fire(backdrop(), 'click');
+      await settle();
+      expect(Guarded.last.attempts()).toBe(0);
+      expect(dialogs().length).toBe(1);
     });
 
     it('opens no second confirm while one is open', async () => {
@@ -244,6 +305,7 @@ describe('RnfModals (F9.1, S9.1.1)', () => {
       const modalBackdrop = document.querySelector(
         '.cdk-overlay-backdrop',
       ) as HTMLElement;
+      vi.advanceTimersByTime(500);
       fire(modalBackdrop, 'pointerdown');
       fire(modalBackdrop, 'click');
       await settle();

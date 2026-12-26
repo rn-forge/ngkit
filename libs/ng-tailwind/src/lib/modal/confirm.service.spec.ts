@@ -24,6 +24,7 @@ describe('RnfConfirm (F9.1, S9.1.2)', () => {
   let opener: HTMLButtonElement;
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['performance'] });
     // The DOM here has no layout, so CDK would treat every element as hidden and not focus it.
     vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
       {},
@@ -34,6 +35,7 @@ describe('RnfConfirm (F9.1, S9.1.2)', () => {
     opener.focus();
   });
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     document
       .querySelectorAll('.cdk-overlay-container')
@@ -100,8 +102,20 @@ describe('RnfConfirm (F9.1, S9.1.2)', () => {
   it('resolves false on a backdrop press and click', async () => {
     const result = confirm.ask(options);
     await settle();
+    vi.advanceTimersByTime(500);
     fire(backdrop(), 'pointerdown');
     fire(backdrop(), 'click');
+    await expect(result).resolves.toBe(false);
+  });
+
+  it('ignores an early backdrop press', async () => {
+    const result = confirm.ask(options);
+    await settle();
+    fire(backdrop(), 'pointerdown');
+    fire(backdrop(), 'click');
+    await settle();
+    expect(dialogs().length).toBe(1);
+    button('Keep editing').click();
     await expect(result).resolves.toBe(false);
   });
 

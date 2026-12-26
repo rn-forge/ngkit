@@ -927,7 +927,8 @@ pointer is over it or focus is inside it. Running its action closes it.
 `RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred
 (`dialog`) or docked right (`drawer`), and returns the CDK `DialogRef`. The
 opened component lays itself out with `<rnf-modal>`, which closes the dialog on
-Escape and on a backdrop click.
+Escape and on a backdrop click. A press within 500 ms of opening is ignored, so
+a double-click does not dismiss what it opened.
 
 ```ts
 import {

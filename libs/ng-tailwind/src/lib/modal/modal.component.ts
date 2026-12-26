@@ -3,13 +3,13 @@ import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ErrorHandler,
   inject,
   input,
   output,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { onBackdropDismiss } from './backdrop-dismiss';
 import { RnfConfirm } from './confirm.service';
 import type { RnfConfirmOptions } from './confirm.service';
 import { RNF_MODAL_SIZE } from './modals.service';
@@ -19,6 +19,7 @@ import { RNF_MODAL_SIZE } from './modals.service';
  * `rnfModalTitle`, a scrolling body and a footer for the `rnfModalActions`. It closes the dialog
  * (with no result) on Escape and on a backdrop click that also began on the backdrop. While
  * `dirty` is set it first asks `RnfConfirm` with the `discard` options and closes only on a yes.
+ * A press within 500 ms of opening is ignored, so a double-click does not dismiss what it opened.
  */
 @Component({
   selector: 'rnf-modal',
@@ -46,7 +47,6 @@ export class RnfModal {
   });
   private readonly confirm = inject(RnfConfirm);
   private readonly errorHandler = inject(ErrorHandler);
-  private pressedOnBackdrop = false;
   private confirming = false;
 
   /** Whether closing would lose unsaved changes. Requires `discard`. */
@@ -62,20 +62,7 @@ export class RnfModal {
     ref.keydownEvents.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event.key === 'Escape' && !event.defaultPrevented) this.tryDismiss();
     });
-    ref.backdropClick.pipe(takeUntilDestroyed()).subscribe(() => {
-      if (this.pressedOnBackdrop) this.tryDismiss();
-    });
-    // The backdrop is a sibling of the overlay host (a child of it in popover mode), so listen on
-    // the host's parent, which contains both.
-    const host =
-      ref.overlayRef.hostElement.parentElement ?? ref.overlayRef.hostElement;
-    const track = (event: Event): void => {
-      this.pressedOnBackdrop = event.target === ref.overlayRef.backdropElement;
-    };
-    host.addEventListener('pointerdown', track);
-    inject(DestroyRef).onDestroy(() =>
-      host.removeEventListener('pointerdown', track),
-    );
+    onBackdropDismiss(ref, () => this.tryDismiss());
   }
 
   /** Subscriptions run outside Angular's error handling, so route a thrown error to it. */

@@ -32,7 +32,7 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.11 — Time range control](F9.11-time-range.md) | Closed | release-9 | 1 Closed |
 | [F9.12 — Slider](F9.12-slider.md) | Closed | release-9 | 1 Closed |
 | [F9.13 — Disabled tabs look disabled](F9.13-disabled-tab-style.md) | Closed | release-10 | 1 Closed |
-| [F9.14 — A double-click does not dismiss what it opened](F9.14-modal-double-click.md) | New | release-10 | 1 New |
+| [F9.14 — A double-click does not dismiss what it opened](F9.14-modal-double-click.md) | Closed | release-10 | 1 Closed |
 
 <!-- END derived features -->
 
