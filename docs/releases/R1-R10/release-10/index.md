@@ -13,7 +13,7 @@ modals that survive the double-click that opened them
 ([F9.14](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.14-modal-double-click.md)),
 a column manager that stays inside the viewport
 ([F20.7](../../../specs/epics/E11-E20/E20-data-grid/F20.7-column-manager-placement.md)),
-and grid rows that a click can open
+and grid rows that a click can open or show in a panel
 ([F20.8](../../../specs/epics/E11-E20/E20-data-grid/F20.8-row-click-activates.md)).
 
 ## Entry criteria
@@ -38,6 +38,8 @@ the owner approves.
 
 - F9.13, F9.14, F20.7 and F20.8 are scheduled into Release 10 (owner decision,
   2026-12-26). F20.7 and F20.8 reopen E20. No ADR is added.
+- F20.8 gains a focus mode with double-click, a focused-row output and header
+  divider tokens, S20.8.3 to S20.8.5 (owner decision, 2026-12-26).
 
 ## Breaking changes
 
@@ -50,7 +52,7 @@ at once must wait.
 ## Progress
 
 Planned 2026-12-26 on `feature/release-10`. No story has started; S9.13.1,
-S9.14.1, S20.7.1 and S20.8.1 have no dependencies.
+S9.14.1, S20.7.1, S20.8.1, S20.8.4 and S20.8.5 have no dependencies.
 
 ## Commits
 

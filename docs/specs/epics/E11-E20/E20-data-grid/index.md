@@ -22,7 +22,7 @@ it is the largest piece and carries a performance gate.
 | [F20.5 — Performance gate, harness and docs](F20.5-gate-harness-docs.md) | Closed | release-6 | 3 Closed |
 | [F20.6 — Column resize and column visibility](F20.6-column-resize-and-visibility.md) | Closed | release-9 | 3 Closed |
 | [F20.7 — Column manager stays on screen](F20.7-column-manager-placement.md) | New | release-10 | 1 New |
-| [F20.8 — A row click can open the row](F20.8-row-click-activates.md) | New | release-10 | 2 New |
+| [F20.8 — A row click can open the row](F20.8-row-click-activates.md) | New | release-10 | 5 New |
 
 <!-- END derived features -->
 
