@@ -59,6 +59,9 @@ const FALLBACK_ROW_HEIGHT = 32;
 const LOADER = Symbol('rnf-grid-loader');
 type Item<T> = T | typeof LOADER;
 
+/** What a plain click on a row does. */
+export type RnfGridRowClick = 'select' | 'activate';
+
 /**
  * A virtualised data grid over an `@rn-forge/ng/data` `WindowedList`: declared columns, typed
  * cell and header templates, a sticky header, row styling and `--rnf-grid-*` tokens. Sort,
@@ -86,6 +89,7 @@ type Item<T> = T | typeof LOADER;
     class: 'rnf-grid',
     '[style.--rnf-grid-columns]': 'template()',
     '[style.--rnf-grid-start]': 'start()',
+    '[attr.data-row-click]': 'rowClick()',
     '(keydown)': 'onKeydown($event)',
     '(focusin)': 'onFocusin()',
     '(focusout)': 'onFocusout($event)',
@@ -325,7 +329,12 @@ export class RnfGrid<T, K> {
   readonly sortCycle = input<'tri' | 'bi'>('tri');
   /** The selection model; its `mode` decides what a click and the checkbox column do. */
   readonly selection = input<GridSelectionModel<T, K>>();
-  /** Enter on the focused row. */
+  /**
+   * What a plain click on a row does: select it, or emit `rowActivate`. ⌘, Ctrl and Shift
+   * clicks always select.
+   */
+  readonly rowClick = input<RnfGridRowClick>('select');
+  /** Enter on the focused row, or a plain click on a row with `rowClick="activate"`. */
   readonly rowActivate = output<{ readonly row: T; readonly index: number }>();
 
   /** Whether headers show resize handles; a column's own `resizable` must be on too. */
@@ -549,6 +558,11 @@ export class RnfGrid<T, K> {
     if (!target?.closest('button, a, input, select, textarea')) {
       (event.currentTarget as HTMLElement).focus();
     }
+    const plain = !event.metaKey && !event.ctrlKey && !event.shiftKey;
+    if (this.rowClick() === 'activate' && plain) {
+      if (this.activates(event)) this.activate(index);
+      return;
+    }
     const selection = this.selection();
     if (!selection || selection.mode === 'none') return;
     if (target?.closest('button, a, input')) return;
@@ -556,6 +570,28 @@ export class RnfGrid<T, K> {
       toggle: event.metaKey || event.ctrlKey,
       range: event.shiftKey,
     });
+  }
+
+  /** Whether a plain click on a row in `activate` mode counts as activating it. */
+  private activates(event: MouseEvent): boolean {
+    // A `detail` above 1 is the second click of a double-click.
+    if (event.defaultPrevented || event.detail > 1) return false;
+    const target = event.target as Element | null;
+    if (target?.closest('button, a, input, select, textarea, label')) {
+      return false;
+    }
+    // A click that ended a text selection in the row does not activate it.
+    const row = event.currentTarget as HTMLElement;
+    const selected = row.ownerDocument.getSelection();
+    return !(
+      selected &&
+      !selected.isCollapsed &&
+      (row.contains(selected.anchorNode) || row.contains(selected.focusNode))
+    );
+  }
+
+  private activate(index: number): void {
+    this.rowActivate.emit({ row: this.list().rows()[index], index });
   }
 
   protected onRowCheck(event: Event, index: number): void {
@@ -725,7 +761,7 @@ export class RnfGrid<T, K> {
     if (index < 0) return;
     if (event.key === 'Enter') {
       event.preventDefault();
-      this.rowActivate.emit({ row: this.list().rows()[index], index });
+      this.activate(index);
       return;
     }
     const selection = this.selection();

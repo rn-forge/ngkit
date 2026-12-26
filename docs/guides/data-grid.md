@@ -87,12 +87,19 @@ import { createGridSelection } from '@rn-forge/ng/data';
 readonly selection = createGridSelection(this.list, { mode: 'multi' });
 ```
 
-The mode is `none`, `single` or `multi`. A row click selects it (⌘ or Ctrl
-toggles, Shift selects the range). In `multi` mode the grid adds a checkbox
-column; ⌘A or Ctrl+A selects the loaded rows, and a banner then offers "Select
-all N matching", which `selection.selectAllMatching()` also does. That state
-travels as the current filter plus the ids unticked afterwards, not as every id.
-A filter change clears the selection.
+The mode is `none`, `single` or `multi`. With the default `rowClick`, a row
+click selects it (⌘ or Ctrl toggles, Shift selects the range). In `multi` mode
+the grid adds a checkbox column; ⌘A or Ctrl+A selects the loaded rows, and a
+banner then offers "Select all N matching", which
+`selection.selectAllMatching()` also does. That state travels as the current
+filter plus the ids unticked afterwards, not as every id. A filter change clears
+the selection.
+
+`rowClick="activate"` makes a plain click emit `rowActivate`; ⌘, Ctrl and Shift
+clicks and the checkbox still select. A click on a control in a cell, or one
+that ends a text selection, does not activate. `single` mode has no checkbox
+column, so there an activating grid selects by ⌘-click, Ctrl-click or Space
+only.
 
 ## Column state and the column manager
 

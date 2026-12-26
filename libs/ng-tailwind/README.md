@@ -792,10 +792,11 @@ import {
 | `rnf-grid` | `columnState` | two-way; `GridColumnState[]` for order, visibility and width; `undefined` uses the columns' defaults |
 | `rnf-grid` | `sort` | two-way; `SortState[]`; a value set from outside is applied to the list |
 | `rnf-grid` | `sortCycle` | `'tri'` (asc, desc, none; default) or `'bi'` (asc, desc) |
-| `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do |
+| `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do with the default `rowClick` |
 | `rnf-grid` | `resizable` | `true`; `false` hides every column's resize handle |
 | `rnf-grid` | `labels` | `Partial<RnfGridLabels>`; overrides `provideRnForgeGridConfig` and the English defaults, key by key |
-| `rnf-grid` | `rowActivate` | output; `{ row, index }` when Enter is pressed on the focused row |
+| `rnf-grid` | `rowClick` | `'select'` (default) or `'activate'`: a plain click emits `rowActivate` and leaves the selection alone |
+| `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, or a plain click on a row with `rowClick="activate"` |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
 | `rnf-grid-column` | `header` | the header text |
 | `rnf-grid-column` | `align` | `'start'`, `'end'` or `'center'` |
@@ -817,24 +818,25 @@ An `ng-template[rnfGridCell]` in a column receives the row (`let-row`) and
 `index`; bind the grid's list to it (`[rnfGridCell]="list"`) so `row` is typed.
 An `ng-template[rnfGridHeader]` receives the header text and `id`.
 
-Sortable header buttons are tab stops, the keyboard path to sorting. A row click
-selects the row (⌘ or Ctrl toggles, Shift selects the range; `single` mode
-replaces); a click on a button, link or input inside a cell does not select. In
-`multi` mode the grid adds a checkbox column (outside `columnState`) with a
-select-all-loaded header checkbox, ⌘A or Ctrl+A selects the loaded rows, and a
-banner offers "Select all N matching" while more rows exist, then "Clear
-selection".
+Sortable header buttons are tab stops, the keyboard path to sorting. With the
+default `rowClick`, a row click selects the row (⌘ or Ctrl toggles, Shift
+selects the range; `single` mode replaces); a click on a button, link or input
+inside a cell does not select. In `multi` mode the grid adds a checkbox column
+(outside `columnState`) with a select-all-loaded header checkbox, ⌘A or Ctrl+A
+selects the loaded rows, and a banner offers "Select all N matching" while more
+rows exist, then "Clear selection".
 
 The grid owns row focus with one tab stop after the sort buttons: Tab lands on
 the focused row (row 0 the first time), and controls inside other rows are out
 of the tab order. Arrow Up and Down move one row, Home and End (also with Ctrl)
 go to the first and last loaded row, Page Up and Page Down move a viewport; a
-row outside the rendered window is scrolled in. Enter emits `rowActivate`; Space
-toggles the row in `multi` mode and selects it in `single` mode. Keys typed in
-text fields, the header or the banner are left alone. The grid element sets
-`aria-rowcount` (the total plus the header row, or `-1` while the total is
-unknown and more pages exist) and `aria-multiselectable` in `multi` mode; rows
-set `aria-rowindex` and, with a selection, `aria-selected`.
+row outside the rendered window is scrolled in. Enter (or, with
+`rowClick="activate"`, a plain click) emits `rowActivate`; Space toggles the row
+in `multi` mode and selects it in `single` mode. Keys typed in text fields, the
+header or the banner are left alone. The grid element sets `aria-rowcount` (the
+total plus the header row, or `-1` while the total is unknown and more pages
+exist) and `aria-multiselectable` in `multi` mode; rows set `aria-rowindex` and,
+with a selection, `aria-selected`.
 
 With no rows the header stays and the rest of the grid shows one state: an error
 (danger `rnf-state-block` with Retry), the first load (`rnf-page-skeleton`, and

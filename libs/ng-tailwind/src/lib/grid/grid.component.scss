@@ -45,6 +45,11 @@
     }
   }
 
+  /* The attribute selector leaves out the loader row. */
+  :host([data-row-click='activate']) .rnf-grid-row[data-row-index] {
+    cursor: pointer;
+  }
+
   .rnf-grid-row:focus-visible,
   .rnf-grid-table:focus-visible {
     outline: 2px solid var(--rnf-focus);

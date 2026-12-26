@@ -26,7 +26,7 @@ import { type RnfTone } from '../tone';
 import { RnfGridColumn } from './grid-column.directive';
 import { RnfGridCell } from './grid-templates.directive';
 import { RnfGridColumnManager } from './grid-column-manager.component';
-import { RnfGrid } from './grid.component';
+import { RnfGrid, type RnfGridRowClick } from './grid.component';
 
 interface Order {
   id: number;
@@ -402,6 +402,72 @@ export const ResizableColumns: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridResizableDemo] },
     template: '<rnf-grid-resizable-demo />',
+  }),
+};
+
+@Component({
+  selector: 'rnf-grid-row-click-demo',
+  imports: [RnfGrid, RnfGridColumn, RnfGridCell, RnfButton],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <rnf-grid
+        [list]="list"
+        [selection]="selection"
+        [rowClick]="rowClick()"
+        (rowActivate)="onActivate($event.index)"
+        style="height: 400px">
+        <rnf-grid-column id="id" header="ID" align="end" width="80px" />
+        <rnf-grid-column id="customer" header="Customer" width="2fr" />
+        <rnf-grid-column id="region" header="Region" width="120px" />
+        <rnf-grid-column id="action" header="Action" width="100px">
+          <ng-template [rnfGridCell]="list">
+            <button rnfButton size="sm" type="button">Open</button>
+          </ng-template>
+        </rnf-grid-column>
+      </rnf-grid>
+      <output data-testid="activated" style="display:block">{{
+        activated()
+      }}</output>
+      <output data-testid="selected" style="display:block"
+        >Selected: {{ selection.count() }}</output
+      >
+    </div>
+  `,
+})
+class RnfGridRowClickDemo {
+  readonly rowClick = input<RnfGridRowClick>('activate');
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(fromArray(signal(orders)), {
+    rowId: (row) => row.id,
+    pageSize: 100,
+    injector: this.injector,
+  });
+  protected readonly selection = createGridSelection(this.list, {
+    mode: 'multi',
+    injector: this.injector,
+  });
+  protected readonly activated = signal('Activated: 0');
+  private count = 0;
+
+  protected onActivate(index: number): void {
+    this.count += 1;
+    this.activated.set(`Activated: ${this.count} (row ${index})`);
+  }
+}
+
+type RowClickArgs = { rowClick: RnfGridRowClick };
+
+/** `rowClick="activate"`: a plain click emits `rowActivate`; modifier clicks still select. */
+export const RowClick: StoryObj<RowClickArgs> = {
+  args: { rowClick: 'activate' },
+  argTypes: {
+    rowClick: { control: 'select', options: ['select', 'activate'] },
+  },
+  render: (args) => ({
+    moduleMetadata: { imports: [RnfGridRowClickDemo] },
+    props: args,
+    template: '<rnf-grid-row-click-demo [rowClick]="rowClick" />',
   }),
 };
 

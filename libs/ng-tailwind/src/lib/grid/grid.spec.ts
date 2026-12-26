@@ -1332,3 +1332,191 @@ describe('column resize (S20.6.1)', () => {
     return { fixture, el, host: fixture.componentInstance };
   }
 });
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridCell],
+  template: `
+    <rnf-grid
+      [list]="list()"
+      [selection]="selection()"
+      [rowClick]="rowClick()"
+      (rowActivate)="activated.push($event)"
+      style="height: 300px">
+      <rnf-grid-column id="name" header="Name" />
+      <rnf-grid-column id="action" header="Action">
+        <ng-template [rnfGridCell]="list()">
+          <button type="button" class="inner">Open</button>
+        </ng-template>
+      </rnf-grid-column>
+      <rnf-grid-column id="flag" header="Flag">
+        <ng-template [rnfGridCell]="list()">
+          <label class="inner-label">Flag <input type="checkbox" /></label>
+        </ng-template>
+      </rnf-grid-column>
+    </rnf-grid>
+  `,
+})
+class RowClickHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+  readonly selection = signal<GridSelectionModel<Row, number> | undefined>(
+    undefined,
+  );
+  readonly rowClick = signal<'select' | 'activate'>('activate');
+  readonly activated: { row: Row; index: number }[] = [];
+}
+
+describe('row click (S20.8.1)', () => {
+  async function mountRowClick(
+    mode: SelectionMode | null,
+    rowClick: 'select' | 'activate' = 'activate',
+  ) {
+    const { list, selection } = TestBed.runInInjectionContext(() => {
+      const list = makeList(30, 30);
+      return {
+        list,
+        selection: mode ? createGridSelection(list, { mode }) : undefined,
+      };
+    });
+    const fixture = TestBed.createComponent(RowClickHost);
+    const host = fixture.componentInstance;
+    host.list.set(list);
+    host.selection.set(selection);
+    host.rowClick.set(rowClick);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, host, el, selection };
+  }
+
+  const rowOf = async (fixture: ComponentFixture<unknown>, index: number) =>
+    (await (await harnessOf(fixture)).getRows())[index];
+
+  const textCell = (el: HTMLElement, index: number) =>
+    bodyRows(el)[index].querySelector('.rnf-grid-text') as HTMLElement;
+
+  const keydown = (target: Element, key: string) =>
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    );
+
+  it('a plain click focuses and activates, and does not select', async () => {
+    const { fixture, host, el, selection } = await mountRowClick('multi');
+    await (await rowOf(fixture, 2)).clickCell(0);
+    await settle(fixture);
+    expect(host.activated).toEqual([{ row: host.list().rows()[2], index: 2 }]);
+    expect(document.activeElement).toBe(bodyRows(el)[2]);
+    expect(selection?.count()).toBe(0);
+    await (await rowOf(fixture, 1)).toggleCheckbox();
+    await (await rowOf(fixture, 2)).clickCell(0);
+    await settle(fixture);
+    expect(selection?.count()).toBe(1);
+    expect(await (await rowOf(fixture, 1)).isSelected()).toBe(true);
+  });
+
+  it('the second click of a double-click does not activate', async () => {
+    const { host, el } = await mountRowClick('multi');
+    click(textCell(el, 2), { detail: 1 });
+    click(textCell(el, 2), { detail: 2 });
+    expect(host.activated).toHaveLength(1);
+  });
+
+  it('modifier clicks select and do not activate', async () => {
+    const { fixture, host, el, selection } = await mountRowClick('multi');
+    const step = async (index: number, init: MouseEventInit) => {
+      click(textCell(el, index), init);
+      await settle(fixture);
+      return selection?.count();
+    };
+    expect(await step(1, { metaKey: true })).toBe(1);
+    expect(await step(3, { ctrlKey: true })).toBe(2);
+    expect(await step(5, { shiftKey: true })).toBe(4);
+    expect(host.activated).toHaveLength(0);
+  });
+
+  it('a modifier click without a selection only focuses', async () => {
+    for (const mode of [null, 'none'] as const) {
+      const { fixture, host, el } = await mountRowClick(mode);
+      click(textCell(el, 2), { metaKey: true });
+      await settle(fixture);
+      expect(host.activated).toHaveLength(0);
+      expect(document.activeElement).toBe(bodyRows(el)[2]);
+    }
+  });
+
+  it('a click on a control or label does not activate', async () => {
+    const { host, el } = await mountRowClick('multi');
+    const row = bodyRows(el)[2];
+    click(row.querySelector('button.inner') as Element);
+    click(row.querySelector('.inner-label') as Element);
+    click(row.querySelector('.inner-label input') as Element);
+    expect(host.activated).toHaveLength(0);
+  });
+
+  it('a prevented click does not activate', async () => {
+    const { host, el } = await mountRowClick('multi');
+    const cell = textCell(el, 2);
+    cell.addEventListener('click', (event) => event.preventDefault());
+    click(cell, { cancelable: true });
+    expect(host.activated).toHaveLength(0);
+  });
+
+  it('a click that ends a text selection does not activate', async () => {
+    const { host, el } = await mountRowClick('multi');
+    const anchorIn = (index: number) => {
+      const node = textCell(el, index).firstChild;
+      return vi.spyOn(document, 'getSelection').mockReturnValue({
+        isCollapsed: false,
+        anchorNode: node,
+        focusNode: node,
+      } as unknown as Selection);
+    };
+    let spy = anchorIn(2);
+    click(textCell(el, 2));
+    expect(host.activated).toHaveLength(0);
+    spy.mockRestore();
+    spy = anchorIn(3);
+    click(textCell(el, 2));
+    expect(host.activated).toHaveLength(1);
+    spy.mockRestore();
+  });
+
+  it('Enter and Space work in both modes', async () => {
+    for (const rowClick of ['activate', 'select'] as const) {
+      const { fixture, host, el, selection } = await mountRowClick(
+        'multi',
+        rowClick,
+      );
+      click(textCell(el, 2), { detail: 2, metaKey: true });
+      await settle(fixture);
+      selection?.clear();
+      keydown(bodyRows(el)[2], 'Enter');
+      expect(host.activated.map((a) => a.index)).toEqual([2]);
+      keydown(bodyRows(el)[2], ' ');
+      expect(selection?.count()).toBe(1);
+      keydown(bodyRows(el)[2], ' ');
+      expect(selection?.count()).toBe(0);
+    }
+  });
+
+  it('select mode is the default and emits nothing on a click', async () => {
+    const { fixture, host, el, selection } = await mountRowClick(
+      'multi',
+      'select',
+    );
+    click(textCell(el, 2));
+    await settle(fixture);
+    expect(selection?.count()).toBe(1);
+    expect(host.activated).toHaveLength(0);
+    expect(el.querySelector('rnf-grid')?.getAttribute('data-row-click')).toBe(
+      'select',
+    );
+  });
+
+  it('clickCell throws for a missing cell', async () => {
+    const { fixture } = await mountRowClick('multi');
+    await expect((await rowOf(fixture, 0)).clickCell(9)).rejects.toThrow(
+      'GridRowHarness: the row has no cell 9.',
+    );
+  });
+});

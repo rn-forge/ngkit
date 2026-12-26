@@ -58,6 +58,15 @@ export class GridRowHarness extends ComponentHarness {
     await (await this.host()).click(modifiers ?? {});
   }
 
+  /** Clicks the data cell at `index`; the checkbox cell is not counted. */
+  async clickCell(index = 0, modifiers?: ModifierKeys): Promise<void> {
+    const cell = (await this.locatorForAll(CELL)())[index];
+    if (!cell) {
+      throw new Error(`GridRowHarness: the row has no cell ${index}.`);
+    }
+    await cell.click(modifiers ?? {});
+  }
+
   /** Clicks the row's selection checkbox (multi mode). */
   async toggleCheckbox(): Promise<void> {
     const box = await this.locatorForOptional(CHECK)();
