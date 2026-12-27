@@ -824,7 +824,8 @@ selects the range; `single` mode replaces); a click on a button, link or input
 inside a cell does not select. In `multi` mode the grid adds a checkbox column
 (outside `columnState`) with a select-all-loaded header checkbox, ⌘A or Ctrl+A
 selects the loaded rows, and a banner offers "Select all N matching" while more
-rows exist, then "Clear selection".
+rows exist, then "Clear selection". A click anywhere in the checkbox cell
+toggles the row, and Shift-click selects the range from the last toggled row.
 
 The grid owns row focus with one tab stop after the sort buttons: Tab lands on
 the focused row (row 0 the first time), and controls inside other rows are out
@@ -882,7 +883,7 @@ changes widths.
 | `--rnf-grid-header-bg` | `var(--rnf-surface-1)` |
 | `--rnf-grid-row-hover` | `var(--rnf-surface-2)` |
 | `--rnf-grid-row-selected` | `var(--rnf-accent-muted)` |
-| `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode |
+| `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode, all of which is the checkbox's target; for coarse pointers set this and `--rnf-grid-row-height` to `44px` |
 
 ### Toasts
 

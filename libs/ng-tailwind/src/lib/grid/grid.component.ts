@@ -118,14 +118,19 @@ export type RnfGridRowClick = 'select' | 'activate';
         (focus)="onGridFocus()">
         <div role="row" class="rnf-grid-header" aria-rowindex="1" #header>
           @if (checkColumn()) {
-            <div role="columnheader" class="rnf-grid-cell rnf-grid-check-cell">
+            <!-- The whole cell is the target; Space on the checkbox inside is the keyboard's: its -->
+            <!-- click bubbles here. -->
+            <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+            <div
+              role="columnheader"
+              class="rnf-grid-cell rnf-grid-check-cell"
+              (click)="onHeaderCheck()">
               <input
                 type="checkbox"
                 class="rnf-grid-check"
                 [attr.aria-label]="strings().selectAllLoaded"
                 [checked]="allLoaded()"
-                [indeterminate]="someLoaded()"
-                (click)="onHeaderCheck()" />
+                [indeterminate]="someLoaded()" />
             </div>
           }
           @for (column of columns(); track column.id) {
@@ -217,15 +222,18 @@ export type RnfGridRowClick = 'select' | 'activate';
                 (mousedown)="onMousedown($event)"
                 (click)="onRowClick($event, i)">
                 @if (checkColumn()) {
+                  <!-- The whole cell is the target; Space on the checkbox inside is the -->
+                  <!-- keyboard's: its click bubbles here. -->
+                  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
                   <div
                     role="gridcell"
-                    class="rnf-grid-cell rnf-grid-check-cell">
+                    class="rnf-grid-cell rnf-grid-check-cell"
+                    (click)="onCheckCell($event, i)">
                     <input
                       type="checkbox"
                       class="rnf-grid-check"
                       [attr.aria-label]="strings().selectRow"
-                      [checked]="isSelected(item)"
-                      (click)="onRowCheck($event, i)" />
+                      [checked]="isSelected(item)" />
                   </div>
                 }
                 @for (column of columns(); track column.id) {
@@ -594,9 +602,23 @@ export class RnfGrid<T, K> {
     this.rowActivate.emit({ row: this.list().rows()[index], index });
   }
 
-  protected onRowCheck(event: Event, index: number): void {
+  /** A click anywhere in a row's checkbox cell; it never reaches the row's click. */
+  protected onCheckCell(event: MouseEvent, index: number): void {
     event.stopPropagation();
-    this.selection()?.toggle(index);
+    this.focus().focus(index);
+    const cell = event.currentTarget as HTMLElement;
+    const input = cell.querySelector('input') as HTMLInputElement;
+    // Otherwise the browser focuses the row on the press but not the grid's focused row.
+    if (event.target !== input) (cell.parentElement as HTMLElement).focus();
+    const selection = this.selection();
+    if (!selection) return;
+    if (event.shiftKey) {
+      selection.click(index, { toggle: false, range: true });
+    } else {
+      selection.toggle(index);
+    }
+    // A Shift-click can leave the model unchanged, so `[checked]` would not undo the untick.
+    input.checked = selection.isSelected(this.list().rows()[index]);
   }
 
   private readonly measured = signal<ReadonlyMap<string, number>>(new Map());

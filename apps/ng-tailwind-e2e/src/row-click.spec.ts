@@ -52,3 +52,48 @@ test.describe('row click', () => {
     expect(await cursor(page)).not.toBe('pointer');
   });
 });
+
+test.describe('row click checkbox cell', () => {
+  const checkCell = (page: Page) =>
+    page.locator('[role=row][data-row-index="1"] .rnf-grid-check-cell');
+
+  async function box(page: Page) {
+    const found = await checkCell(page).boundingBox();
+    if (!found) throw new Error('The checkbox cell is not visible.');
+    return found;
+  }
+
+  test('the checkbox cell selects and does not activate', async ({ page }) => {
+    await open(page);
+    const { width, height } = await box(page);
+    const corners = [
+      { x: 2, y: 2 },
+      { x: width - 2, y: 2 },
+      { x: 2, y: height - 2 },
+      { x: width - 2, y: height - 2 },
+    ];
+    for (const [i, position] of corners.entries()) {
+      await checkCell(page).click({ position });
+      await expect(page.getByTestId('selected')).toHaveText(
+        `Selected: ${i % 2 === 0 ? 1 : 0}`,
+      );
+      await expect(page.getByTestId('activated')).toHaveText('Activated: 0');
+    }
+  });
+
+  test('the checkbox cell fills the row and follows the tokens', async ({
+    page,
+  }) => {
+    await open(page);
+    const size = async () => {
+      const { width, height } = await box(page);
+      return [Math.round(width), Math.round(height)];
+    };
+    expect(await size()).toEqual([40, 32]);
+    await page.locator('rnf-grid').evaluate((el: HTMLElement) => {
+      el.style.setProperty('--rnf-grid-check-width', '44px');
+      el.style.setProperty('--rnf-grid-row-height', '44px');
+    });
+    await expect.poll(size).toEqual([44, 44]);
+  });
+});

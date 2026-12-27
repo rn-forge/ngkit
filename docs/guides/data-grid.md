@@ -93,7 +93,8 @@ the grid adds a checkbox column; ⌘A or Ctrl+A selects the loaded rows, and a
 banner then offers "Select all N matching", which
 `selection.selectAllMatching()` also does. That state travels as the current
 filter plus the ids unticked afterwards, not as every id. A filter change clears
-the selection.
+the selection. A click anywhere in the checkbox cell toggles the row, and
+Shift-click selects the range from the last toggled row.
 
 `rowClick="activate"` makes a plain click emit `rowActivate`; ⌘, Ctrl and Shift
 clicks and the checkbox still select. A click on a control in a cell, or one
@@ -177,6 +178,17 @@ Every row and the header have one fixed height, set with `--rnf-grid-row-height`
 positions from it. The grid is held to a frame gate: at most 5% of frames over
 20 ms scrolling 12,000 rows under a 4× CPU throttle. See the
 [performance gate](../specs/epics/E11-E20/E20-data-grid/design.md#performance-gate).
+
+For coarse pointers, give the checkbox cell a 44 px target:
+
+```css
+@media (pointer: coarse) {
+  :root {
+    --rnf-grid-row-height: 44px;
+    --rnf-grid-check-width: 44px;
+  }
+}
+```
 
 ## Links
 

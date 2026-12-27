@@ -88,6 +88,8 @@
 
   .rnf-grid-check-cell {
     justify-content: center;
+    /* Covers the row's bottom border, so the target is the full row height. */
+    margin-block-end: -1px;
   }
 
   .rnf-grid-check {

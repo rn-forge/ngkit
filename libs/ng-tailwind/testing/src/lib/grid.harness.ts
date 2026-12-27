@@ -67,6 +67,13 @@ export class GridRowHarness extends ComponentHarness {
     await cell.click(modifiers ?? {});
   }
 
+  /** Clicks the row's checkbox cell, beside the checkbox (multi mode). */
+  async clickCheckCell(modifiers?: ModifierKeys): Promise<void> {
+    const cell = await this.locatorForOptional('.rnf-grid-check-cell')();
+    if (!cell) throw new Error('GridRowHarness: the row has no checkbox.');
+    await cell.click(modifiers ?? {});
+  }
+
   /** Clicks the row's selection checkbox (multi mode). */
   async toggleCheckbox(): Promise<void> {
     const box = await this.locatorForOptional(CHECK)();

@@ -1520,3 +1520,133 @@ describe('row click (S20.8.1)', () => {
     );
   });
 });
+
+describe('checkbox cell (S20.8.2)', () => {
+  async function mountCheckCell(
+    mode: SelectionMode,
+    rowClick: 'select' | 'activate' = 'activate',
+  ) {
+    const { list, selection } = TestBed.runInInjectionContext(() => {
+      const list = makeList(30, 30);
+      return { list, selection: createGridSelection(list, { mode }) };
+    });
+    const fixture = TestBed.createComponent(RowClickHost);
+    const host = fixture.componentInstance;
+    host.list.set(list);
+    host.selection.set(selection);
+    host.rowClick.set(rowClick);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, host, el, selection };
+  }
+
+  const rowOf = async (fixture: ComponentFixture<unknown>, index: number) =>
+    (await (await harnessOf(fixture)).getRows())[index];
+
+  const checkCell = async (
+    fixture: ComponentFixture<unknown>,
+    index: number,
+    modifiers?: { shift: boolean },
+  ) => {
+    await (await rowOf(fixture, index)).clickCheckCell(modifiers);
+    await settle(fixture);
+  };
+
+  const inputOf = (el: HTMLElement, index: number) =>
+    bodyRows(el)[index].querySelector(
+      'input.rnf-grid-check',
+    ) as HTMLInputElement;
+
+  const selected = (el: HTMLElement) =>
+    bodyRows(el)
+      .filter((row) => row.getAttribute('aria-selected') === 'true')
+      .map((row) => Number(row.getAttribute('data-row-index')));
+
+  it('a click beside the checkbox toggles the row in both modes', async () => {
+    for (const rowClick of ['select', 'activate'] as const) {
+      const { fixture, host, el, selection } = await mountCheckCell(
+        'multi',
+        rowClick,
+      );
+      await checkCell(fixture, 1);
+      await checkCell(fixture, 3);
+      expect(selection.count()).toBe(2);
+      expect(host.activated).toHaveLength(0);
+      await checkCell(fixture, 1);
+      expect(selection.count()).toBe(1);
+      expect(selected(el)).toEqual([3]);
+      fixture.destroy();
+    }
+  });
+
+  it('a click on the checkbox toggles once', async () => {
+    const { fixture, el, selection } = await mountCheckCell('multi');
+    await (await rowOf(fixture, 2)).toggleCheckbox();
+    await settle(fixture);
+    expect(selection.count()).toBe(1);
+    expect(inputOf(el, 2).checked).toBe(true);
+    await (await rowOf(fixture, 2)).toggleCheckbox();
+    await settle(fixture);
+    expect(selection.count()).toBe(0);
+    expect(inputOf(el, 2).checked).toBe(false);
+  });
+
+  it('Shift extends from the last toggled row', async () => {
+    const cell = await mountCheckCell('multi');
+    await checkCell(cell.fixture, 1);
+    await checkCell(cell.fixture, 4, { shift: true });
+    expect(selected(cell.el)).toEqual([1, 2, 3, 4]);
+    cell.fixture.destroy();
+
+    const box = await mountCheckCell('multi');
+    await checkCell(box.fixture, 1);
+    click(inputOf(box.el, 4), { shiftKey: true, cancelable: true });
+    await settle(box.fixture);
+    expect(selected(box.el)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("a Shift-click on a selected row's checkbox keeps its tick", async () => {
+    const { fixture, el, selection } = await mountCheckCell('multi');
+    selection.toggle(2);
+    selection.toggle(3);
+    selection.toggle(4);
+    selection.toggle(1);
+    await settle(fixture);
+    click(inputOf(el, 3), { shiftKey: true, cancelable: true });
+    await settle(fixture);
+    expect(selected(el)).toEqual([1, 2, 3, 4]);
+    expect(inputOf(el, 3).checked).toBe(true);
+  });
+
+  it('the cell focuses its row', async () => {
+    const { fixture, el, selection } = await mountCheckCell('multi');
+    await checkCell(fixture, 2);
+    expect(document.activeElement).toBe(bodyRows(el)[2]);
+    expect(bodyRows(el)[2].getAttribute('tabindex')).toBe('0');
+    expect(selection.count()).toBe(1);
+  });
+
+  it('the header cell does what its checkbox does', async () => {
+    const { fixture, el, selection } = await mountCheckCell('multi');
+    const header = el.querySelector(
+      '[role=columnheader].rnf-grid-check-cell',
+    ) as HTMLElement;
+    const input = header.querySelector('input') as HTMLInputElement;
+    const step = async (target: Element) => {
+      click(target);
+      await settle(fixture);
+      return selection.count();
+    };
+    expect(await step(header)).toBe(30);
+    expect(await step(header)).toBe(0);
+    expect(await step(input)).toBe(30);
+    expect(await step(input)).toBe(0);
+  });
+
+  it('clickCheckCell throws in single mode', async () => {
+    const { fixture } = await mountCheckCell('single');
+    await expect((await rowOf(fixture, 0)).clickCheckCell()).rejects.toThrow(
+      'GridRowHarness: the row has no checkbox.',
+    );
+  });
+});

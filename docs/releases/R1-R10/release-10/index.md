@@ -54,8 +54,8 @@ at once must wait.
 
 Started 2026-12-26 on `feature/release-10`; stories run one at a time. S9.13.1,
 S9.14.1 and S20.7.1 closed 2026-12-26, closing F9.13, F9.14 and F20.7. In F20.8,
-S20.8.1 closed 2026-12-26 and S20.8.2 to S20.8.5 follow in order; then the
-Dependabot pull request and the release cut.
+S20.8.1 and S20.8.2 closed 2026-12-26 and S20.8.3 to S20.8.5 follow in order;
+then the Dependabot pull request and the release cut.
 
 ## Commits
 
