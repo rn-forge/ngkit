@@ -53,7 +53,7 @@ the owner approves.
 | -- | -- | -- |
 | [F9.13 — Disabled tabs look disabled](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.13-disabled-tab-style.md) | E9 | Closed |
 | [F9.14 — A double-click does not dismiss what it opened](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.14-modal-double-click.md) | E9 | Closed |
-| [F9.15 — A field can hide its label](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.15-hidden-field-label.md) | E9 | New |
+| [F9.15 — A field can hide its label](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.15-hidden-field-label.md) | E9 | Closed |
 | [F9.16 — A drawer can open from the start edge](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.16-start-edge-drawer.md) | E9 | New |
 | [F9.17 — Segmented control](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.17-segmented-control.md) | E9 | New |
 | [F9.18 — Popover](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.18-popover.md) | E9 | New |

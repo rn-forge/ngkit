@@ -285,10 +285,15 @@ import { RnfControl, RnfField } from '@rn-forge/ng-tailwind';
 
 | Input | Values | Default |
 | -- | -- | -- |
-| `label` | required; the visible text |  |
+| `label` | required; the visible text, or only the accessible name with `hideLabel` |  |
+| `hideLabel` | `boolean` | `false` |
 | `hint` | optional help text | none |
 | `error` | the error text; `null` or empty for none | none |
 | `rnfControl` `id` | optional id for the control | generated |
+
+A hidden label suits a control whose position says what it is, such as a search
+box in a toolbar. A placeholder does not replace `label`: it disappears while
+the user types and is not a reliable name.
 
 ### Autocomplete
 

@@ -12,6 +12,21 @@
     color: var(--rnf-text);
   }
 
+  /* The hidden label is positioned against the field, so it overflows no ancestor. */
+  :host(.rnf-field-label-hidden) {
+    position: relative;
+  }
+
+  /* Out of the flow, so neither its height nor the gap after it remains. */
+  :host(.rnf-field-label-hidden) .rnf-field-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .rnf-field-hint,
   .rnf-field-error {
     margin: 0;

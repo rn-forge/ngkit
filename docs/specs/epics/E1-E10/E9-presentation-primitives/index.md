@@ -33,7 +33,7 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.12 — Slider](F9.12-slider.md) | Closed | release-9 | 1 Closed |
 | [F9.13 — Disabled tabs look disabled](F9.13-disabled-tab-style.md) | Closed | release-10 | 1 Closed |
 | [F9.14 — A double-click does not dismiss what it opened](F9.14-modal-double-click.md) | Closed | release-10 | 1 Closed |
-| [F9.15 — A field can hide its label](F9.15-hidden-field-label.md) | New | release-10 | 1 New |
+| [F9.15 — A field can hide its label](F9.15-hidden-field-label.md) | Closed | release-10 | 1 Closed |
 | [F9.16 — A drawer can open from the start edge](F9.16-start-edge-drawer.md) | New | release-10 | 1 New |
 | [F9.17 — Segmented control](F9.17-segmented-control.md) | New | release-10 | 1 New |
 | [F9.18 — Popover](F9.18-popover.md) | New | release-10 | 1 New |

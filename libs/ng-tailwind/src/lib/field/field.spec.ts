@@ -8,7 +8,11 @@ import { RnfField } from './field.component';
 @Component({
   imports: [RnfField, RnfControl],
   template: `
-    <rnf-field label="Artist" [hint]="hint()" [error]="error()">
+    <rnf-field
+      label="Artist"
+      [hint]="hint()"
+      [error]="error()"
+      [hideLabel]="hideLabel()">
       <input rnfControl [id]="controlId()" />
     </rnf-field>
   `,
@@ -17,6 +21,7 @@ class FieldHost {
   readonly hint = signal<string | undefined>(undefined);
   readonly error = signal<string | null | undefined>(undefined);
   readonly controlId = signal<string | undefined>(undefined);
+  readonly hideLabel = signal(false);
 }
 
 @Component({
@@ -155,5 +160,49 @@ describe('RnfField (F9.3, S9.3.1)', () => {
     expect(el.querySelector('input')?.getAttribute('aria-describedby')).toBe(
       `${hint?.id} ${values?.id}`,
     );
+  });
+
+  const fieldEl = () => root().querySelector('rnf-field') as HTMLElement;
+  const setHideLabel = (value: boolean) => {
+    host.hideLabel.set(value);
+    fixture.detectChanges();
+  };
+
+  it('hideLabel is off by default', () => {
+    expect(fieldEl().classList).not.toContain('rnf-field-label-hidden');
+  });
+
+  it('hideLabel keeps the label and its for', () => {
+    setHideLabel(true);
+    expect(fieldEl().classList).toContain('rnf-field-label-hidden');
+    expect(label().textContent?.trim()).toBe('Artist');
+    expect(label().htmlFor).toBe(input().id);
+  });
+
+  it('a hidden label keeps the hint and error links', () => {
+    host.hint.set('As on the sleeve');
+    host.error.set('Required');
+    setHideLabel(true);
+    expect(fieldEl().classList).toContain('rnf-field-label-hidden');
+    expect(input().getAttribute('aria-describedby')).toBe(
+      `${hintEl()?.id} ${errorEl()?.id}`,
+    );
+  });
+
+  it('changing hideLabel keeps the control, its focus and value', () => {
+    document.body.append(root());
+    const control = input();
+    control.focus();
+    control.value = 'Miles';
+    control.dispatchEvent(new Event('input'));
+    for (const hidden of [true, false]) {
+      setHideLabel(hidden);
+      expect(fieldEl().classList.contains('rnf-field-label-hidden')).toBe(
+        hidden,
+      );
+      expect(document.activeElement).toBe(control);
+      expect(control.value).toBe('Miles');
+    }
+    root().remove();
   });
 });

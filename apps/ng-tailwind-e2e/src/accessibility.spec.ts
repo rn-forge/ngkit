@@ -16,7 +16,10 @@ const stateStories = [
   'components-stateblock--tones',
   'components-emptystate--default',
 ];
-const fieldStories = ['components-field--states'];
+const fieldStories = [
+  'components-field--states',
+  'components-field--hidden-label',
+];
 const autocompleteStory = 'components-autocomplete--default';
 const chipsStory = 'components-chipsinput--default';
 const toolbarStory = 'components-toolbar--default';
