@@ -1,5 +1,60 @@
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
+Release 10 adds a segmented control, a popover, single-choice menu items and a
+start-edge drawer to `@rn-forge/ng-tailwind` (F9.13 to F9.18, F10.2, F10.3), and
+row activation, a visible focused row and row reordering to its grid (F20.7 to
+F20.12). No API is removed; three defaults change.
+
+### ⬆️ Upgrading
+
+- `@rn-forge/ng-tailwind`: in a `multi` grid, a click anywhere in a row's
+  checkbox cell toggles that row. Beside the checkbox it used to select only
+  that row. Shift-click there selects the range.
+- `@rn-forge/ng-tailwind`: a backdrop press within 500 ms of a modal or drawer
+  opening no longer dismisses it. A test that presses at once must wait.
+- `@rn-forge/ng-tailwind`: in a right-to-left document a drawer docks left by
+  default, its end edge; it docked right.
+
+### 🚀 Features
+
+- `@rn-forge/ng-tailwind`: `RnfSegmentedControl` (`rnf-segmented-control`), a
+  single choice among a few visible options, each with an optional count.
+- `@rn-forge/ng-tailwind`: `RnfPopover` and `RnfPopoverTrigger`, a non-modal
+  panel anchored to the button that opens it.
+- `@rn-forge/ng-tailwind`: menus. `RnfMenuItemRadio` in an `RnfMenuGroup` makes
+  a single choice, and a long menu scrolls, at most `--rnf-menu-max-height`
+  high.
+- `@rn-forge/ng-tailwind`: `side` on `rnf-modal` docks a drawer to the start or
+  end edge, `hideLabel` on `rnf-field` keeps a label for assistive technology
+  only, and disabled tabs look disabled.
+- `@rn-forge/ng-tailwind`: grid row clicks. `rowClick` chooses whether a click
+  selects a row, activates it, or only focuses it so that a double-click
+  activates it; `rowFocus` reports the focused row.
+- `@rn-forge/ng-tailwind`: grid rows can be reordered with `reorderable`, by a
+  drag handle or Alt+Arrow keys. The grid emits `rowMove` and the application
+  applies it. `RnfGridLabels` gains `rowMoved`, and `GridRowHarness` gains
+  `move`.
+- `@rn-forge/ng-tailwind`: grid styling tokens: `--rnf-grid-row-focused`,
+  `--rnf-grid-row-selected-edge`, `--rnf-grid-divider`,
+  `--rnf-grid-divider-hover`, `--rnf-grid-drag-width` and
+  `--rnf-grid-drop-indicator`.
+- `@rn-forge/ng/data`: the list of `createWindowedList` has `moveRow(from, to)`,
+  which moves a loaded row without a request, and `createGridSelection` takes
+  `allMatching: false` for bulk actions that accept ids only.
+
+### 🩹 Fixes
+
+- `@rn-forge/ng-tailwind`: the grid's column manager stays inside the viewport,
+  and its list scrolls when it is long.
+
+### 🏡 Chores
+
+- The development dependencies are updated (Angular 22.3.3, jsdom 31.3,
+  Playwright 1.66 and others). No dependency or peer range of a published
+  package changes.
+
 ## [0.10.0] - 2026-12-21
 
 Release 9 adds disabled tabs, a tooltip, a time range control and a slider to
