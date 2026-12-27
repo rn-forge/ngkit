@@ -78,6 +78,8 @@ the owner approves.
 - F9.16 to F9.18, F10.2, F10.3 and F20.9 to F20.12 are added before the cut
   (owner decision, 2026-12-27). They reopen E10 and E20. S20.12.2 decides how
   rows are dragged and may add or revise an ADR.
+- `WindowedList` in `@rn-forge/ng/data` gains `moveRow(from, to)`, in S20.12.1
+  (owner decision, 2026-12-27).
 
 ## Breaking changes
 
