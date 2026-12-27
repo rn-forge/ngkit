@@ -63,6 +63,7 @@
     --rnf-grid-header-bg: var(--rnf-surface-1);
     --rnf-grid-row-hover: var(--rnf-surface-2);
     --rnf-grid-row-selected: var(--rnf-accent-muted);
+    --rnf-grid-row-selected-edge: transparent;
     --rnf-grid-row-focused: var(--rnf-accent);
     --rnf-grid-check-width: 2.5rem;
     --rnf-grid-divider: var(--rnf-border-strong);

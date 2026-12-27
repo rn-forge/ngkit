@@ -32,6 +32,7 @@ const tabsDisabledStory = 'components-tabs--disabled';
 const gridStories = [
   'components-grid--default',
   'components-grid--single-selection',
+  'components-grid--selected-edge',
   'components-grid--empty',
   'components-grid--loading',
   'components-grid--error',

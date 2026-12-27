@@ -94,6 +94,8 @@ const orders: Order[] = Array.from({ length: 12_000 }, (_, i) => ({
 })
 class RnfGridDemo implements OnInit {
   readonly mode = input<SelectionMode>('multi');
+  /** Row indexes selected at the start. */
+  readonly selected = input<readonly number[]>([]);
   protected readonly list = createWindowedList(
     fromArray(signal(orders), {
       comparators: { customer: (a, b) => a.id - b.id },
@@ -108,6 +110,7 @@ class RnfGridDemo implements OnInit {
       mode: this.mode(),
       injector: this.injector,
     });
+    for (const index of this.selected()) this.selection.toggle(index);
   }
 }
 
@@ -136,6 +139,19 @@ export const SingleSelection: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridDemo] },
     template: '<rnf-grid-demo mode="single" />',
+  }),
+};
+
+/** A soft tint and a 3 px edge on the selected rows, set with the two row tokens. */
+export const SelectedEdge: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridDemo] },
+    template: `
+      <div
+        style="--rnf-grid-row-selected: color-mix(in srgb, var(--rnf-accent) 8%, transparent); --rnf-grid-row-selected-edge: var(--rnf-accent)">
+        <rnf-grid-demo [selected]="[0, 1, 3]" />
+      </div>
+    `,
   }),
 };
 

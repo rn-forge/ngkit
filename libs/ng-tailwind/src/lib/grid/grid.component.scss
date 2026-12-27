@@ -77,6 +77,27 @@
     background-color: var(--rnf-grid-row-selected);
   }
 
+  .rnf-grid-row-selected {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      /* Over the row's bottom border too, so consecutive lines join. */
+      inset-block: 0 -1px;
+      inset-inline-start: 0;
+      inline-size: 3px;
+      background-color: var(--rnf-grid-row-selected-edge);
+      pointer-events: none;
+
+      @media (forced-colors: active) {
+        background-color: Highlight;
+      }
+    }
+  }
+
   .rnf-grid-cell {
     box-sizing: border-box;
     display: flex;

@@ -884,6 +884,7 @@ changes widths.
 | `--rnf-grid-header-bg` | `var(--rnf-surface-1)` |
 | `--rnf-grid-row-hover` | `var(--rnf-surface-2)` |
 | `--rnf-grid-row-selected` | `var(--rnf-accent-muted)` |
+| `--rnf-grid-row-selected-edge` | `transparent`; a 3 px line at the start of a selected row; forced colours always draw it |
 | `--rnf-grid-row-focused` | `var(--rnf-accent)`; the 1 px outline of the focused row with `rowClick="focus"`; `transparent` removes it, except in forced colours |
 | `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode, all of which is the checkbox's target; for coarse pointers set this and `--rnf-grid-row-height` to `44px` |
 | `--rnf-grid-divider` | `var(--rnf-border-strong)`; the resize handle's line at rest |
@@ -894,6 +895,15 @@ To show dividers only while the header is hovered:
 ```css
 rnf-grid {
   --rnf-grid-divider: transparent;
+}
+```
+
+To mark selected rows with a soft tint and an edge:
+
+```css
+rnf-grid {
+  --rnf-grid-row-selected: color-mix(in srgb, var(--rnf-accent) 8%, transparent);
+  --rnf-grid-row-selected-edge: var(--rnf-accent);
 }
 ```
 

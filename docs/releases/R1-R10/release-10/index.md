@@ -62,7 +62,7 @@ the owner approves.
 | [F20.7 — Column manager stays on screen](../../../specs/epics/E11-E20/E20-data-grid/F20.7-column-manager-placement.md) | E20 | Closed |
 | [F20.8 — A row click can open the row](../../../specs/epics/E11-E20/E20-data-grid/F20.8-row-click-activates.md) | E20 | Closed |
 | [F20.9 — The focused row is visible](../../../specs/epics/E11-E20/E20-data-grid/F20.9-focused-row-style.md) | E20 | Closed |
-| [F20.10 — A selected row can have an edge](../../../specs/epics/E11-E20/E20-data-grid/F20.10-selected-row-edge.md) | E20 | New |
+| [F20.10 — A selected row can have an edge](../../../specs/epics/E11-E20/E20-data-grid/F20.10-selected-row-edge.md) | E20 | Closed |
 | [F20.11 — A grid can leave out "all matching"](../../../specs/epics/E11-E20/E20-data-grid/F20.11-all-matching-opt-out.md) | E20 | New |
 | [F20.12 — Rows can be reordered](../../../specs/epics/E11-E20/E20-data-grid/F20.12-row-reorder.md) | E20 | New |
 
