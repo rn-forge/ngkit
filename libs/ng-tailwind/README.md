@@ -538,6 +538,48 @@ import { RnfThemeToggle } from '@rn-forge/ng-tailwind';
 | `systemLabel` | required; text of the system button |  |
 | `modeChange` (output) | emits the mode the user picks; nothing for the pressed button |  |
 
+### SegmentedControl
+
+A single choice among a few visible text options, each with an optional count,
+on native radio buttons.
+
+```ts
+import { RnfSegmentedControl, type RnfSegment } from '@rn-forge/ng-tailwind';
+```
+
+```ts
+readonly state = signal<'all' | 'ready' | 'attention'>('all');
+readonly states = computed(
+  (): readonly RnfSegment<'all' | 'ready' | 'attention'>[] => [
+    { value: 'all', label: 'All', count: '128' },
+    { value: 'ready', label: 'Ready', count: '96' },
+    { value: 'attention', label: 'Needs attention', count: '32' },
+  ],
+);
+```
+
+```html
+<rnf-segmented-control label="State" [options]="states()" [(value)]="state" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `label` | required; accessible name of the group, not shown |  |
+| `options` | required; the `RnfSegment` list, shown in order |  |
+| `value` (two-way) | required; the chosen value; none is checked when no option equals it |  |
+
+| `RnfSegment` field | Meaning |
+| -- | -- |
+| `value` | what `value` is set to when the option is chosen |
+| `label` | the text of the option |
+| `count` | optional; shown after the label and part of the accessible name; the application formats it |
+| `disabled` | optional; the option cannot be chosen |
+
+Use it for one choice among two to about five short options that changes what
+one view shows. Use tabs when each option has its own panel, and a menu when
+there are more options or no room. Do not put it in an `rnf-toolbar`, which also
+uses the arrow keys.
+
 ### Menu
 
 A dropdown menu on `@angular/cdk/menu`: a trigger directive on any button, and a

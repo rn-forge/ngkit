@@ -31,6 +31,11 @@ const tabsStory = 'components-tabs--default';
 const tooltipStory = 'components-tooltip--default';
 const timeRangeStory = 'components-timerange--default';
 const sliderStory = 'components-slider--default';
+const segmentedControlStories = [
+  'components-segmentedcontrol--with-counts',
+  'components-segmentedcontrol--disabled-option',
+  'components-segmentedcontrol--narrow',
+];
 const tabsDisabledStory = 'components-tabs--disabled';
 const gridStories = [
   'components-grid--default',
@@ -189,6 +194,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
         .withTags(['wcag2a', 'wcag2aa'])
         .analyze();
       expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the segmented control', async ({
+      page,
+    }) => {
+      for (const id of segmentedControlStories) {
+        await open(page, id);
+        const { violations } = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withTags(['wcag2a', 'wcag2aa'])
+          .analyze();
+        expect(violations, id).toEqual([]);
+      }
     });
 
     test('axe reports no violation in the open menu', async ({ page }) => {

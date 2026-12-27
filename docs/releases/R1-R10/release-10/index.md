@@ -55,7 +55,7 @@ the owner approves.
 | [F9.14 — A double-click does not dismiss what it opened](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.14-modal-double-click.md) | E9 | Closed |
 | [F9.15 — A field can hide its label](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.15-hidden-field-label.md) | E9 | Closed |
 | [F9.16 — A drawer can open from the start edge](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.16-start-edge-drawer.md) | E9 | Closed |
-| [F9.17 — Segmented control](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.17-segmented-control.md) | E9 | New |
+| [F9.17 — Segmented control](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.17-segmented-control.md) | E9 | Closed |
 | [F9.18 — Popover](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.18-popover.md) | E9 | New |
 | [F10.2 — A long menu scrolls](../../../specs/epics/E1-E10/E10-connected-menu/F10.2-menu-height.md) | E10 | New |
 | [F10.3 — Menu items can be a single choice](../../../specs/epics/E1-E10/E10-connected-menu/F10.3-menu-radio-items.md) | E10 | New |

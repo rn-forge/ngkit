@@ -1,0 +1,115 @@
+@layer rnf {
+  :host {
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    block-size: var(--rnf-control-md);
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    border: 1px solid var(--rnf-border-strong);
+    border-radius: var(--rnf-radius-control);
+    background-color: var(--rnf-surface-1);
+    color: var(--rnf-text);
+    font-family: var(--rnf-font-ui);
+    font-size: var(--rnf-text-sm);
+    line-height: 1;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .rnf-segment {
+    position: relative;
+    display: flex;
+    flex: none;
+  }
+
+  // Covers the segment, so the browser scrolls the focused option into view by itself.
+  .rnf-segment-input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .rnf-segment-face {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--rnf-radius-control);
+    white-space: nowrap;
+    transition: background-color var(--rnf-duration-fast) var(--rnf-ease);
+  }
+
+  .rnf-segment-count {
+    color: var(--rnf-text-muted);
+  }
+
+  .rnf-segment-input:hover:not(:disabled) + .rnf-segment-face {
+    background-color: var(--rnf-surface-2);
+  }
+
+  .rnf-segment-input:checked + .rnf-segment-face {
+    border-color: var(--rnf-accent);
+    background-color: var(--rnf-accent-muted);
+    color: var(--rnf-accent);
+  }
+
+  .rnf-segment-input:checked + .rnf-segment-face .rnf-segment-count {
+    color: inherit;
+  }
+
+  .rnf-segment-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .rnf-segment-input:disabled + .rnf-segment-face,
+  .rnf-segment-input:disabled + .rnf-segment-face .rnf-segment-count {
+    color: var(--rnf-text-subtle);
+  }
+
+  // The offset is negative because the host clips what lies outside.
+  .rnf-segment-input:focus-visible + .rnf-segment-face {
+    outline: 2px solid var(--rnf-focus);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    // A transparent border would become visible.
+    .rnf-segment-face {
+      border-color: Canvas;
+    }
+
+    .rnf-segment-input:checked + .rnf-segment-face {
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .rnf-segment-input:disabled + .rnf-segment-face,
+    .rnf-segment-input:disabled + .rnf-segment-face .rnf-segment-count {
+      color: GrayText;
+    }
+
+    .rnf-segment-input:focus-visible + .rnf-segment-face {
+      outline-color: CanvasText;
+    }
+
+    .rnf-segment-input:checked:focus-visible + .rnf-segment-face {
+      outline-color: HighlightText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rnf-segment-face {
+      transition: none;
+    }
+  }
+}

@@ -102,6 +102,10 @@ export {
 } from './lib/file-drop/file-drop.component';
 export { RnfThemeToggle } from './lib/theme-toggle/theme-toggle.component';
 export {
+  RnfSegmentedControl,
+  type RnfSegment,
+} from './lib/segmented-control/segmented-control.component';
+export {
   RnfMenu,
   RnfMenuItem,
   RnfMenuTrigger,
