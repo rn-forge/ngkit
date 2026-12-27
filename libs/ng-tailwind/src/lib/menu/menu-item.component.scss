@@ -1,6 +1,7 @@
 @layer rnf {
   :host {
     display: block;
+    flex: none;
     box-sizing: border-box;
     inline-size: 100%;
     margin: 0;

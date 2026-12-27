@@ -54,6 +54,7 @@ describe('css contract: tokens.css (F8.2, S8.2.2)', () => {
     'control-sm',
     'control-md',
     'drawer-width',
+    'menu-max-height',
     'duration-fast',
     'duration',
     'ease',

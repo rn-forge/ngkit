@@ -4,6 +4,13 @@
     display: flex;
     flex-direction: column;
     min-inline-size: 12rem;
+    /* --rnf-menu-room is internal: RnfMenuTrigger sets it to the room in the viewport. */
+    max-block-size: min(
+      var(--rnf-menu-max-height),
+      var(--rnf-menu-room, calc(100dvh - 1rem))
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0.25rem;
     border: 1px solid var(--rnf-border);
     border-radius: var(--rnf-radius);

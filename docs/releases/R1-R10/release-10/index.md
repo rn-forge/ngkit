@@ -57,7 +57,7 @@ the owner approves.
 | [F9.16 — A drawer can open from the start edge](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.16-start-edge-drawer.md) | E9 | Closed |
 | [F9.17 — Segmented control](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.17-segmented-control.md) | E9 | Closed |
 | [F9.18 — Popover](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.18-popover.md) | E9 | Closed |
-| [F10.2 — A long menu scrolls](../../../specs/epics/E1-E10/E10-connected-menu/F10.2-menu-height.md) | E10 | New |
+| [F10.2 — A long menu scrolls](../../../specs/epics/E1-E10/E10-connected-menu/F10.2-menu-height.md) | E10 | Closed |
 | [F10.3 — Menu items can be a single choice](../../../specs/epics/E1-E10/E10-connected-menu/F10.3-menu-radio-items.md) | E10 | New |
 | [F20.7 — Column manager stays on screen](../../../specs/epics/E11-E20/E20-data-grid/F20.7-column-manager-placement.md) | E20 | Closed |
 | [F20.8 — A row click can open the row](../../../specs/epics/E11-E20/E20-data-grid/F20.8-row-click-activates.md) | E20 | Closed |

@@ -613,6 +613,10 @@ import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
 |  | `typeaheadLabel` | text typeahead matches, when it differs from the content |
 |  | `triggered` (output) | emits when the item is activated |
 
+A menu is at most `--rnf-menu-max-height` (default `24rem`) high and never
+higher than the viewport allows; its items then scroll. Set the token on the
+application's root or on one `rnf-menu`.
+
 ### Popover
 
 A small panel of the application's own content, anchored to the button that
