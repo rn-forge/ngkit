@@ -11,7 +11,7 @@ Presentation-free, framework-free state for a data grid.
 | `sortDirection(sorts, key)` | The key's direction, or `null`. |
 | `ariaSort(sorts, key)` | The `aria-sort` value: `ascending`, `descending` or `none`. |
 | `toOrderBy(sorts)` / `fromOrderBy(orderBy)` | Map to and from an AIP-132 `orderBy` string (`"name desc, id"`). `fromOrderBy` drops malformed parts and never throws. |
-| `createWindowedList(source, options)` | The grid's data controller: `rows` accumulate token-paged as `loadMore()` is called; `setSort`, `setFilter` and `reload` start over; `retry` repeats a failed page; the latest request wins. |
+| `createWindowedList(source, options)` | The grid's data controller: `rows` accumulate token-paged as `loadMore()` is called; `setSort`, `setFilter` and `reload` start over; `retry` repeats a failed page; `moveRow(from, to)` moves a loaded row without a request; the latest request wins. |
 | `GridSource<T>`, `GridPage<T>`, `GridLoadRequest` | The page source a windowed list reads: `load(request)` returns an `Observable` of one page. |
 | `fromCrudDataSource(dataSource)` | A `GridSource` over a `CrudDataSource`'s `list` (the sort becomes `orderBy`). |
 | `fromArray(rows, options?)` | A `GridSource` over an in-memory `Signal` array: optional `filter` and per-key `comparators`, stable multi-key sort, offset tokens. |

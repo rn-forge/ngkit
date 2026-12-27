@@ -153,6 +153,50 @@ readonly focused = signal<{ readonly row: Order; readonly index: number } | null
 A held arrow key emits for every row it passes, so debounce any request the
 panel starts.
 
+## Reordering rows
+
+With `reorderable`, Alt+ArrowUp and Alt+ArrowDown on the focused row emit
+`rowMove` with `{ row, from, to }`. The application moves the row at once, for
+example with the list's `moveRow`, saves, and moves it back when the save fails.
+The grid announces a move only when the row is at `to` by the first render after
+`rowMove`.
+
+A move must also be possible by single clicks (WCAG 2.2, 2.5.7), and the grid
+cannot place the buttons, so offer two that make the same move.
+
+```html
+<button type="button" (click)="move(-1)">Move up</button>
+<button type="button" (click)="move(1)">Move down</button>
+<rnf-grid
+  [list]="list"
+  reorderable
+  (rowMove)="apply($event.from, $event.to)"
+  (rowFocus)="focused.set($event)">
+  <rnf-grid-column id="name" header="Name" />
+</rnf-grid>
+```
+
+```ts
+readonly focused = signal<{ readonly index: number } | null>(null);
+
+apply(from: number, to: number): void {
+  this.list.moveRow(from, to);
+  this.api.save(from, to).subscribe({
+    error: () => this.list.moveRow(to, from),
+  });
+}
+
+move(step: -1 | 1): void {
+  const index = this.focused()?.index;
+  if (index === undefined) return;
+  const to = index + step;
+  if (to >= 0 && to < this.list.rows().length) this.apply(index, to);
+}
+```
+
+Moving is off while the list is sorted or loading. Turn `reorderable` off while
+the list is filtered, since an index is then not a position in the whole list.
+
 ## Column state and the column manager
 
 `columnState` is a two-way `GridColumnState[]` (`id`, `visible`, `width`)
@@ -193,11 +237,12 @@ providers: [provideRnForgeGridConfig({ labels: { empty: 'No orders' } })];
 The grid has one tab stop after the sort buttons, the focused row. Arrow Up and
 Down move one row, Home and End go to the first and last loaded row, Page Up and
 Page Down move a viewport, Enter emits `rowActivate`, and Space toggles the row
-in `multi` mode. The grid is a `role="grid"` div whose `aria-rowcount` is the
-total plus the header (or `-1` while the total is unknown and more pages exist);
-rows carry `aria-rowindex`, and sortable headers carry `aria-sort`. See
-[ADR-0009](../adr/ADR-0009.md) for the focus model and
-[ADR-0010](../adr/ADR-0010.md) for the rendering.
+in `multi` mode. With `reorderable`, Alt+ArrowUp and Alt+ArrowDown move the
+focused row, and a polite live region announces its new position. The grid is a
+`role="grid"` div whose `aria-rowcount` is the total plus the header (or `-1`
+while the total is unknown and more pages exist); rows carry `aria-rowindex`,
+and sortable headers carry `aria-sort`. See [ADR-0009](../adr/ADR-0009.md) for
+the focus model and [ADR-0010](../adr/ADR-0010.md) for the rendering.
 
 ## Testing
 
@@ -220,7 +265,9 @@ await columns.toggle('Qty');
 ```
 
 `GridHarness` covers headers, sort, rows, states, selection and retry;
-`ColumnManagerHarness` opens, closes, toggles, moves and resets.
+`ColumnManagerHarness` opens, closes, toggles, moves and resets. A row harness's
+`move('up')` or `move('down')` sends the keys of a row move; click the row
+first.
 
 ## Performance
 

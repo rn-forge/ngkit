@@ -211,3 +211,58 @@ describe('createWindowedList', () => {
     expect(fake2.requests.length).toBe(1);
   });
 });
+
+describe('moveRow', () => {
+  function loaded(more = false) {
+    const fake = fakeSource();
+    const list = create(fake, { pageSize: 4 });
+    fake.subjects[0].next({
+      items: rows(1, 2, 3, 4),
+      nextPageToken: more ? 't2' : undefined,
+      totalSize: 8,
+    });
+    return { ...fake, list };
+  }
+  const order = (list: ReturnType<typeof loaded>['list']) =>
+    list.rows().map((r) => r.id);
+
+  it('reorders the loaded rows without a request', () => {
+    const { list, requests } = loaded(true);
+    list.moveRow(1, 2);
+    expect(order(list)).toEqual([1, 3, 2, 4]);
+    list.moveRow(2, 1);
+    expect(order(list)).toEqual([1, 2, 3, 4]);
+    list.moveRow(0, 3);
+    expect(order(list)).toEqual([2, 3, 4, 1]);
+    expect(requests).toHaveLength(1);
+    expect(list.hasMore()).toBe(true);
+    expect(list.totalSize()).toBe(8);
+  });
+
+  it('ignores an index outside the loaded rows', () => {
+    const { list } = loaded();
+    const before = list.rows();
+    list.moveRow(-1, 2);
+    list.moveRow(1, -1);
+    list.moveRow(4, 0);
+    list.moveRow(0, 4);
+    list.moveRow(2, 2);
+    expect(list.rows()).toBe(before);
+  });
+
+  it('loadMore appends after a move', () => {
+    const { list, subjects } = loaded(true);
+    list.moveRow(0, 3);
+    list.loadMore();
+    subjects[1].next({ items: rows(5, 6) });
+    expect(order(list)).toEqual([2, 3, 4, 1, 5, 6]);
+  });
+
+  it("reload brings the source's order back", () => {
+    const { list, subjects } = loaded();
+    list.moveRow(0, 3);
+    list.reload();
+    subjects[1].next({ items: rows(1, 2, 3, 4) });
+    expect(order(list)).toEqual([1, 2, 3, 4]);
+  });
+});

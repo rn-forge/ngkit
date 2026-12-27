@@ -511,5 +511,105 @@ export const RowClickFocus: StoryObj<RowClickArgs> = {
   args: { rowClick: 'focus' },
 };
 
+@Component({
+  selector: 'rnf-grid-reorder-demo',
+  imports: [RnfGrid, RnfGridColumn, RnfButton],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem">
+        <button
+          rnfButton
+          type="button"
+          [disabled]="!canMove(-1)"
+          (click)="move(-1)">
+          Move up
+        </button>
+        <button
+          rnfButton
+          type="button"
+          [disabled]="!canMove(1)"
+          (click)="move(1)">
+          Move down
+        </button>
+      </div>
+      <rnf-grid
+        [list]="list"
+        [selection]="selection"
+        rowClick="focus"
+        reorderable
+        (rowMove)="onMove($event.from, $event.to)"
+        (rowFocus)="focused.set($event?.index)"
+        style="height: 400px">
+        <rnf-grid-column
+          id="id"
+          header="ID"
+          align="end"
+          width="80px"
+          sortable />
+        <rnf-grid-column id="name" header="Name" />
+      </rnf-grid>
+      <output data-testid="moves" style="display:block"
+        >Moves: {{ moves() }}</output
+      >
+    </div>
+  `,
+})
+class RnfGridReorderDemo {
+  /** Leaves `rowMove` unapplied, as an application that refuses it would. */
+  readonly refuse = input(false);
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(
+    fromArray(
+      signal(
+        Array.from({ length: 200 }, (_, i) => ({
+          id: i + 1,
+          name: `Item ${i + 1}`,
+        })),
+      ),
+    ),
+    { rowId: (r) => r.id, pageSize: 100, injector: this.injector },
+  );
+  protected readonly selection = createGridSelection(this.list, {
+    mode: 'multi',
+    injector: this.injector,
+  });
+  protected readonly focused = signal<number | undefined>(undefined);
+  protected readonly moves = signal(0);
+
+  protected onMove(from: number, to: number): void {
+    this.moves.update((n) => n + 1);
+    if (!this.refuse()) this.list.moveRow(from, to);
+  }
+
+  protected canMove(step: -1 | 1): boolean {
+    const index = this.focused();
+    if (index === undefined || this.list.sort().length > 0) return false;
+    const to = index + step;
+    return to >= 0 && to < this.list.rows().length;
+  }
+
+  protected move(step: -1 | 1): void {
+    const index = this.focused();
+    if (index !== undefined) this.list.moveRow(index, index + step);
+  }
+}
+
+type ReorderArgs = { refuse: boolean };
+
+/**
+ * Alt+ArrowUp and Alt+ArrowDown move the focused row, and the two buttons make the same move
+ * by single clicks. With the `refuse` arg, `rowMove` is not applied.
+ */
+export const Reorderable: StoryObj<ReorderArgs> = {
+  args: { refuse: false },
+  argTypes: { refuse: { control: 'boolean' } },
+  render: (args) => ({
+    moduleMetadata: { imports: [RnfGridReorderDemo] },
+    props: args,
+    template: '<rnf-grid-reorder-demo [refuse]="refuse" />',
+  }),
+};
+
 // Exported as `Error` for the story id; the local name keeps the global `Error` usable.
 export { ErrorStory as Error };

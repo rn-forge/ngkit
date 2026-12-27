@@ -278,6 +278,15 @@ describe('createGridSelection', () => {
     });
   });
 
+  it('the anchor follows a moved row', () => {
+    const { selection, list } = setup('multi');
+    selection.click(1, none);
+    list.moveRow(1, 3);
+    expect(selection.anchor()).toBe(3);
+    selection.click(4, range);
+    expect(ids(selection.state())).toEqual([2, 5]);
+  });
+
   describe('allMatching: false', () => {
     const off = { allMatching: false };
 

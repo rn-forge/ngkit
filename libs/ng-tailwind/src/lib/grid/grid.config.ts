@@ -40,6 +40,8 @@ export interface RnfGridLabels {
   readonly moveDown: (column: string) => string;
   /** The live announcement after a column moved; `position` is 1-based. */
   readonly moved: (column: string, position: number, total: number) => string;
+  /** The live announcement after a row moved; `position` is 1-based. */
+  readonly rowMoved: (position: number, total: number) => string;
   /** The column manager's reset button. */
   readonly reset: string;
   /** The accessible name of a column's resize handle. */
@@ -79,6 +81,8 @@ export const RNF_GRID_DEFAULT_LABELS: RnfGridLabels = {
   moveDown: (column) => `Move ${column} down`,
   moved: (column, position, total) =>
     `${column} moved to position ${position} of ${total}`,
+  rowMoved: (position, total) =>
+    `Row moved to position ${position} of ${total}`,
   reset: 'Reset columns',
   resizeColumn: (column) => `Resize ${column}`,
   alwaysShown: (column) => `${column} is always shown`,

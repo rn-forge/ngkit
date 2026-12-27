@@ -798,6 +798,8 @@ import {
 | `rnf-grid` | `rowClick` | `'select'` (default); `'activate'`: a plain click emits `rowActivate` and leaves the selection alone; `'focus'`: a click only focuses and marks the row, and a double-click emits `rowActivate` |
 | `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, a plain click on a row with `rowClick="activate"`, or a double-click with `rowClick="focus"` |
 | `rnf-grid` | `rowFocus` | output; `{ row, index }` when the focused row changes, by pointer, key or a reload, and `null` when no row is focused any more; a click with `rowClick="activate"` emits `rowActivate` first |
+| `rnf-grid` | `reorderable` | `false` (default); `true`: Alt+ArrowUp and Alt+ArrowDown ask to move the focused row, unless the list is sorted or loading, and the new position is announced |
+| `rnf-grid` | `rowMove` | output; `{ row, from, to }`; the application moves the row at once, for example with the list's `moveRow`, and moves it back if its save fails |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
 | `rnf-grid-column` | `header` | the header text |
 | `rnf-grid-column` | `align` | `'start'`, `'end'` or `'center'` |
@@ -854,9 +856,9 @@ English defaults for the application (the provider is optional), and the
 `labels` input overrides them for one grid. The keys are `selectRow`,
 `selectAllLoaded`, `allLoadedSelected(loaded)`, `selectAllMatching(total)`,
 `allMatchingSelected(count)`, `clearSelection`, `empty`, `error`, `retry`,
-`loading`, `loadingMore` and `pageError`, plus the column manager's `columns`,
-`hiddenCount(hidden)`, `moveUp(column)`, `moveDown(column)`,
-`moved(column, position, total)` and `reset`, the header's
+`loading`, `loadingMore`, `pageError` and `rowMoved(position, total)`, plus the
+column manager's `columns`, `hiddenCount(hidden)`, `moveUp(column)`,
+`moveDown(column)`, `moved(column, position, total)` and `reset`, the header's
 `resizeColumn(column)` and `alwaysShown(column)`.
 
 `rnf-grid-column-manager` is a button that opens a non-modal panel listing the

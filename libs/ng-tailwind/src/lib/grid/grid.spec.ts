@@ -2208,3 +2208,198 @@ describe('all matching opt-out (S20.11.1)', () => {
     expect(el.querySelector('.rnf-grid-banner')).not.toBeNull();
   });
 });
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridCell],
+  template: `
+    <rnf-grid
+      [list]="list()"
+      [selection]="selection()"
+      [reorderable]="reorderable()"
+      [labels]="labels()"
+      (rowMove)="onMove($event)"
+      style="height: 300px">
+      <rnf-grid-column id="id" header="ID" sortable />
+      <rnf-grid-column id="action" header="Action">
+        <ng-template [rnfGridCell]="list()">
+          <button type="button" class="inner">Open</button>
+        </ng-template>
+      </rnf-grid-column>
+    </rnf-grid>
+  `,
+})
+class RowMoveHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+  readonly selection = signal<GridSelectionModel<Row, number> | undefined>(
+    undefined,
+  );
+  readonly reorderable = signal(true);
+  readonly labels = signal<Partial<RnfGridLabels> | undefined>(undefined);
+  apply = true;
+  readonly moves: { from: number; to: number }[] = [];
+
+  onMove({ from, to }: { from: number; to: number }): void {
+    this.moves.push({ from, to });
+    if (this.apply) this.list().moveRow?.(from, to);
+  }
+}
+
+describe('row move (S20.12.1)', () => {
+  beforeAll(() => {
+    // jsdom has no Element.scrollTo, which the CDK viewport calls.
+    HTMLElement.prototype.scrollTo ??= () => undefined;
+  });
+
+  async function mountRowMove(
+    make: () => WindowedList<Row, number> = () => makeList(30, 30),
+    reorderable = true,
+  ) {
+    const { list, selection } = TestBed.runInInjectionContext(() => {
+      const list = make();
+      return { list, selection: createGridSelection(list, { mode: 'multi' }) };
+    });
+    const fixture = TestBed.createComponent(RowMoveHost);
+    const host = fixture.componentInstance;
+    host.list.set(list);
+    host.selection.set(selection);
+    host.reorderable.set(reorderable);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, host, el, list, selection };
+  }
+
+  const rowAt = async (fixture: ComponentFixture<unknown>, index: number) =>
+    (await (await harnessOf(fixture)).getRows())[index];
+  const focusRow = async (
+    fixture: ComponentFixture<unknown>,
+    index: number,
+  ) => {
+    await (await rowAt(fixture, index)).click();
+    await settle(fixture);
+  };
+  const move = async (
+    fixture: ComponentFixture<unknown>,
+    index: number,
+    direction: 'up' | 'down',
+  ) => {
+    await (await rowAt(fixture, index)).move(direction);
+    await settle(fixture);
+  };
+  const alt = (target: Element, key: 'ArrowUp' | 'ArrowDown' = 'ArrowDown') => {
+    const event = new KeyboardEvent('keydown', {
+      key,
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    target.dispatchEvent(event);
+    return event;
+  };
+  const live = (el: HTMLElement) =>
+    el.querySelector('.rnf-grid-live')?.textContent?.trim();
+  const order = (list: WindowedList<Row, number>) =>
+    list.rows().map((r) => r.id);
+
+  it('is off by default', async () => {
+    const { fixture, host, el } = await mountRowMove(undefined, false);
+    await focusRow(fixture, 2);
+    const focused = document.activeElement as Element;
+    const event = alt(focused);
+    await settle(fixture);
+    expect(host.moves).toEqual([]);
+    expect(document.activeElement).toBe(focused);
+    expect(event.defaultPrevented).toBe(false);
+    expect(el.querySelector('.rnf-grid-live')).toBeNull();
+  });
+
+  it('Alt+Arrow emits once with the new index', async () => {
+    const { fixture, host } = await mountRowMove();
+    host.apply = false;
+    await focusRow(fixture, 2);
+    await move(fixture, 2, 'down');
+    expect(host.moves).toEqual([{ from: 2, to: 3 }]);
+    await move(fixture, 2, 'up');
+    expect(host.moves).toEqual([
+      { from: 2, to: 3 },
+      { from: 2, to: 1 },
+    ]);
+  });
+
+  it('emits nothing at the first and last loaded row', async () => {
+    const { fixture, host } = await mountRowMove(() => makeList(5, 5));
+    await focusRow(fixture, 0);
+    await move(fixture, 0, 'up');
+    await focusRow(fixture, 4);
+    await move(fixture, 4, 'down');
+    expect(host.moves).toEqual([]);
+  });
+
+  it('emits nothing while sorted, while loading or from a control in a cell', async () => {
+    const g = TestBed.runInInjectionContext(() => gatedList());
+    const { fixture, host, el, list } = await mountRowMove(() => g.list);
+    g.calls[0].next({ items: makeRows(3) });
+    await settle(fixture);
+    await focusRow(fixture, 1);
+    const row = () => bodyRows(el)[1];
+    alt(row().querySelector('.inner') as Element);
+    alt(row().querySelector('.rnf-grid-check') as Element);
+    alt(heads(el)[1]);
+    list.setSort([{ key: 'id', direction: 'asc' }]);
+    g.calls[1].next({ items: makeRows(3) });
+    await settle(fixture);
+    alt(row());
+    list.setSort([]);
+    await settle(fixture);
+    expect(list.loading()).toBe(true);
+    alt(row());
+    await settle(fixture);
+    expect(host.moves).toEqual([]);
+  });
+
+  it('an applied move keeps focus, selection and announces', async () => {
+    const { fixture, el, list } = await mountRowMove();
+    await focusRow(fixture, 2);
+    const id = list.rows()[2].id;
+    await move(fixture, 2, 'down');
+    const moved = bodyRows(el)[3];
+    expect(list.rows()[3].id).toBe(id);
+    expect(document.activeElement).toBe(moved);
+    expect(moved.getAttribute('aria-selected')).toBe('true');
+    expect(live(el)).toBe('Row moved to position 4 of 30');
+  });
+
+  it('a refused move changes nothing', async () => {
+    const { fixture, host, el, list } = await mountRowMove();
+    host.apply = false;
+    await focusRow(fixture, 2);
+    const focused = document.activeElement;
+    const before = order(list);
+    await move(fixture, 2, 'down');
+    expect(document.activeElement).toBe(focused);
+    expect(order(list)).toEqual(before);
+    expect(live(el)).toBe('');
+    list.moveRow?.(2, 3);
+    await settle(fixture);
+    expect(live(el)).toBe('');
+  });
+
+  it('the total is the loaded count when totalSize is unknown', async () => {
+    const g = TestBed.runInInjectionContext(() => gatedList());
+    const { fixture, el } = await mountRowMove(() => g.list);
+    g.calls[0].next({ items: makeRows(3) });
+    await settle(fixture);
+    await focusRow(fixture, 0);
+    await move(fixture, 0, 'down');
+    expect(live(el)).toBe('Row moved to position 2 of 3');
+  });
+
+  it('labels override rowMoved', async () => {
+    const { fixture, host, el } = await mountRowMove();
+    host.labels.set({ rowMoved: (p, t) => `${p}/${t}` });
+    await focusRow(fixture, 2);
+    await move(fixture, 2, 'up');
+    expect(live(el)).toBe('2/30');
+  });
+});

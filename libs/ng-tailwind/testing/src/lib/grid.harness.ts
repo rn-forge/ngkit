@@ -3,6 +3,7 @@ import {
   ComponentHarness,
   HarnessPredicate,
   ModifierKeys,
+  TestKey,
 } from '@angular/cdk/testing';
 
 const CHECK = '.rnf-grid-check';
@@ -56,6 +57,21 @@ export class GridRowHarness extends ComponentHarness {
   /** Clicks the row, as a user would, with optional modifier keys. */
   async click(modifiers?: ModifierKeys): Promise<void> {
     await (await this.host()).click(modifiers ?? {});
+  }
+
+  /**
+   * Sends Alt+ArrowUp or Alt+ArrowDown to the row, for a `reorderable` grid. The grid moves
+   * its focused row, so click this row first.
+   */
+  async move(direction: 'up' | 'down'): Promise<void> {
+    const host = await this.host();
+    if ((await host.getAttribute('tabindex')) !== '0') {
+      throw new Error(
+        'GridRowHarness: move needs the focused row; click the row first.',
+      );
+    }
+    const key = direction === 'up' ? TestKey.UP_ARROW : TestKey.DOWN_ARROW;
+    await host.sendKeys({ alt: true }, key);
   }
 
   /** Clicks the data cell at `index`; the checkbox cell is not counted. */

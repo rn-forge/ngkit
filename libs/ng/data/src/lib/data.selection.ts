@@ -106,10 +106,22 @@ export function createGridSelection<T, K>(
     source: list.filter,
     computation: empty,
   });
-  const anchor = linkedSignal<unknown, number | null>({
+  // The anchor follows its row: the stored index counts only while the row is not loaded.
+  const anchored = linkedSignal<
+    unknown,
+    { readonly id: K; readonly index: number } | null
+  >({
     source: () => [list.filter(), list.sort()],
     computation: () => null,
   });
+  const anchor = computed(() => {
+    const held = anchored();
+    if (!held) return null;
+    const at = list.rows().findIndex((r) => list.rowId(r) === held.id);
+    return at < 0 ? held.index : at;
+  });
+  const anchorAt = (index: number) =>
+    anchored.set({ id: list.rowId(list.rows()[index]), index });
 
   const count = computed(() => {
     const s = state();
@@ -132,7 +144,7 @@ export function createGridSelection<T, K>(
     const s = state();
     const only = s.mode === 'ids' && s.ids.length === 1 && s.ids[0] === id;
     setIds(only ? [] : [id]);
-    anchor.set(index);
+    anchorAt(index);
   };
 
   const multi = (
@@ -145,7 +157,7 @@ export function createGridSelection<T, K>(
     const s = state();
     if (!modifiers.toggle && !modifiers.range) {
       setIds([id]);
-      anchor.set(index);
+      anchorAt(index);
       return;
     }
     if (s.mode === 'ids') {
@@ -162,7 +174,8 @@ export function createGridSelection<T, K>(
         .map((r) => list.rowId(r))
         .filter((k) => next.selected.has(k) && !current.has(k));
       setIds([...kept, ...new Set(added)]);
-      anchor.set(next.anchor);
+      // A range keeps its anchor; anything else moves it to the clicked row.
+      if (!modifiers.range || anchor() === null) anchorAt(index);
       return;
     }
     // allMatching: a row is selected unless it is in `except`.
@@ -174,7 +187,7 @@ export function createGridSelection<T, K>(
       for (let i = lo; i <= hi; i++) except.delete(list.rowId(rows[i]));
     } else {
       if (!except.delete(id)) except.add(id);
-      anchor.set(index);
+      anchorAt(index);
     }
     state.set({ ...s, except: [...except] });
   };
@@ -189,7 +202,7 @@ export function createGridSelection<T, K>(
     mode,
     allMatching,
     state,
-    anchor: anchor.asReadonly(),
+    anchor,
     count,
     isSelected(row) {
       const s = state();
@@ -214,7 +227,7 @@ export function createGridSelection<T, K>(
     }),
     clear: guard(() => {
       setIds([]);
-      anchor.set(null);
+      anchored.set(null);
     }),
   };
 }

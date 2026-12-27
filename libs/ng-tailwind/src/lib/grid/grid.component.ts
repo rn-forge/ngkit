@@ -16,6 +16,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   model,
   output,
@@ -321,6 +322,10 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
       }
     </cdk-virtual-scroll-viewport>
 
+    @if (reorderable()) {
+      <div class="rnf-grid-live" aria-live="polite">{{ announcement() }}</div>
+    }
+
     <ng-template #headContent let-column="column">
       @if (column.def.headerTemplate(); as tpl) {
         <ng-container
@@ -361,12 +366,24 @@ export class RnfGrid<T, K> {
   readonly rowActivate = output<{ readonly row: T; readonly index: number }>();
   /**
    * The focused row when it changes, by pointer, key or a reload; `null` when no row is
-   * focused any more.
+   * focused any more. It also emits after a row move, because the row's index changed.
    */
   readonly rowFocus = output<{
     readonly row: T;
     readonly index: number;
   } | null>();
+
+  /** Whether Alt+ArrowUp and Alt+ArrowDown ask to move the focused row. */
+  readonly reorderable = input(false, { transform: booleanAttribute });
+  /**
+   * The user wants the row moved from index `from` to `to`. The application moves the row at
+   * once, for example with the list's `moveRow`, and moves it back if its save fails.
+   */
+  readonly rowMove = output<{
+    readonly row: T;
+    readonly from: number;
+    readonly to: number;
+  }>();
 
   /** Whether headers show resize handles; a column's own `resizable` must be on too. */
   readonly resizable = input(true, { transform: booleanAttribute });
@@ -391,6 +408,8 @@ export class RnfGrid<T, K> {
     viewChild.required<ElementRef<HTMLElement>>('header');
   private readonly gridEl = viewChild.required<ElementRef<HTMLElement>>('grid');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  protected readonly announcement = signal('');
   private hadFocus = false;
   private pendingFocus: number | null = null;
 
@@ -791,6 +810,18 @@ export class RnfGrid<T, K> {
       selection.selectLoaded();
       return;
     }
+    if (this.isMoveKey(event)) {
+      if (
+        target?.closest(
+          '.rnf-grid-header, .rnf-grid-banner, button, a, input, select, textarea',
+        )
+      ) {
+        return;
+      }
+      event.preventDefault();
+      this.requestMove(event.key === 'ArrowUp' ? -1 : 1);
+      return;
+    }
     if (event.altKey || event.metaKey) return;
     if (target?.closest('.rnf-grid-header, .rnf-grid-banner')) return;
     const focus = this.focus();
@@ -828,6 +859,48 @@ export class RnfGrid<T, K> {
     }
     event.preventDefault();
     this.revealFocused();
+  }
+
+  private isMoveKey(event: KeyboardEvent): boolean {
+    return (
+      this.reorderable() &&
+      event.altKey &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      (event.key === 'ArrowUp' || event.key === 'ArrowDown')
+    );
+  }
+
+  private requestMove(step: -1 | 1): void {
+    const list = this.list();
+    const rows = list.rows();
+    const from = this.focus().index();
+    const to = from + step;
+    if (from < 0 || to < 0 || to >= rows.length) return;
+    if (list.sort().length > 0 || list.loading()) return;
+    const row = rows[from];
+    const id = list.rowId(row);
+    this.announcement.set('');
+    this.rowMove.emit({ row, from, to });
+    afterNextRender(() => this.settleMove(id, to), { injector: this.injector });
+  }
+
+  /** A move counts as applied only when the row is at `to` by the first render. */
+  private settleMove(id: K, to: number): void {
+    const list = this.list();
+    const rows = list.rows();
+    if (rows[to] === undefined || list.rowId(rows[to]) !== id) return;
+    if (this.focus().index() === to) {
+      // Moving the row's element can drop the DOM focus, or leave it without scrolling.
+      this.revealFocused();
+      this.host.nativeElement
+        .querySelector<HTMLElement>(`[data-row-index="${to}"]`)
+        ?.scrollIntoView?.({ block: 'nearest' });
+    }
+    this.announcement.set(
+      this.strings().rowMoved(to + 1, list.totalSize() ?? rows.length),
+    );
   }
 
   private onActivateKey(event: KeyboardEvent): void {
