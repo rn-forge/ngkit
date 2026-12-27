@@ -110,6 +110,10 @@ export {
   RnfMenuItem,
   RnfMenuTrigger,
 } from './lib/menu/menu.component';
+export {
+  RnfMenuGroup,
+  RnfMenuItemRadio,
+} from './lib/menu/menu-item-radio.component';
 export { RnfTooltip } from './lib/tooltip/tooltip.directive';
 export {
   RnfTimeRange,

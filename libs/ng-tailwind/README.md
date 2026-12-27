@@ -588,7 +588,13 @@ typeahead, focus return, outside click and positioning are CDK's; the
 application owns the item models and the navigation.
 
 ```ts
-import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
+import {
+  RnfMenu,
+  RnfMenuGroup,
+  RnfMenuItem,
+  RnfMenuItemRadio,
+  RnfMenuTrigger,
+} from '@rn-forge/ng-tailwind';
 ```
 
 ```html
@@ -601,6 +607,23 @@ import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
 </ng-template>
 ```
 
+For a single choice, put `rnfMenuItemRadio` buttons in an `rnf-menu-group`:
+
+```html
+<rnf-menu label="Missing">
+  <rnf-menu-group label="Field">
+    @for (f of fields(); track f.id) {
+      <button type="button" rnfMenuItemRadio [checked]="f.id === field()" (triggered)="field.set(f.id)">
+        {{ f.name }}
+      </button>
+    }
+  </rnf-menu-group>
+</rnf-menu>
+```
+
+The application owns the value, so the mark moves when `checked` does. Space
+chooses and keeps the menu open; Enter and a click close it.
+
 | Class | Input or output | Meaning |
 | -- | -- | -- |
 | `RnfMenuTrigger` (`[rnfMenuTriggerFor]`) | `rnfMenuTriggerFor` | required; the `<ng-template>` holding one `rnf-menu` |
@@ -612,6 +635,11 @@ import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
 | `RnfMenuItem` (`button[rnfMenuItem]`, `a[rnfMenuItem]`) | `disabled` | stays focusable, emits nothing, does not navigate |
 |  | `typeaheadLabel` | text typeahead matches, when it differs from the content |
 |  | `triggered` (output) | emits when the item is activated |
+| `RnfMenuGroup` (`rnf-menu-group`) | `label` | required; accessible name of the group, not shown |
+| `RnfMenuItemRadio` (`button[rnfMenuItemRadio]`) | `checked` | whether the item is the current choice |
+|  | `disabled` | stays focusable, emits nothing, leaves the menu open |
+|  | `typeaheadLabel` | text typeahead matches, when it differs from the content |
+|  | `triggered` (output) | emits when the item is chosen |
 
 A menu is at most `--rnf-menu-max-height` (default `24rem`) high and never
 higher than the viewport allows; its items then scroll. Set the token on the

@@ -58,7 +58,7 @@ the owner approves.
 | [F9.17 — Segmented control](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.17-segmented-control.md) | E9 | Closed |
 | [F9.18 — Popover](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.18-popover.md) | E9 | Closed |
 | [F10.2 — A long menu scrolls](../../../specs/epics/E1-E10/E10-connected-menu/F10.2-menu-height.md) | E10 | Closed |
-| [F10.3 — Menu items can be a single choice](../../../specs/epics/E1-E10/E10-connected-menu/F10.3-menu-radio-items.md) | E10 | New |
+| [F10.3 — Menu items can be a single choice](../../../specs/epics/E1-E10/E10-connected-menu/F10.3-menu-radio-items.md) | E10 | Closed |
 | [F20.7 — Column manager stays on screen](../../../specs/epics/E11-E20/E20-data-grid/F20.7-column-manager-placement.md) | E20 | Closed |
 | [F20.8 — A row click can open the row](../../../specs/epics/E11-E20/E20-data-grid/F20.8-row-click-activates.md) | E20 | Closed |
 | [F20.9 — The focused row is visible](../../../specs/epics/E11-E20/E20-data-grid/F20.9-focused-row-style.md) | E20 | Closed |
@@ -93,9 +93,11 @@ where it docked right (S9.16.1).
 ## Progress
 
 Started 2026-12-26 on `feature/release-10`; stories run one at a time. The first
-eight closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8. The features
-added on 2026-12-27 are being built. The Dependabot pull request and the release
-cut remain.
+eight closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8. Ten more closed
+2026-12-27, closing F9.15 to F9.18, F10.2, F10.3, F20.9 to F20.11 and the epics
+E9 and E10. Of F20.12, S20.12.1 is closed and S20.12.2 has its comparison, which
+waits for the owner's choice; S20.12.3 follows it. The Dependabot pull request
+and the release cut remain.
 
 ## Commits
 

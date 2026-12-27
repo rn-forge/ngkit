@@ -221,6 +221,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(violations).toEqual([]);
     });
 
+    test('axe reports no violation in the open single-choice menu', async ({
+      page,
+    }) => {
+      await open(page, 'components-menu--single-choice');
+      await page.getByRole('button', { name: 'Missing', exact: true }).click();
+      await page.locator('[role="menu"]').waitFor();
+      const { violations } = await new AxeBuilder({ page })
+        .include('.cdk-overlay-container')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
     test('axe reports no violation in the open popover', async ({ page }) => {
       await open(page, popoverStory);
       await page.getByRole('button', { name: 'Filters', exact: true }).click();

@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-08 |
+| **Closed Date** | 2026-12-27 |
 
 It depends on E8 (done).
 
@@ -19,7 +20,7 @@ A connected menu for `ng-tailwind`.
 | -- | -- | -- | -- |
 | [F10.1 — Menu](F10.1-menu.md) | Closed | release-7 | 1 Closed |
 | [F10.2 — A long menu scrolls](F10.2-menu-height.md) | Closed | release-10 | 1 Closed |
-| [F10.3 — Menu items can be a single choice](F10.3-menu-radio-items.md) | New | release-10 | 1 New |
+| [F10.3 — Menu items can be a single choice](F10.3-menu-radio-items.md) | Closed | release-10 | 1 Closed |
 
 <!-- END derived features -->
 

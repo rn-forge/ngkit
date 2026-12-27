@@ -2,6 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 import { type Meta, type StoryObj } from '@storybook/angular';
 import { RnfButton } from '../button/button.component';
 import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from './menu.component';
+import { RnfMenuGroup, RnfMenuItemRadio } from './menu-item-radio.component';
 
 @Component({
   selector: 'rnf-menu-demo',
@@ -120,6 +121,66 @@ class RnfMenuLongDemo {
   );
 }
 
+@Component({
+  selector: 'rnf-menu-single-choice-demo',
+  imports: [
+    RnfButton,
+    RnfMenu,
+    RnfMenuGroup,
+    RnfMenuItem,
+    RnfMenuItemRadio,
+    RnfMenuTrigger,
+  ],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;min-block-size:24rem;color-scheme:light dark">
+      <button rnfButton [rnfMenuTriggerFor]="missing">Missing</button>
+      <output data-testid="field">{{ field() }} ({{ count() }})</output>
+    </div>
+    <ng-template #missing>
+      <rnf-menu label="Missing">
+        <rnf-menu-group label="Field">
+          @for (name of fields; track name) {
+            <button
+              type="button"
+              rnfMenuItemRadio
+              [checked]="field() === name"
+              [disabled]="name === 'Year'"
+              (triggered)="choose(name)">
+              {{ name }}
+            </button>
+          }
+        </rnf-menu-group>
+        <rnf-menu-group label="Order">
+          @for (name of orders; track name) {
+            <button
+              type="button"
+              rnfMenuItemRadio
+              [checked]="order() === name"
+              (triggered)="order.set(name)">
+              {{ name }}
+            </button>
+          }
+        </rnf-menu-group>
+        <button type="button" rnfMenuItem>Clear</button>
+      </rnf-menu>
+    </ng-template>
+  `,
+})
+class RnfMenuSingleChoiceDemo {
+  readonly fields = ['Any', 'Artist', 'Title', 'Genre', 'Year'];
+  readonly orders = ['Newest', 'Oldest'];
+  readonly field = signal('Any');
+  readonly order = signal('Newest');
+  readonly count = signal(0);
+
+  choose(name: string): void {
+    this.count.update((count) => count + 1);
+    // The application refuses Genre.
+    if (name !== 'Genre') this.field.set(name);
+  }
+}
+
 const meta: Meta<RnfMenu> = {
   title: 'Components/Menu',
   component: RnfMenu,
@@ -152,5 +213,13 @@ export const LongMenu: StoryObj<{ top: number; count: number }> = {
     props: args,
     moduleMetadata: { imports: [RnfMenuLongDemo] },
     template: '<rnf-menu-long-demo [top]="top" [count]="count" />',
+  }),
+};
+
+/** A single choice in each of two groups, and a command; the application refuses "Genre". */
+export const SingleChoice: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfMenuSingleChoiceDemo] },
+    template: '<rnf-menu-single-choice-demo />',
   }),
 };
