@@ -1,16 +1,20 @@
 import { booleanAttribute, Component, inject, input } from '@angular/core';
 import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
-import { DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { RnfButton } from '../button/button.component';
 import type { RnfConfirmOptions } from './confirm.service';
 import { RnfModal } from './modal.component';
 import { RnfModalActions, RnfModalTitle } from './modal.directives';
-import { RnfModals, type RnfModalSize } from './modals.service';
+import {
+  RnfModals,
+  type RnfModalSide,
+  type RnfModalSize,
+} from './modals.service';
 
 @Component({
   imports: [RnfModal, RnfModalTitle, RnfModalActions, RnfButton],
   template: `
-    <rnf-modal>
+    <rnf-modal [style.--rnf-drawer-width]="width">
       <h2 rnfModalTitle>Edit tags</h2>
       @for (n of lines; track n) {
         <p>
@@ -29,13 +33,17 @@ import { RnfModals, type RnfModalSize } from './modals.service';
 })
 class DemoModal {
   protected readonly ref = inject(DialogRef);
+  protected readonly width = inject<string | null>(DIALOG_DATA);
   protected readonly lines = Array.from({ length: 30 }, (_, i) => i + 1);
 }
 
 @Component({
   imports: [RnfModal, RnfModalTitle, RnfModalActions, RnfButton],
   template: `
-    <rnf-modal [dirty]="true" [discard]="discard">
+    <rnf-modal
+      [dirty]="true"
+      [discard]="discard"
+      [style.--rnf-drawer-width]="width">
       <h2 rnfModalTitle>Edit tags</h2>
       <p>Press Escape to be asked before the changes are discarded.</p>
       <div rnfModalActions>
@@ -49,6 +57,7 @@ class DemoModal {
 })
 class DirtyModal {
   protected readonly ref = inject(DialogRef);
+  protected readonly width = inject<string | null>(DIALOG_DATA);
   protected readonly discard: RnfConfirmOptions = {
     title: 'Discard changes?',
     message: 'Your edits will be lost.',
@@ -74,6 +83,8 @@ class DirtyModal {
 class Opener {
   readonly size = input<RnfModalSize>('dialog');
   readonly dirty = input(false, { transform: booleanAttribute });
+  readonly side = input<RnfModalSide>('end');
+  readonly width = input('');
   private readonly modals = inject(RnfModals);
 
   constructor() {
@@ -83,9 +94,13 @@ class Opener {
   }
 
   open(): void {
-    const size = this.size();
-    if (this.dirty()) this.modals.open(DirtyModal, { size });
-    else this.modals.open(DemoModal, { size });
+    const options = {
+      size: this.size(),
+      side: this.side(),
+      data: this.width() || undefined,
+    };
+    if (this.dirty()) this.modals.open(DirtyModal, options);
+    else this.modals.open(DemoModal, options);
   }
 }
 
@@ -104,8 +119,16 @@ export const Dialog: Story = {
 };
 
 export const Drawer: Story = {
-  render: () => ({
-    template: '<rnf-story-modal-opener size="drawer" />',
+  args: { side: 'end', dirty: false, width: '' },
+  argTypes: {
+    side: { control: 'inline-radio', options: ['start', 'end'] },
+    dirty: { control: 'boolean' },
+    width: { control: 'text' },
+  },
+  render: (args) => ({
+    props: args,
+    template:
+      '<rnf-story-modal-opener size="drawer" [side]="side" [dirty]="dirty" [width]="width" />',
   }),
 };
 

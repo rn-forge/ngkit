@@ -957,10 +957,10 @@ pointer is over it or focus is inside it. Running its action closes it.
 ### Modal and drawer
 
 `RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred
-(`dialog`) or docked right (`drawer`), and returns the CDK `DialogRef`. The
-opened component lays itself out with `<rnf-modal>`, which closes the dialog on
-Escape and on a backdrop click. A press within 500 ms of opening is ignored, so
-a double-click does not dismiss what it opened.
+(`dialog`) or docked to one edge (`drawer`), and returns the CDK `DialogRef`.
+The opened component lays itself out with `<rnf-modal>`, which closes the dialog
+on Escape and on a backdrop click. A press within 500 ms of opening is ignored,
+so a double-click does not dismiss what it opened.
 
 ```ts
 import {
@@ -990,12 +990,18 @@ ref.closed.subscribe((result) => save(result));
 | Option | Values | Default |
 | -- | -- | -- |
 | `size` | `dialog`, `drawer` | `dialog` |
+| `side` | `start`, `end`: the edge a drawer is docked to, in the document's direction; ignored for `dialog` | `end` |
 | `data` | read through the CDK `DIALOG_DATA` token | none |
 | `ariaLabel` | the accessible name when there is no `rnfModalTitle` | none |
 
 `rnfModalTitle` labels the dialog. Set `--rnf-modal-width` (default `32rem`) on
 `rnf-modal` to change the dialog's width; the drawer's width is
-`--rnf-drawer-width`.
+`--rnf-drawer-width`. It can be set on one drawer, up to the full window:
+
+```html
+<rnf-modal style="--rnf-drawer-width: 320px">...</rnf-modal>
+<rnf-modal style="--rnf-drawer-width: 100vw">...</rnf-modal>
+```
 
 A modal with unsaved changes can ask before it closes. Set `dirty` and give the
 copy in `discard` (the options of `RnfConfirm.ask()`); Escape and a backdrop

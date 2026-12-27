@@ -211,6 +211,26 @@ describe('RnfModals (F9.1, S9.1.1)', () => {
     expect(all[all.length - 1].getAttribute('data-size')).toBe('drawer');
   });
 
+  it('docks a drawer to its side', async () => {
+    const justify = async (
+      options: Parameters<RnfModals['open']>[1],
+    ): Promise<string> => {
+      const ref = modals.open(Titled, options);
+      await settle();
+      const wrapper = dialog().closest(
+        '.cdk-global-overlay-wrapper',
+      ) as HTMLElement;
+      const value = wrapper.style.justifyContent;
+      ref.close();
+      await settle();
+      return value;
+    };
+    expect(await justify({ size: 'drawer', side: 'start' })).toBe('flex-start');
+    expect(await justify({ size: 'drawer' })).toBe('flex-end');
+    expect(await justify({ size: 'drawer', side: 'end' })).toBe('flex-end');
+    expect(await justify({ size: 'dialog', side: 'start' })).toBe('center');
+  });
+
   it('renders title, body and actions in header, body and footer', async () => {
     modals.open(Titled);
     await settle();

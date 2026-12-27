@@ -39,6 +39,7 @@ export { RnfModalActions, RnfModalTitle } from './lib/modal/modal.directives';
 export {
   RnfModals,
   type RnfModalOptions,
+  type RnfModalSide,
   type RnfModalSize,
 } from './lib/modal/modals.service';
 export {
