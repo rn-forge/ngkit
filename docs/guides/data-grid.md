@@ -96,11 +96,22 @@ filter plus the ids unticked afterwards, not as every id. A filter change clears
 the selection. A click anywhere in the checkbox cell toggles the row, and
 Shift-click selects the range from the last toggled row.
 
-`rowClick="activate"` makes a plain click emit `rowActivate`; ⌘, Ctrl and Shift
-clicks and the checkbox still select. A click on a control in a cell, or one
-that ends a text selection, does not activate. `single` mode has no checkbox
-column, so there an activating grid selects by ⌘-click, Ctrl-click or Space
-only.
+`rowClick` sets what the pointer does on a row:
+
+| `rowClick` | A plain click | A double-click |
+| -- | -- | -- |
+| `'select'` (default) | selects the row | nothing more |
+| `'activate'` | emits `rowActivate` | emits once, on its first click |
+| `'focus'` | only focuses the row | emits `rowActivate` |
+
+In all three, ⌘, Ctrl and Shift clicks and the checkbox still select. A click on
+a control in a cell, or one that ends a text selection, does not activate; nor
+does a double-click on a control or in the checkbox cell. `single` mode has no
+checkbox column, so there an activating or focusing grid selects by ⌘-click,
+Ctrl-click or Space only. Beside `'focus'`, offer another way to activate, such
+as a button in the details panel, because a double-click is hard to discover and
+unreliable on touch; an application can bind `rowClick` to a signal and use
+`'activate'` on narrow windows and touch.
 
 ## Column state and the column manager
 

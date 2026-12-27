@@ -97,3 +97,44 @@ test.describe('row click checkbox cell', () => {
     await expect.poll(size).toEqual([44, 44]);
   });
 });
+
+test.describe('row click focus', () => {
+  const focusMode = '&args=rowClick:focus';
+  // Two frames: the story has rendered, so an unchanged output is not just a stale one.
+  const rendered = (page: Page) =>
+    page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    );
+
+  test('a click focuses only, and a double-click activates once', async ({
+    page,
+  }) => {
+    await open(page, focusMode);
+    await text(page).click();
+    await rendered(page);
+    await expect(page.getByTestId('activated')).toHaveText('Activated: 0');
+    await expect(page.getByTestId('selected')).toHaveText('Selected: 0');
+    await expect(row(page)).toBeFocused();
+    await text(page).dblclick();
+    await rendered(page);
+    await expect(page.getByTestId('activated')).toHaveText(
+      'Activated: 1 (row 2)',
+    );
+    expect(await page.evaluate(() => getSelection()?.toString())).toBe('');
+  });
+
+  test('a double-click in the checkbox cell toggles twice and does not activate', async ({
+    page,
+  }) => {
+    await open(page, focusMode);
+    await row(page)
+      .locator('.rnf-grid-check-cell')
+      .dblclick({ position: { x: 2, y: 2 } });
+    await rendered(page);
+    await expect(page.getByTestId('selected')).toHaveText('Selected: 0');
+    await expect(page.getByTestId('activated')).toHaveText('Activated: 0');
+  });
+});

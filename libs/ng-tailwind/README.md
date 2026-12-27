@@ -795,8 +795,8 @@ import {
 | `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do with the default `rowClick` |
 | `rnf-grid` | `resizable` | `true`; `false` hides every column's resize handle |
 | `rnf-grid` | `labels` | `Partial<RnfGridLabels>`; overrides `provideRnForgeGridConfig` and the English defaults, key by key |
-| `rnf-grid` | `rowClick` | `'select'` (default) or `'activate'`: a plain click emits `rowActivate` and leaves the selection alone |
-| `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, or a plain click on a row with `rowClick="activate"` |
+| `rnf-grid` | `rowClick` | `'select'` (default); `'activate'`: a plain click emits `rowActivate` and leaves the selection alone; `'focus'`: a click only focuses the row, and a double-click emits `rowActivate` |
+| `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, a plain click on a row with `rowClick="activate"`, or a double-click with `rowClick="focus"` |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
 | `rnf-grid-column` | `header` | the header text |
 | `rnf-grid-column` | `align` | `'start'`, `'end'` or `'center'` |

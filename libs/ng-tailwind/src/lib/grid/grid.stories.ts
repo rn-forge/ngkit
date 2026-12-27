@@ -462,7 +462,7 @@ type RowClickArgs = { rowClick: RnfGridRowClick };
 export const RowClick: StoryObj<RowClickArgs> = {
   args: { rowClick: 'activate' },
   argTypes: {
-    rowClick: { control: 'select', options: ['select', 'activate'] },
+    rowClick: { control: 'select', options: ['select', 'activate', 'focus'] },
   },
   render: (args) => ({
     moduleMetadata: { imports: [RnfGridRowClickDemo] },

@@ -56,11 +56,14 @@ const LOAD_AHEAD = 20;
 /** The row height in pixels when layout cannot be measured (jsdom). */
 const FALLBACK_ROW_HEIGHT = 32;
 
+/** The controls in a cell that keep their own clicks and double-clicks. */
+const CONTROLS = 'button, a, input, select, textarea, label';
+
 const LOADER = Symbol('rnf-grid-loader');
 type Item<T> = T | typeof LOADER;
 
 /** What a plain click on a row does. */
-export type RnfGridRowClick = 'select' | 'activate';
+export type RnfGridRowClick = 'select' | 'activate' | 'focus';
 
 /**
  * A virtualised data grid over an `@rn-forge/ng/data` `WindowedList`: declared columns, typed
@@ -220,7 +223,8 @@ export type RnfGridRowClick = 'select' | 'activate';
                 [attr.tabindex]="i === focus().index() ? 0 : -1"
                 [class.rnf-grid-row-selected]="isSelected(item)"
                 (mousedown)="onMousedown($event)"
-                (click)="onRowClick($event, i)">
+                (click)="onRowClick($event, i)"
+                (dblclick)="onRowDblclick($event, i)">
                 @if (checkColumn()) {
                   <!-- The whole cell is the target; Space on the checkbox inside is the -->
                   <!-- keyboard's: its click bubbles here. -->
@@ -338,11 +342,14 @@ export class RnfGrid<T, K> {
   /** The selection model; its `mode` decides what a click and the checkbox column do. */
   readonly selection = input<GridSelectionModel<T, K>>();
   /**
-   * What a plain click on a row does: select it, or emit `rowActivate`. ⌘, Ctrl and Shift
-   * clicks always select.
+   * What a plain click on a row does: select it, or emit `rowActivate`. `focus` only focuses
+   * the row, and a double-click emits `rowActivate`. ⌘, Ctrl and Shift clicks always select.
    */
   readonly rowClick = input<RnfGridRowClick>('select');
-  /** Enter on the focused row, or a plain click on a row with `rowClick="activate"`. */
+  /**
+   * Enter on the focused row, a plain click on a row with `rowClick="activate"`, or a
+   * double-click on one with `rowClick="focus"`.
+   */
   readonly rowActivate = output<{ readonly row: T; readonly index: number }>();
 
   /** Whether headers show resize handles; a column's own `resizable` must be on too. */
@@ -557,7 +564,12 @@ export class RnfGrid<T, K> {
   }
 
   protected onMousedown(event: MouseEvent): void {
-    if (event.shiftKey) event.preventDefault();
+    // A second press would select the word under it, before the double-click activates.
+    const secondPress =
+      this.rowClick() === 'focus' &&
+      event.detail > 1 &&
+      !(event.target as Element).closest(CONTROLS);
+    if (event.shiftKey || secondPress) event.preventDefault();
   }
 
   protected onRowClick(event: MouseEvent, index: number): void {
@@ -567,8 +579,10 @@ export class RnfGrid<T, K> {
       (event.currentTarget as HTMLElement).focus();
     }
     const plain = !event.metaKey && !event.ctrlKey && !event.shiftKey;
-    if (this.rowClick() === 'activate' && plain) {
-      if (this.activates(event)) this.activate(index);
+    if (this.rowClick() !== 'select' && plain) {
+      if (this.rowClick() === 'activate' && this.activates(event)) {
+        this.activate(index);
+      }
       return;
     }
     const selection = this.selection();
@@ -580,14 +594,21 @@ export class RnfGrid<T, K> {
     });
   }
 
+  protected onRowDblclick(event: MouseEvent, index: number): void {
+    if (this.rowClick() !== 'focus' || event.defaultPrevented) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    // The checkbox cell stops only `click`, so its double-click arrives here.
+    const target = event.target as Element | null;
+    if (target?.closest(`${CONTROLS}, .rnf-grid-check-cell`)) return;
+    this.activate(index);
+  }
+
   /** Whether a plain click on a row in `activate` mode counts as activating it. */
   private activates(event: MouseEvent): boolean {
     // A `detail` above 1 is the second click of a double-click.
     if (event.defaultPrevented || event.detail > 1) return false;
     const target = event.target as Element | null;
-    if (target?.closest('button, a, input, select, textarea, label')) {
-      return false;
-    }
+    if (target?.closest(CONTROLS)) return false;
     // A click that ended a text selection in the row does not activate it.
     const row = event.currentTarget as HTMLElement;
     const selected = row.ownerDocument.getSelection();

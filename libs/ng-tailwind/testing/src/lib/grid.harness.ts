@@ -67,6 +67,18 @@ export class GridRowHarness extends ComponentHarness {
     await cell.click(modifiers ?? {});
   }
 
+  /**
+   * Double-clicks the data cell at `index`, for `rowClick="focus"`. The simulated clicks do not
+   * carry the browser's click count, so in `'activate'` it can emit twice where a browser
+   * emits once.
+   */
+  async doubleClickCell(index = 0): Promise<void> {
+    await this.clickCell(index);
+    await this.clickCell(index);
+    // On the row, not the cell: the CDK's test events do not bubble.
+    await (await this.host()).dispatchEvent('dblclick');
+  }
+
   /** Clicks the row's checkbox cell, beside the checkbox (multi mode). */
   async clickCheckCell(modifiers?: ModifierKeys): Promise<void> {
     const cell = await this.locatorForOptional('.rnf-grid-check-cell')();

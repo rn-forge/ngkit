@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, type WritableSignal } from '@angular/core';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -27,7 +27,7 @@ import {
   RnfGridLoading,
 } from './grid-templates.directive';
 import { provideRnForgeGridConfig, type RnfGridLabels } from './grid.config';
-import { RnfGrid } from './grid.component';
+import { RnfGrid, type RnfGridRowClick } from './grid.component';
 import { RnfGridColumnManager } from './grid-column-manager.component';
 
 interface Row {
@@ -1648,5 +1648,176 @@ describe('checkbox cell (S20.8.2)', () => {
     await expect((await rowOf(fixture, 0)).clickCheckCell()).rejects.toThrow(
       'GridRowHarness: the row has no checkbox.',
     );
+  });
+});
+
+describe('row click focus mode (S20.8.3)', () => {
+  async function mountFocusMode(
+    mode: SelectionMode = 'multi',
+    rowClick: RnfGridRowClick = 'focus',
+  ) {
+    const { list, selection } = TestBed.runInInjectionContext(() => {
+      const list = makeList(30, 30);
+      return { list, selection: createGridSelection(list, { mode }) };
+    });
+    const fixture = TestBed.createComponent(RowClickHost);
+    const host = fixture.componentInstance;
+    const setRowClick = (value: RnfGridRowClick) =>
+      (host.rowClick as WritableSignal<RnfGridRowClick>).set(value);
+    host.list.set(list);
+    host.selection.set(selection);
+    setRowClick(rowClick);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, host, el, selection, setRowClick };
+  }
+
+  const rowOf = async (fixture: ComponentFixture<unknown>, index: number) =>
+    (await (await harnessOf(fixture)).getRows())[index];
+
+  const textCell = (el: HTMLElement, index: number) =>
+    bodyRows(el)[index].querySelector('.rnf-grid-text') as HTMLElement;
+
+  const dblclick = (target: Element, init: MouseEventInit = {}) =>
+    target.dispatchEvent(
+      new MouseEvent('dblclick', {
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }),
+    );
+
+  it('a click focuses and neither selects nor activates', async () => {
+    const { fixture, host, el, selection } = await mountFocusMode();
+    await (await rowOf(fixture, 2)).clickCell(0);
+    await settle(fixture);
+    expect(document.activeElement).toBe(bodyRows(el)[2]);
+    expect(selection.count()).toBe(0);
+    selection.toggle(1);
+    await (await rowOf(fixture, 3)).clickCell(0);
+    await settle(fixture);
+    expect(document.activeElement).toBe(bodyRows(el)[3]);
+    expect(selection.count()).toBe(1);
+    expect(await (await rowOf(fixture, 1)).isSelected()).toBe(true);
+    expect(host.activated).toHaveLength(0);
+  });
+
+  it('a double-click activates once', async () => {
+    const { fixture, host, selection } = await mountFocusMode();
+    await (await rowOf(fixture, 2)).doubleClickCell();
+    await settle(fixture);
+    expect(host.activated).toEqual([{ row: host.list().rows()[2], index: 2 }]);
+    expect(selection.count()).toBe(0);
+  });
+
+  it('a double-click with a modifier, in the checkbox cell or on a control does not activate', async () => {
+    const { host, el } = await mountFocusMode();
+    const row = bodyRows(el)[2];
+    dblclick(textCell(el, 2), { metaKey: true });
+    dblclick(textCell(el, 2), { ctrlKey: true });
+    dblclick(textCell(el, 2), { shiftKey: true });
+    for (const selector of [
+      '.rnf-grid-check-cell',
+      'input.rnf-grid-check',
+      'button.inner',
+      '.inner-label',
+      '.inner-label input',
+    ]) {
+      dblclick(row.querySelector(selector) as Element);
+    }
+    const cell = textCell(el, 2);
+    cell.addEventListener('dblclick', (event) => event.preventDefault());
+    dblclick(cell);
+    expect(host.activated).toHaveLength(0);
+  });
+
+  it('the second press selects no word', async () => {
+    const { fixture, el, setRowClick } = await mountFocusMode();
+    const press = (target: Element, detail: number) =>
+      !target.dispatchEvent(
+        new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          detail,
+        }),
+      );
+    const button = bodyRows(el)[2].querySelector('button.inner') as Element;
+    expect(press(textCell(el, 2), 2)).toBe(true);
+    expect(press(textCell(el, 2), 1)).toBe(false);
+    expect(press(button, 2)).toBe(false);
+    for (const rowClick of ['select', 'activate'] as const) {
+      setRowClick(rowClick);
+      await settle(fixture);
+      expect(press(textCell(el, 2), 2)).toBe(false);
+    }
+  });
+
+  it('modifier clicks, Enter and Space work as with activate', async () => {
+    const { fixture, host, el, selection } = await mountFocusMode();
+    const step = async (index: number, init: MouseEventInit) => {
+      click(textCell(el, index), init);
+      await settle(fixture);
+      return selection.count();
+    };
+    expect(await step(1, { metaKey: true })).toBe(1);
+    expect(await step(3, { ctrlKey: true })).toBe(2);
+    expect(await step(5, { shiftKey: true })).toBe(4);
+    expect(host.activated).toHaveLength(0);
+    click(textCell(el, 2), { detail: 2, metaKey: true });
+    await settle(fixture);
+    selection.clear();
+    const keydown = (key: string) =>
+      bodyRows(el)[2].dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      );
+    keydown('Enter');
+    expect(host.activated.map((a) => a.index)).toEqual([2]);
+    keydown(' ');
+    expect(selection.count()).toBe(1);
+    keydown(' ');
+    expect(selection.count()).toBe(0);
+  });
+
+  it('changing the mode keeps focus, selection and scroll position', async () => {
+    const { fixture, host, el, selection, setRowClick } = await mountFocusMode(
+      'multi',
+      'activate',
+    );
+    const viewport = el.querySelector(
+      'cdk-virtual-scroll-viewport',
+    ) as HTMLElement;
+    click(textCell(el, 2));
+    selection.toggle(4);
+    viewport.scrollTop = 64;
+    await settle(fixture);
+    const offset = viewport.scrollTop;
+    const selected = () =>
+      bodyRows(el)
+        .filter((row) => row.getAttribute('aria-selected') === 'true')
+        .map((row) => Number(row.getAttribute('data-row-index')));
+    const expectations = {
+      focus: { activations: 0, selected: [4] },
+      activate: { activations: 1, selected: [4] },
+      select: { activations: 0, selected: [2] },
+    };
+    for (const rowClick of ['focus', 'activate', 'select'] as const) {
+      setRowClick(rowClick);
+      await settle(fixture);
+      expect(document.activeElement).toBe(bodyRows(el)[2]);
+      expect(selected()).toEqual([4]);
+      expect(viewport.scrollTop).toBe(offset);
+      host.activated.length = 0;
+      click(textCell(el, 2));
+      await settle(fixture);
+      expect(host.activated).toHaveLength(expectations[rowClick].activations);
+      expect(selected()).toEqual(expectations[rowClick].selected);
+    }
+  });
+
+  it('a double-click emits nothing in select mode', async () => {
+    const { fixture, host } = await mountFocusMode('multi', 'select');
+    await (await rowOf(fixture, 2)).doubleClickCell();
+    await settle(fixture);
+    expect(host.activated).toHaveLength(0);
   });
 });
