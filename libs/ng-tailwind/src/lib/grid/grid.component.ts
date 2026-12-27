@@ -492,6 +492,7 @@ export class RnfGrid<T, K> {
     }
     const loaded = this.loadedCount();
     const more = list.hasMore() || (total !== undefined && total > loaded);
+    if (selection.allMatching === false) return null;
     if (!this.allLoaded() || loaded === 0 || !more) return null;
     return {
       text: this.strings().allLoadedSelected(loaded),

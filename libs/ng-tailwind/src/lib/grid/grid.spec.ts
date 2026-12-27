@@ -2139,3 +2139,72 @@ describe('focused row mark (S20.9.1)', () => {
     expect(marked(el)).toEqual([]);
   });
 });
+
+describe('all matching opt-out (S20.11.1)', () => {
+  beforeAll(() => {
+    // jsdom has no Element.scrollTo, which the CDK viewport calls.
+    HTMLElement.prototype.scrollTo ??= () => undefined;
+  });
+
+  const ctrlA = (el: HTMLElement) =>
+    (el.querySelector('rnf-grid') as Element).dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'a',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+
+  async function mountOptOut() {
+    const mounted = await mountSort(null, () => makeList(1000, 100));
+    const list = mounted.host.list();
+    const selection = TestBed.runInInjectionContext(() =>
+      createGridSelection(list, { mode: 'multi', allMatching: false }),
+    );
+    mounted.host.selection.set(selection);
+    await settle(mounted.fixture);
+    return { ...mounted, list, selection };
+  }
+
+  const head = (el: HTMLElement) =>
+    heads(el)[0].querySelector('.rnf-grid-check') as HTMLInputElement;
+
+  it('shows no banner when every loaded row is selected', async () => {
+    const { fixture, el, list, selection } = await mountOptOut();
+    ctrlA(el);
+    await settle(fixture);
+    expect(list.hasMore()).toBe(true);
+    expect(selection.count()).toBe(list.rows().length);
+    expect(el.querySelector('.rnf-grid-banner')).toBeNull();
+    selection.clear();
+    await settle(fixture);
+    const grid = await harnessOf(fixture);
+    await grid.selectAllLoaded();
+    expect(selection.count()).toBe(list.rows().length);
+    expect(el.querySelector('.rnf-grid-banner')).toBeNull();
+  });
+
+  it('a further page is not selected', async () => {
+    const { fixture, el, list, selection } = await mountOptOut();
+    ctrlA(el);
+    await settle(fixture);
+    const count = selection.count();
+    list.loadMore();
+    await settle(fixture);
+    expect(list.rows().length).toBeGreaterThan(count as number);
+    expect(selection.count()).toBe(count);
+    expect(head(el).indeterminate).toBe(true);
+    expect(head(el).checked).toBe(false);
+  });
+
+  it('a model without the member still offers it', async () => {
+    const { fixture, host, el, selection } = await mountOptOut();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { allMatching: _, ...rest } = selection;
+    host.selection.set(rest);
+    ctrlA(el);
+    await settle(fixture);
+    expect(el.querySelector('.rnf-grid-banner')).not.toBeNull();
+  });
+});

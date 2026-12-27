@@ -96,6 +96,10 @@ filter plus the ids unticked afterwards, not as every id. A filter change clears
 the selection. A click anywhere in the checkbox cell toggles the row, and
 Shift-click selects the range from the last toggled row.
 
+`createGridSelection(list, { mode: 'multi', allMatching: false })` leaves the
+offer out. Use it when the bulk actions take ids only, and then show the
+selected count (`selection.count()`), because the banner no longer does.
+
 `rowClick` sets what the pointer does on a row:
 
 | `rowClick` | A plain click | A double-click |

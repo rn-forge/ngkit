@@ -23,7 +23,12 @@ const data = (n: number): Row[] =>
     group: i % 2 ? 'b' : 'a',
   }));
 
-function setup(mode: SelectionMode, n = 6, source?: GridSource<Row>) {
+function setup(
+  mode: SelectionMode,
+  n = 6,
+  source?: GridSource<Row>,
+  options: { allMatching?: boolean; pageSize?: number } = {},
+) {
   return TestBed.runInInjectionContext(() => {
     const rows = signal<readonly Row[]>(data(n));
     const list = createWindowedList(
@@ -31,10 +36,11 @@ function setup(mode: SelectionMode, n = 6, source?: GridSource<Row>) {
         fromArray(rows, {
           filter: (row, f) => !f['group'] || row.group === f['group'],
         }),
-      { rowId: (r: Row) => r.id },
+      { rowId: (r: Row) => r.id, pageSize: options.pageSize },
     );
     const selection = createGridSelection(list, {
       mode,
+      allMatching: options.allMatching,
       injector: TestBed.inject(Injector),
     });
     return { rows, list, selection };
@@ -269,6 +275,40 @@ describe('createGridSelection', () => {
       list.reload();
       expect(list.rows().map((r) => r.id)).toEqual([100, 101]);
       expect(ids(selection.state())).toEqual([1, 2, 3, 4, 5, 6]);
+    });
+  });
+
+  describe('allMatching: false', () => {
+    const off = { allMatching: false };
+
+    it('selectAllMatching does nothing', () => {
+      const { selection } = setup('multi', 6, undefined, off);
+      selection.click(0, none);
+      selection.click(1, toggle);
+      const before = selection.state();
+      selection.selectAllMatching();
+      expect(selection.state()).toBe(before);
+    });
+
+    it('the model exposes the option, true by default', () => {
+      expect(setup('multi', 6, undefined, off).selection.allMatching).toBe(
+        false,
+      );
+      expect(setup('multi').selection.allMatching).toBe(true);
+    });
+
+    it('selectLoaded and count work on the loaded rows', () => {
+      const { selection, list } = setup('multi', 6, undefined, {
+        ...off,
+        pageSize: 3,
+      });
+      selection.selectLoaded();
+      expect(selection.count()).toBe(3);
+      list.loadMore();
+      TestBed.tick();
+      expect(list.rows().length).toBe(6);
+      expect(selection.count()).toBe(3);
+      expect(selection.isSelected(list.rows()[3])).toBe(false);
     });
   });
 

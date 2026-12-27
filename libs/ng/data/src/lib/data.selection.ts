@@ -59,12 +59,16 @@ export type GridSelection<K> =
 /** Options for {@link createGridSelection}. */
 export interface GridSelectionOptions {
   readonly mode: SelectionMode;
+  /** Default `true`; `false` when bulk actions take ids only. */
+  readonly allMatching?: boolean;
   readonly injector?: Injector;
 }
 
 /** The selection of a windowed list. */
 export interface GridSelectionModel<T, K> {
   readonly mode: SelectionMode;
+  /** Whether `selectAllMatching` is available; absent means `true`. */
+  readonly allMatching?: boolean;
   /** Writable so a renderer can expose it as a two-way model. */
   readonly state: WritableSignal<GridSelection<K>>;
   readonly anchor: Signal<number | null>;
@@ -84,7 +88,7 @@ export interface GridSelectionModel<T, K> {
 /**
  * Builds the selection model of a windowed list. A filter change clears it, a
  * sort change resets the anchor, and ids that are not loaded stay selected.
- * Indexes address `list.rows()`.
+ * Indexes address `list.rows()`. With `allMatching: false`, `selectAllMatching` does nothing.
  *
  * @example
  * const selection = createGridSelection(list, { mode: 'multi' });
@@ -96,7 +100,7 @@ export function createGridSelection<T, K>(
   list: WindowedList<T, K>,
   options: GridSelectionOptions,
 ): GridSelectionModel<T, K> {
-  const { mode } = options;
+  const { mode, allMatching = true } = options;
   const empty = (): GridSelection<K> => ({ mode: 'ids', ids: [] });
   const state = linkedSignal<CrudFilter, GridSelection<K>>({
     source: list.filter,
@@ -183,6 +187,7 @@ export function createGridSelection<T, K>(
 
   return {
     mode,
+    allMatching,
     state,
     anchor: anchor.asReadonly(),
     count,
@@ -204,7 +209,7 @@ export function createGridSelection<T, K>(
       setIds(list.rows().map((r) => list.rowId(r)));
     }),
     selectAllMatching: guard(() => {
-      if (mode !== 'multi') return;
+      if (mode !== 'multi' || !allMatching) return;
       state.set({ mode: 'allMatching', filter: list.filter(), except: [] });
     }),
     clear: guard(() => {
