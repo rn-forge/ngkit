@@ -64,5 +64,7 @@
     --rnf-grid-row-hover: var(--rnf-surface-2);
     --rnf-grid-row-selected: var(--rnf-accent-muted);
     --rnf-grid-check-width: 2.5rem;
+    --rnf-grid-divider: var(--rnf-border-strong);
+    --rnf-grid-divider-hover: var(--rnf-border-strong);
   }
 }

@@ -35,6 +35,12 @@
     color: var(--rnf-text-muted);
     font-weight: 600;
     border-block-end: 1px solid var(--rnf-border-strong);
+    /* Internal: the colour of the resize handles' line, picked here so their own rules win. */
+    --rnf-grid-divider-current: var(--rnf-grid-divider);
+
+    &:hover {
+      --rnf-grid-divider-current: var(--rnf-grid-divider-hover);
+    }
   }
 
   .rnf-grid-row {
@@ -188,7 +194,7 @@
       inset-block: 0;
       inset-inline-end: 0;
       inline-size: 2px;
-      background-color: var(--rnf-border-strong);
+      background-color: var(--rnf-grid-divider-current);
     }
 
     &:hover::after,

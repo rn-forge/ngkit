@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-05 |
+| **Closed Date** | 2026-12-26 |
 
 **Source:** a consumer's request, 2026-12-02; split from
 [E9](../../E1-E10/E9-presentation-primitives/index.md#further-families) because
@@ -22,7 +23,7 @@ it is the largest piece and carries a performance gate.
 | [F20.5 — Performance gate, harness and docs](F20.5-gate-harness-docs.md) | Closed | release-6 | 3 Closed |
 | [F20.6 — Column resize and column visibility](F20.6-column-resize-and-visibility.md) | Closed | release-9 | 3 Closed |
 | [F20.7 — Column manager stays on screen](F20.7-column-manager-placement.md) | Closed | release-10 | 1 Closed |
-| [F20.8 — A row click can open the row](F20.8-row-click-activates.md) | Active | release-10 | 1 New · 4 Closed |
+| [F20.8 — A row click can open the row](F20.8-row-click-activates.md) | Closed | release-10 | 5 Closed |
 
 <!-- END derived features -->
 
