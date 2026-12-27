@@ -40,6 +40,7 @@ const gridStories = [
   'components-grid--column-manager-toolbar-end',
   'components-grid--resizable-columns',
   'components-grid--row-click',
+  'components-grid--row-click-focus',
 ];
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];

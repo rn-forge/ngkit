@@ -436,6 +436,9 @@ export const ResizableColumns: Story = {
       <output data-testid="focused" style="display:block">{{
         focused()
       }}</output>
+      <button rnfButton type="button" data-testid="outside">
+        Outside the grid
+      </button>
     </div>
   `,
 })
@@ -481,6 +484,15 @@ export const RowClick: StoryObj<RowClickArgs> = {
     props: args,
     template: '<rnf-grid-row-click-demo [rowClick]="rowClick" />',
   }),
+};
+
+/**
+ * `rowClick="focus"`: a click marks the row, and the mark stays while the focus is in the button
+ * below.
+ */
+export const RowClickFocus: StoryObj<RowClickArgs> = {
+  ...RowClick,
+  args: { rowClick: 'focus' },
 };
 
 // Exported as `Error` for the story id; the local name keeps the global `Error` usable.

@@ -2027,3 +2027,115 @@ describe('rowFocus (S20.8.4)', () => {
     }
   });
 });
+
+describe('focused row mark (S20.9.1)', () => {
+  beforeAll(() => {
+    // jsdom has no Element.scrollTo, which the CDK viewport calls.
+    HTMLElement.prototype.scrollTo ??= () => undefined;
+  });
+
+  async function mountMarked(
+    list: WindowedList<Row, number>,
+    rowClick: RnfGridRowClick = 'focus',
+  ) {
+    const fixture = TestBed.createComponent(RowFocusHost);
+    const host = fixture.componentInstance;
+    host.list.set(list);
+    host.rowClick.set(rowClick);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, host, el };
+  }
+
+  const marked = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('.rnf-grid-row-focused')).map((row) =>
+      Number(row.getAttribute('data-row-index')),
+    );
+  const clickRow = async (
+    fixture: ComponentFixture<unknown>,
+    index: number,
+  ) => {
+    const el = fixture.nativeElement as HTMLElement;
+    click(bodyRows(el)[index].querySelector('.rnf-grid-text') as Element);
+    await settle(fixture);
+  };
+  const focusOutside = async (fixture: ComponentFixture<unknown>) => {
+    const button = document.createElement('button');
+    document.body.append(button);
+    onTestFinished(() => button.remove());
+    button.focus();
+    await settle(fixture);
+  };
+
+  it('marks the focused row after a click and after a key', async () => {
+    const list = TestBed.runInInjectionContext(() => makeList(30, 30));
+    const { fixture, el } = await mountMarked(list);
+    expect(marked(el)).toEqual([]);
+    await clickRow(fixture, 2);
+    expect(marked(el)).toEqual([2]);
+    bodyRows(el)[2].dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await settle(fixture);
+    expect(marked(el)).toEqual([3]);
+  });
+
+  it('keeps the mark while the focus is outside the grid', async () => {
+    const list = TestBed.runInInjectionContext(() => makeList(30, 30));
+    const { fixture, el } = await mountMarked(list);
+    await clickRow(fixture, 2);
+    await focusOutside(fixture);
+    expect(marked(el)).toEqual([2]);
+  });
+
+  it('keeps the mark over a scroll and a reload that keeps the row', async () => {
+    const list = TestBed.runInInjectionContext(() => makeList(100, 100));
+    const { fixture, el } = await mountMarked(list);
+    await clickRow(fixture, 2);
+    const viewport = fixture.debugElement.query(
+      (d) => d.nativeElement.localName === 'cdk-virtual-scroll-viewport',
+    ).componentInstance as CdkVirtualScrollViewport;
+    viewport.setRenderedRange({ start: 50, end: 60 });
+    await settle(fixture);
+    expect(el.querySelector('[data-row-index="2"]')).toBeNull();
+    expect(marked(el)).toEqual([]);
+    viewport.setRenderedRange({ start: 0, end: 10 });
+    await settle(fixture);
+    expect(marked(el)).toEqual([2]);
+    list.reload();
+    await settle(fixture);
+    expect(marked(el)).toEqual([2]);
+  });
+
+  it('drops the mark when the row is gone', async () => {
+    const { list, calls } = TestBed.runInInjectionContext(() => gatedList());
+    const { fixture, el } = await mountMarked(list);
+    calls[0].next({ items: makeRows(3) });
+    await settle(fixture);
+    await clickRow(fixture, 2);
+    expect(marked(el)).toEqual([2]);
+    await focusOutside(fixture);
+    list.reload();
+    await settle(fixture);
+    calls[calls.length - 1].next({ items: makeRows(2) });
+    await settle(fixture);
+    expect(marked(el)).toEqual([]);
+  });
+
+  it('follows rowClick at run time', async () => {
+    const list = TestBed.runInInjectionContext(() => makeList(30, 30));
+    const { fixture, host, el } = await mountMarked(list, 'select');
+    await clickRow(fixture, 2);
+    expect(marked(el)).toEqual([]);
+    host.rowClick.set('focus');
+    await settle(fixture);
+    expect(marked(el)).toEqual([2]);
+    host.rowClick.set('activate');
+    await settle(fixture);
+    expect(marked(el)).toEqual([]);
+  });
+});

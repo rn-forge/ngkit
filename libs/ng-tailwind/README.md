@@ -795,7 +795,7 @@ import {
 | `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do with the default `rowClick` |
 | `rnf-grid` | `resizable` | `true`; `false` hides every column's resize handle |
 | `rnf-grid` | `labels` | `Partial<RnfGridLabels>`; overrides `provideRnForgeGridConfig` and the English defaults, key by key |
-| `rnf-grid` | `rowClick` | `'select'` (default); `'activate'`: a plain click emits `rowActivate` and leaves the selection alone; `'focus'`: a click only focuses the row, and a double-click emits `rowActivate` |
+| `rnf-grid` | `rowClick` | `'select'` (default); `'activate'`: a plain click emits `rowActivate` and leaves the selection alone; `'focus'`: a click only focuses and marks the row, and a double-click emits `rowActivate` |
 | `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, a plain click on a row with `rowClick="activate"`, or a double-click with `rowClick="focus"` |
 | `rnf-grid` | `rowFocus` | output; `{ row, index }` when the focused row changes, by pointer, key or a reload, and `null` when no row is focused any more; a click with `rowClick="activate"` emits `rowActivate` first |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
@@ -884,6 +884,7 @@ changes widths.
 | `--rnf-grid-header-bg` | `var(--rnf-surface-1)` |
 | `--rnf-grid-row-hover` | `var(--rnf-surface-2)` |
 | `--rnf-grid-row-selected` | `var(--rnf-accent-muted)` |
+| `--rnf-grid-row-focused` | `var(--rnf-accent)`; the 1 px outline of the focused row with `rowClick="focus"`; `transparent` removes it, except in forced colours |
 | `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode, all of which is the checkbox's target; for coarse pointers set this and `--rnf-grid-row-height` to `44px` |
 | `--rnf-grid-divider` | `var(--rnf-border-strong)`; the resize handle's line at rest |
 | `--rnf-grid-divider-hover` | `var(--rnf-border-strong)`; the same line while the pointer is over the header |

@@ -226,6 +226,9 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
                 [attr.aria-selected]="ariaSelected(item)"
                 [attr.tabindex]="i === focus().index() ? 0 : -1"
                 [class.rnf-grid-row-selected]="isSelected(item)"
+                [class.rnf-grid-row-focused]="
+                  rowClick() === 'focus' && i === focus().index()
+                "
                 (mousedown)="onMousedown($event)"
                 (click)="onRowClick($event, i)"
                 (dblclick)="onRowDblclick($event, i)">
@@ -347,7 +350,8 @@ export class RnfGrid<T, K> {
   readonly selection = input<GridSelectionModel<T, K>>();
   /**
    * What a plain click on a row does: select it, or emit `rowActivate`. `focus` only focuses
-   * the row, and a double-click emits `rowActivate`. ⌘, Ctrl and Shift clicks always select.
+   * and marks the row, and a double-click emits `rowActivate`. ⌘, Ctrl and Shift clicks
+   * always select.
    */
   readonly rowClick = input<RnfGridRowClick>('select');
   /**

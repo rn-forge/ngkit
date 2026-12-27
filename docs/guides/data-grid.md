@@ -102,7 +102,7 @@ Shift-click selects the range from the last toggled row.
 | -- | -- | -- |
 | `'select'` (default) | selects the row | nothing more |
 | `'activate'` | emits `rowActivate` | emits once, on its first click |
-| `'focus'` | only focuses the row | emits `rowActivate` |
+| `'focus'` | only focuses and marks the row | emits `rowActivate` |
 
 In all three, ⌘, Ctrl and Shift clicks and the checkbox still select. A click on
 a control in a cell, or one that ends a text selection, does not activate; nor
@@ -119,6 +119,10 @@ unreliable on touch; an application can bind `rowClick` to a signal and use
 follows clicks and arrow keys. It emits `null` when no row is focused any more.
 When a reload drops the focused row while the grid has the keyboard focus,
 `null` is followed by row 0, which the grid then focuses.
+
+With `rowClick="focus"` the focused row keeps a 1 px outline while the user
+works in the panel. `--rnf-grid-row-focused` sets its colour, and `transparent`
+removes it, except in forced colours.
 
 ```html
 <rnf-grid

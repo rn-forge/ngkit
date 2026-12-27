@@ -61,7 +61,7 @@ the owner approves.
 | [F10.3 — Menu items can be a single choice](../../../specs/epics/E1-E10/E10-connected-menu/F10.3-menu-radio-items.md) | E10 | New |
 | [F20.7 — Column manager stays on screen](../../../specs/epics/E11-E20/E20-data-grid/F20.7-column-manager-placement.md) | E20 | Closed |
 | [F20.8 — A row click can open the row](../../../specs/epics/E11-E20/E20-data-grid/F20.8-row-click-activates.md) | E20 | Closed |
-| [F20.9 — The focused row is visible](../../../specs/epics/E11-E20/E20-data-grid/F20.9-focused-row-style.md) | E20 | New |
+| [F20.9 — The focused row is visible](../../../specs/epics/E11-E20/E20-data-grid/F20.9-focused-row-style.md) | E20 | Closed |
 | [F20.10 — A selected row can have an edge](../../../specs/epics/E11-E20/E20-data-grid/F20.10-selected-row-edge.md) | E20 | New |
 | [F20.11 — A grid can leave out "all matching"](../../../specs/epics/E11-E20/E20-data-grid/F20.11-all-matching-opt-out.md) | E20 | New |
 | [F20.12 — Rows can be reordered](../../../specs/epics/E11-E20/E20-data-grid/F20.12-row-reorder.md) | E20 | New |
@@ -92,10 +92,10 @@ where it docked right (S9.16.1).
 
 ## Progress
 
-Started 2026-12-26 on `feature/release-10`; stories ran one at a time. All eight
-closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8, and E20 again. The
-Dependabot pull request, F9.15 and the release cut remain. The nine features
-added on 2026-12-27 are not started.
+Started 2026-12-26 on `feature/release-10`; stories run one at a time. The first
+eight closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8. The features
+added on 2026-12-27 are being built. The Dependabot pull request and the release
+cut remain.
 
 ## Commits
 
