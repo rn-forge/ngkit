@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-05 |
-| **Closed Date** | 2026-12-26 |
 
 **Source:** a consumer's request, 2026-12-02; split from
 [E9](../../E1-E10/E9-presentation-primitives/index.md#further-families) because
@@ -24,6 +23,10 @@ it is the largest piece and carries a performance gate.
 | [F20.6 — Column resize and column visibility](F20.6-column-resize-and-visibility.md) | Closed | release-9 | 3 Closed |
 | [F20.7 — Column manager stays on screen](F20.7-column-manager-placement.md) | Closed | release-10 | 1 Closed |
 | [F20.8 — A row click can open the row](F20.8-row-click-activates.md) | Closed | release-10 | 5 Closed |
+| [F20.9 — The focused row is visible](F20.9-focused-row-style.md) | New | release-10 | 1 New |
+| [F20.10 — A selected row can have an edge](F20.10-selected-row-edge.md) | New | release-10 | 1 New |
+| [F20.11 — A grid can leave out "all matching"](F20.11-all-matching-opt-out.md) | New | release-10 | 1 New |
+| [F20.12 — Rows can be reordered](F20.12-row-reorder.md) | New | release-10 | 3 New |
 
 <!-- END derived features -->
 
@@ -42,6 +45,9 @@ the split.
   or not, and alignment. Visibility, order and width are a model, so the
   consumer can persist them; a menu shows, hides and reorders them, and a
   header handle resizes them ([F20.6](F20.6-column-resize-and-visibility.md)).
+- **Row order**: where the application allows it, the user moves rows by
+  keyboard or by dragging, and the application saves the order
+  ([F20.12](F20.12-row-reorder.md)).
 - **Sort**: header clicks cycle through a configurable sequence, shown with
   `aria-sort`. Sort is a model, so the URL can own it.
 - **Selection**: none, single or multi, with Shift-click ranges, ⌘-click toggles

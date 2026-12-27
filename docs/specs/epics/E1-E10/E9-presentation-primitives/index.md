@@ -33,6 +33,10 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.12 — Slider](F9.12-slider.md) | Closed | release-9 | 1 Closed |
 | [F9.13 — Disabled tabs look disabled](F9.13-disabled-tab-style.md) | Closed | release-10 | 1 Closed |
 | [F9.14 — A double-click does not dismiss what it opened](F9.14-modal-double-click.md) | Closed | release-10 | 1 Closed |
+| [F9.15 — A field can hide its label](F9.15-hidden-field-label.md) | New | release-10 | 1 New |
+| [F9.16 — A drawer can open from the start edge](F9.16-start-edge-drawer.md) | New | release-10 | 1 New |
+| [F9.17 — Segmented control](F9.17-segmented-control.md) | New | release-10 | 1 New |
+| [F9.18 — Popover](F9.18-popover.md) | New | release-10 | 1 New |
 
 <!-- END derived features -->
 
@@ -148,11 +152,11 @@ three or more sites in one:
 | Command palette | The renderer over a headless command registry, with a free-text fallback action; the surveyed palette had no focus trap or active descendant. Now [F9.6](F9.6-command-palette.md) over [F9.8](F9.8-command-registry.md). |
 | Table styling | A sticky uppercase header, separators, hover and selected rows, right-aligned numbers and an empty row in all three; one splits header and body into two tables to keep the header over CDK virtual scroll. |
 | Sortable header | A header button rendering `aria-sort` and an arrow from [F12.4](../../E11-E20/E12-on-demand-features/index.md#f124-client-side-collection-query)'s `SortState`, in four tables of one application. |
-| Segmented control | Single-choice chip groups and a view toggle in two applications, one without arrow keys, one without `aria-pressed`, one icon-only without labels. |
+| Segmented control | Single-choice chip groups and a view toggle in two applications, one without arrow keys, one without `aria-pressed`, one icon-only without labels. Now [F9.17](F9.17-segmented-control.md). |
 | StatCard | A label, a large monospaced value with a unit, and a sub-line, in two applications (13 instances). |
 | ProgressBar | `role="progressbar"` or `<progress>` with a percentage, in two (five sites). Now in [F9.2](F9.2-feedback.md). |
 | Pager | Previous and Next with "page x of y", three screens of one application. |
 
 [E10](../E10-connected-menu/index.md)'s connected menu had no consumer in the
 survey: none of the three uses action menus. Two need a popover or disclosure (a
-column manager and a queue list), which CDK overlay covers.
+column manager and a queue list), now [F9.18](F9.18-popover.md).
