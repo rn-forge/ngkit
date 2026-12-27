@@ -1184,7 +1184,13 @@ describe('column resize (S20.6.1)', () => {
     return event;
   };
 
+  // The events are synthetic, so jsdom has no active pointer to capture.
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'setPointerCapture').mockReturnValue();
+  });
+
   afterEach(() => {
+    vi.restoreAllMocks();
     document.querySelectorAll('.cdk-overlay-container').forEach((c) => {
       c.innerHTML = '';
     });
