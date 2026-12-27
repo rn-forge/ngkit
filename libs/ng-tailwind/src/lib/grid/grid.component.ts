@@ -56,6 +56,12 @@ import {
 const LOAD_AHEAD = 20;
 /** The row height in pixels when layout cannot be measured (jsdom). */
 const FALLBACK_ROW_HEIGHT = 32;
+/** The pointer travel in pixels before a row drag may scroll, so a press does not. */
+const DRAG_SLOP = 4;
+/** The scroll speed of a row drag at an edge, in pixels per millisecond. */
+const EDGE_SPEED = 0.6;
+/** The longest frame in milliseconds an edge scroll counts, so a stall does not jump. */
+const MAX_FRAME = 32;
 
 /** The controls in a cell that keep their own clicks and double-clicks. */
 const CONTROLS = 'button, a, input, select, textarea, label';
@@ -79,6 +85,9 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
  * not a table, so `px` and `fr` widths mix exactly. Its focus model is the owned row focus of
  * [ADR-0009](../../../../../docs/adr/ADR-0009.md), added in S20.3.3. Give the host a height; the
  * viewport fills it. Rows have one fixed height, `--rnf-grid-row-height`.
+ *
+ * Rows are dragged with the grid's own pointer handling, the first case of ADR-0001
+ * ([ADR-0011](../../../../../docs/adr/ADR-0011.md)).
  */
 @Component({
   selector: 'rnf-grid',
@@ -98,6 +107,7 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
     '[style.--rnf-grid-columns]': 'template()',
     '[style.--rnf-grid-start]': 'start()',
     '[attr.data-row-click]': 'rowClick()',
+    '[attr.data-dragging]': "rowDrag() ? '' : null",
     '(keydown)': 'onKeydown($event)',
     '(focusin)': 'onFocusin()',
     '(focusout)': 'onFocusout($event)',
@@ -125,6 +135,9 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
         "
         (focus)="onGridFocus()">
         <div role="row" class="rnf-grid-header" aria-rowindex="1" #header>
+          @if (reorderable()) {
+            <div class="rnf-grid-drag-cell" aria-hidden="true"></div>
+          }
           @if (checkColumn()) {
             <!-- The whole cell is the target; Space on the checkbox inside is the keyboard's: its -->
             <!-- click bubbles here. -->
@@ -227,12 +240,35 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
                 [attr.aria-selected]="ariaSelected(item)"
                 [attr.tabindex]="i === focus().index() ? 0 : -1"
                 [class.rnf-grid-row-selected]="isSelected(item)"
+                [class.rnf-grid-row-dragged]="i === rowDrag()?.from"
                 [class.rnf-grid-row-focused]="
                   rowClick() === 'focus' && i === focus().index()
                 "
                 (mousedown)="onMousedown($event)"
                 (click)="onRowClick($event, i)"
                 (dblclick)="onRowDblclick($event, i)">
+                @if (reorderable()) {
+                  <!-- A pointer target only: the keys and the buttons make the same move. -->
+                  <div
+                    class="rnf-grid-drag-cell"
+                    aria-hidden="true"
+                    [attr.data-disabled]="draggable() ? null : ''"
+                    (pointerdown)="onDragDown($event, i)"
+                    (mousedown)="$event.preventDefault()">
+                    <svg
+                      viewBox="0 0 8 14"
+                      width="8"
+                      height="14"
+                      fill="currentColor">
+                      <circle cx="2" cy="2" r="1.25" />
+                      <circle cx="6" cy="2" r="1.25" />
+                      <circle cx="2" cy="7" r="1.25" />
+                      <circle cx="6" cy="7" r="1.25" />
+                      <circle cx="2" cy="12" r="1.25" />
+                      <circle cx="6" cy="12" r="1.25" />
+                    </svg>
+                  </div>
+                }
                 @if (checkColumn()) {
                   <!-- The whole cell is the target; Space on the checkbox inside is the -->
                   <!-- keyboard's: its click bubbles here. -->
@@ -270,6 +306,12 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
               </div>
             }
           </ng-container>
+          @if (dropAt(); as drop) {
+            <div
+              class="rnf-grid-drop"
+              aria-hidden="true"
+              [style.top.px]="drop.top"></div>
+          }
         </div>
       </div>
       @if (state(); as s) {
@@ -373,7 +415,10 @@ export class RnfGrid<T, K> {
     readonly index: number;
   } | null>();
 
-  /** Whether Alt+ArrowUp and Alt+ArrowDown ask to move the focused row. */
+  /**
+   * Whether rows can be moved: each row starts with a drag handle, and Alt+ArrowUp and
+   * Alt+ArrowDown ask to move the focused row.
+   */
   readonly reorderable = input(false, { transform: booleanAttribute });
   /**
    * The user wants the row moved from index `from` to `to`. The application moves the row at
@@ -474,10 +519,35 @@ export class RnfGrid<T, K> {
 
   protected readonly template = computed(() => {
     const widths = this.columns().map((c) => c.width);
-    return (
-      this.checkColumn() ? ['var(--rnf-grid-check-width)', ...widths] : widths
-    ).join(' ');
+    return [
+      ...(this.reorderable() ? ['var(--rnf-grid-drag-width)'] : []),
+      ...(this.checkColumn() ? ['var(--rnf-grid-check-width)'] : []),
+      ...widths,
+    ].join(' ');
   });
+
+  /** The running row drag: the dragged row's index and the one it would move to. */
+  protected readonly rowDrag = signal<{
+    readonly from: number;
+    readonly to: number;
+  } | null>(null);
+  /** An index in a sorted list is not a position the user can choose. */
+  protected readonly draggable = computed(
+    () => this.list().sort().length === 0,
+  );
+  /** Where the drop indicator goes, or `null` while a drop would move nothing. */
+  protected readonly dropAt = computed(() => {
+    const drag = this.rowDrag();
+    if (!drag || drag.to === drag.from) return null;
+    const edge = drag.to > drag.from ? drag.to + 1 : drag.to;
+    const top = (edge - this.range().start) * this.rowHeight() - 2;
+    return { top: Math.max(0, top) };
+  });
+  /** The running drag's rows as loaded at the press, and how to end it. */
+  private dragSession: {
+    readonly rows: readonly T[];
+    readonly stop: () => void;
+  } | null = null;
 
   private readonly loadedCount = computed(() => this.list().rows().length);
 
@@ -557,8 +627,11 @@ export class RnfGrid<T, K> {
       this.restoreFocus();
     });
     const doc = this.host.nativeElement.ownerDocument;
+    let handlePress = false;
     const onPointerDown = (event: Event) => {
-      if (!this.host.nativeElement.contains(event.target as Node)) {
+      const target = event.target as Element;
+      handlePress = !!target.closest?.('.rnf-grid-drag-cell');
+      if (!this.host.nativeElement.contains(target)) {
         this.hadFocus = false;
       }
     };
@@ -566,6 +639,27 @@ export class RnfGrid<T, K> {
     destroyRef.onDestroy(() =>
       doc.removeEventListener('pointerdown', onPointerDown, true),
     );
+    // A handle never selects, focuses or activates. The click after a drag can reach the row; a
+    // click by keyboard has no `detail`.
+    const swallow = (event: Event) => {
+      if (handlePress && (event as MouseEvent).detail > 0) {
+        event.stopPropagation();
+      }
+    };
+    const host = this.host.nativeElement;
+    host.addEventListener('click', swallow, true);
+    host.addEventListener('dblclick', swallow, true);
+    destroyRef.onDestroy(() => {
+      host.removeEventListener('click', swallow, true);
+      host.removeEventListener('dblclick', swallow, true);
+      this.dragSession?.stop();
+    });
+    effect(() => {
+      const session = this.rowDrag() && this.dragSession;
+      if (session && !this.dragHolds(session.rows)) {
+        untracked(session.stop);
+      }
+    });
     effect(() => {
       const sort = this.sort();
       const list = this.list();
@@ -793,6 +887,107 @@ export class RnfGrid<T, K> {
     this.setWidth(id, width + delta);
   }
 
+  protected onDragDown(event: PointerEvent, from: number): void {
+    if (event.button !== 0 || !this.draggable() || this.dragSession) return;
+    event.preventDefault();
+    // Captured on the viewport: the virtual list recycles the handle, which would lose the drop.
+    const viewport: HTMLElement = this.viewport().elementRef.nativeElement;
+    const doc = viewport.ownerDocument;
+    const { pointerId, clientX: startX, clientY: startY } = event;
+    viewport.setPointerCapture(pointerId);
+    const rows = this.list().rows();
+    const listeners = new AbortController();
+    let y = startY;
+    let moved = false;
+    let last: number | undefined;
+    let frame = 0;
+    const targetAt = (clientY: number): number => {
+      const height = this.rowHeight();
+      const { top } = viewport.getBoundingClientRect();
+      // The header is one row high.
+      const offset = clientY - top + viewport.scrollTop - height;
+      const index = Math.floor(offset / height);
+      return Math.max(0, Math.min(this.list().rows().length - 1, index));
+    };
+    const retarget = () => {
+      const to = targetAt(y);
+      if (to !== this.rowDrag()?.to) this.rowDrag.set({ from, to });
+    };
+    const tick = (now: number) => {
+      const elapsed = Math.min(now - (last ?? now), MAX_FRAME);
+      last = now;
+      if (moved) {
+        const height = this.rowHeight();
+        const { top, bottom } = viewport.getBoundingClientRect();
+        // Within one row of the header's bottom or of the viewport's bottom edge.
+        if (y < top + 2 * height) viewport.scrollTop -= EDGE_SPEED * elapsed;
+        else if (y > bottom - height) {
+          viewport.scrollTop += EDGE_SPEED * elapsed;
+        }
+      }
+      retarget();
+      frame = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      listeners.abort();
+      if (viewport.hasPointerCapture?.(pointerId)) {
+        viewport.releasePointerCapture(pointerId);
+      }
+      this.dragSession = null;
+      this.rowDrag.set(null);
+    };
+    // A second finger does not steer the drag.
+    const on = (type: string, handle: (event: PointerEvent) => void) =>
+      viewport.addEventListener(
+        type,
+        (e) => {
+          if ((e as PointerEvent).pointerId === pointerId) {
+            handle(e as PointerEvent);
+          }
+        },
+        { signal: listeners.signal },
+      );
+    on('pointermove', (e) => {
+      y = e.clientY;
+      moved ||= Math.hypot(e.clientX - startX, y - startY) >= DRAG_SLOP;
+      retarget();
+    });
+    on('pointerup', (e) => {
+      const to = targetAt(e.clientY);
+      const holds = this.dragHolds(rows);
+      stop();
+      if (holds && to !== from) this.emitMove(from, to);
+    });
+    on('pointercancel', stop);
+    on('lostpointercapture', stop);
+    doc.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape') return;
+        // A modal around the grid stays open.
+        e.preventDefault();
+        e.stopPropagation();
+        stop();
+      },
+      { capture: true, signal: listeners.signal },
+    );
+    this.dragSession = { rows, stop };
+    this.rowDrag.set({ from, to: from });
+    frame = requestAnimationFrame(tick);
+  }
+
+  /**
+   * Whether the indexes of a drag still name the same rows: every row loaded at the press is the
+   * same object at the same index. An appended page changes nothing, and a reload cancels when
+   * its rows arrive; one that brings the same objects in the same places leaves the drag on.
+   */
+  private dragHolds(pressed: readonly T[]): boolean {
+    if (!this.reorderable() || !this.draggable()) return false;
+    const rows = this.list().rows();
+    return pressed.every((row, i) => rows[i] === row);
+  }
+
   protected onHeaderCheck(): void {
     const selection = this.selection();
     if (!selection) return;
@@ -879,19 +1074,29 @@ export class RnfGrid<T, K> {
     const to = from + step;
     if (from < 0 || to < 0 || to >= rows.length) return;
     if (list.sort().length > 0 || list.loading()) return;
-    const row = rows[from];
+    this.emitMove(from, to);
+  }
+
+  private emitMove(from: number, to: number): void {
+    const list = this.list();
+    const row = list.rows()[from];
     const id = list.rowId(row);
+    // A drop must not take the focus from an input outside the grid.
+    const host = this.host.nativeElement;
+    const focused = host.contains(host.ownerDocument.activeElement);
     this.announcement.set('');
     this.rowMove.emit({ row, from, to });
-    afterNextRender(() => this.settleMove(id, to), { injector: this.injector });
+    afterNextRender(() => this.settleMove(id, to, focused), {
+      injector: this.injector,
+    });
   }
 
   /** A move counts as applied only when the row is at `to` by the first render. */
-  private settleMove(id: K, to: number): void {
+  private settleMove(id: K, to: number, focused: boolean): void {
     const list = this.list();
     const rows = list.rows();
     if (rows[to] === undefined || list.rowId(rows[to]) !== id) return;
-    if (this.focus().index() === to) {
+    if (focused && this.focus().index() === to) {
       // Moving the row's element can drop the DOM focus, or leave it without scrolling.
       this.revealFocused();
       this.host.nativeElement

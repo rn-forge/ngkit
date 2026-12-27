@@ -929,7 +929,7 @@ import {
 | `rnf-grid` | `rowClick` | `'select'` (default); `'activate'`: a plain click emits `rowActivate` and leaves the selection alone; `'focus'`: a click only focuses and marks the row, and a double-click emits `rowActivate` |
 | `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, a plain click on a row with `rowClick="activate"`, or a double-click with `rowClick="focus"` |
 | `rnf-grid` | `rowFocus` | output; `{ row, index }` when the focused row changes, by pointer, key or a reload, and `null` when no row is focused any more; a click with `rowClick="activate"` emits `rowActivate` first |
-| `rnf-grid` | `reorderable` | `false` (default); `true`: Alt+ArrowUp and Alt+ArrowDown ask to move the focused row, unless the list is sorted or loading, and the new position is announced |
+| `rnf-grid` | `reorderable` | `false` (default); `true`: each row starts with a drag handle, and Alt+ArrowUp and Alt+ArrowDown ask to move the focused row; the handles are disabled while the list is sorted, the keys while it is sorted or loading, and the new position is announced |
 | `rnf-grid` | `rowMove` | output; `{ row, from, to }`; the application moves the row at once, for example with the list's `moveRow`, and moves it back if its save fails |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
 | `rnf-grid-column` | `header` | the header text |
@@ -1020,6 +1020,8 @@ changes widths.
 | `--rnf-grid-row-selected-edge` | `transparent`; a 3 px line at the start of a selected row; forced colours always draw it |
 | `--rnf-grid-row-focused` | `var(--rnf-accent)`; the 1 px outline of the focused row with `rowClick="focus"`; `transparent` removes it, except in forced colours |
 | `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode, all of which is the checkbox's target; for coarse pointers set this and `--rnf-grid-row-height` to `44px` |
+| `--rnf-grid-drag-width` | `1.5rem`; the drag handle column of a `reorderable` grid; for coarse pointers set this to `44px` |
+| `--rnf-grid-drop-indicator` | `var(--rnf-accent)`; the line where a dragged row would be dropped |
 | `--rnf-grid-divider` | `var(--rnf-border-strong)`; the resize handle's line at rest |
 | `--rnf-grid-divider-hover` | `var(--rnf-border-strong)`; the same line while the pointer is over the header |
 

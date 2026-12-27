@@ -134,6 +134,56 @@
     margin: 0;
   }
 
+  .rnf-grid-drag-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rnf-text-muted);
+    margin-block-end: -1px;
+  }
+
+  .rnf-grid-row .rnf-grid-drag-cell {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+
+    &[data-disabled] {
+      cursor: default;
+      touch-action: auto;
+      opacity: 0.4;
+
+      @media (forced-colors: active) {
+        color: GrayText;
+        opacity: 1;
+      }
+    }
+  }
+
+  .rnf-grid-rows {
+    position: relative;
+  }
+
+  .rnf-grid-drop {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 2px;
+    background-color: var(--rnf-grid-drop-indicator);
+    pointer-events: none;
+
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
+  }
+
+  .rnf-grid-row-dragged {
+    opacity: 0.5;
+  }
+
+  :host([data-dragging]) .rnf-grid-viewport {
+    cursor: grabbing;
+  }
+
   .rnf-grid-sort {
     all: unset;
     box-sizing: border-box;

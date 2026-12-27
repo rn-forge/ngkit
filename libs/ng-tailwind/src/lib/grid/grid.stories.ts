@@ -598,8 +598,8 @@ class RnfGridReorderDemo {
 type ReorderArgs = { refuse: boolean };
 
 /**
- * Alt+ArrowUp and Alt+ArrowDown move the focused row, and the two buttons make the same move
- * by single clicks. With the `refuse` arg, `rowMove` is not applied.
+ * Drag a row by its handle, or move the focused row with Alt+ArrowUp and Alt+ArrowDown; the two
+ * buttons make the same move by single clicks. With the `refuse` arg, `rowMove` is not applied.
  */
 export const Reorderable: StoryObj<ReorderArgs> = {
   args: { refuse: false },

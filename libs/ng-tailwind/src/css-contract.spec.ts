@@ -68,6 +68,8 @@ describe('css contract: tokens.css (F8.2, S8.2.2)', () => {
     'grid-row-selected-edge',
     'grid-row-focused',
     'grid-check-width',
+    'grid-drag-width',
+    'grid-drop-indicator',
     'grid-divider',
     'grid-divider-hover',
   ];

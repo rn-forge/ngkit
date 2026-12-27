@@ -2409,3 +2409,364 @@ describe('row move (S20.12.1)', () => {
     expect(live(el)).toBe('2/30');
   });
 });
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <rnf-grid
+      [list]="list()"
+      [selection]="selection()"
+      [rowClick]="rowClick()"
+      reorderable
+      (rowActivate)="activated.push($event)"
+      style="height: 300px">
+      <rnf-grid-column id="name" header="Name" />
+    </rnf-grid>
+  `,
+})
+class RowDragHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+  readonly selection = signal<GridSelectionModel<Row, number> | undefined>(
+    undefined,
+  );
+  readonly rowClick = signal<RnfGridRowClick>('select');
+  readonly activated: { row: Row; index: number }[] = [];
+}
+
+describe('row drag (S20.12.3)', () => {
+  beforeAll(() => {
+    // jsdom has no Element.scrollTo, which the CDK viewport calls.
+    HTMLElement.prototype.scrollTo ??= () => undefined;
+  });
+
+  // The events are synthetic, so jsdom has no active pointer to capture.
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'setPointerCapture').mockReturnValue();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function mountDrag(
+    make: () => WindowedList<Row, number> = () => makeList(30, 30),
+    reorderable = true,
+  ) {
+    const { list, selection } = TestBed.runInInjectionContext(() => {
+      const list = make();
+      return { list, selection: createGridSelection(list, { mode: 'multi' }) };
+    });
+    const fixture = TestBed.createComponent(RowMoveHost);
+    const host = fixture.componentInstance;
+    host.list.set(list);
+    host.selection.set(selection);
+    host.reorderable.set(reorderable);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    measure(el);
+    return { fixture, host, el, list, selection };
+  }
+
+  /** jsdom measures nothing; rows and header are 32 px. */
+  const measure = (el: HTMLElement) =>
+    vi
+      .spyOn(viewportOf(el), 'getBoundingClientRect')
+      .mockReturnValue({ top: 0, bottom: 320 } as DOMRect);
+  const viewportOf = (el: HTMLElement) =>
+    el.querySelector<HTMLElement>('.rnf-grid-viewport')!;
+  const handleOf = (el: HTMLElement, index: number) =>
+    bodyRows(el)[index].querySelector<HTMLElement>('.rnf-grid-drag-cell')!;
+  const yOf = (index: number) => 32 + index * 32 + 16;
+  const indicator = (el: HTMLElement) =>
+    el.querySelector<HTMLElement>('.rnf-grid-drop');
+  const live = (el: HTMLElement) =>
+    el.querySelector('.rnf-grid-live')?.textContent?.trim();
+
+  const pointer = (
+    target: Element,
+    type: string,
+    init: MouseEventInit = {},
+    pointerId = 1,
+  ) => {
+    const event = new MouseEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    Object.defineProperty(event, 'pointerId', { value: pointerId });
+    target.dispatchEvent(event);
+    return event;
+  };
+  const press = (el: HTMLElement, index: number, button = 0) =>
+    pointer(handleOf(el, index), 'pointerdown', {
+      button,
+      clientY: yOf(index),
+    });
+  const moveTo = async (
+    fixture: ComponentFixture<unknown>,
+    index: number,
+    pointerId = 1,
+  ) => {
+    const el = fixture.nativeElement as HTMLElement;
+    pointer(viewportOf(el), 'pointermove', { clientY: yOf(index) }, pointerId);
+    await settle(fixture);
+  };
+  const release = async (
+    fixture: ComponentFixture<unknown>,
+    index: number,
+    pointerId = 1,
+  ) => {
+    const el = fixture.nativeElement as HTMLElement;
+    pointer(viewportOf(el), 'pointerup', { clientY: yOf(index) }, pointerId);
+    await settle(fixture);
+  };
+  const drag = async (
+    fixture: ComponentFixture<unknown>,
+    from: number,
+    to: number,
+  ) => {
+    press(fixture.nativeElement as HTMLElement, from);
+    await moveTo(fixture, to);
+    await release(fixture, to);
+  };
+  const escape = (target: Element) => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  it('has no handle by default', async () => {
+    const { el } = await mountDrag(undefined, false);
+    expect(el.querySelector('.rnf-grid-drag-cell')).toBeNull();
+    const grid = el.querySelector<HTMLElement>('rnf-grid')!;
+    expect(grid.style.getPropertyValue('--rnf-grid-columns')).not.toContain(
+      '--rnf-grid-drag-width',
+    );
+  });
+
+  it('each row starts with a handle hidden from assistive technology', async () => {
+    const { fixture, host, el } = await mountDrag(undefined, false);
+    const texts = await (await harnessOf(fixture)).getCellTexts();
+    host.reorderable.set(true);
+    await settle(fixture);
+    const rows = [el.querySelector('.rnf-grid-header')!, ...bodyRows(el)];
+    expect(rows.length).toBeGreaterThan(3);
+    for (const row of rows) {
+      const first = row.firstElementChild!;
+      expect(first.classList.contains('rnf-grid-drag-cell')).toBe(true);
+      expect(first.getAttribute('aria-hidden')).toBe('true');
+      expect(first.hasAttribute('tabindex')).toBe(false);
+      expect(first.hasAttribute('role')).toBe(false);
+      expect(
+        first.nextElementSibling?.classList.contains('rnf-grid-check-cell'),
+      ).toBe(true);
+    }
+    const grid = fixture.debugElement.query(
+      (d) => d.componentInstance instanceof RnfGrid,
+    ).componentInstance as RnfGrid<Row, number>;
+    expect(grid.columnDefaults().map((c) => c.id)).toEqual(['id', 'action']);
+    expect(await (await harnessOf(fixture)).getCellTexts()).toEqual(texts);
+  });
+
+  it('dropping emits rowMove once', async () => {
+    const { fixture, host, el } = await mountDrag();
+    host.apply = false;
+    press(el, 2);
+    await moveTo(fixture, 5);
+    expect(indicator(el)?.style.top).toBe('190px');
+    expect(bodyRows(el)[2].classList).toContain('rnf-grid-row-dragged');
+    host.apply = true;
+    await release(fixture, 5);
+    expect(host.moves).toEqual([{ from: 2, to: 5 }]);
+    expect(indicator(el)).toBeNull();
+    expect(live(el)).toBe('Row moved to position 6 of 30');
+    await drag(fixture, 5, 2);
+    expect(host.moves).toEqual([
+      { from: 2, to: 5 },
+      { from: 5, to: 2 },
+    ]);
+    expect(live(el)).toBe('Row moved to position 3 of 30');
+  });
+
+  it('dropping where it started emits nothing', async () => {
+    const { fixture, host, el } = await mountDrag();
+    press(el, 2);
+    await moveTo(fixture, 4);
+    await moveTo(fixture, 2);
+    expect(indicator(el)).toBeNull();
+    await release(fixture, 2);
+    expect(host.moves).toEqual([]);
+  });
+
+  it('Escape and pointercancel emit nothing', async () => {
+    const { fixture, host, el } = await mountDrag();
+    const onBody = vi.fn();
+    document.body.addEventListener('keydown', onBody);
+    press(el, 2);
+    await moveTo(fixture, 5);
+    const event = escape(bodyRows(el)[2]);
+    await settle(fixture);
+    document.body.removeEventListener('keydown', onBody);
+    expect(event.defaultPrevented).toBe(true);
+    expect(onBody).not.toHaveBeenCalled();
+    expect(indicator(el)).toBeNull();
+    await release(fixture, 5);
+    press(el, 2);
+    await moveTo(fixture, 5);
+    pointer(viewportOf(el), 'pointercancel');
+    await settle(fixture);
+    expect(indicator(el)).toBeNull();
+    await release(fixture, 5);
+    expect(host.moves).toEqual([]);
+  });
+
+  it('ignores another pointer and another button', async () => {
+    const { fixture, host, el } = await mountDrag();
+    press(el, 2, 2);
+    await moveTo(fixture, 5);
+    expect(indicator(el)).toBeNull();
+    await release(fixture, 5);
+    press(el, 2);
+    await moveTo(fixture, 5, 2);
+    expect(indicator(el)).toBeNull();
+    await release(fixture, 5, 2);
+    expect(host.moves).toEqual([]);
+    await moveTo(fixture, 5);
+    expect(indicator(el)).not.toBeNull();
+    await release(fixture, 5);
+    expect(host.moves).toEqual([{ from: 2, to: 5 }]);
+  });
+
+  it('a sort disables the handles', async () => {
+    const { fixture, host, el, list } = await mountDrag();
+    press(el, 2);
+    await moveTo(fixture, 5);
+    expect(indicator(el)).not.toBeNull();
+    list.setSort([{ key: 'id', direction: 'asc' }]);
+    await settle(fixture);
+    expect(indicator(el)).toBeNull();
+    await release(fixture, 5);
+    expect(handleOf(el, 2).getAttribute('data-disabled')).toBe('');
+    press(el, 2);
+    await moveTo(fixture, 5);
+    expect(indicator(el)).toBeNull();
+    await release(fixture, 5);
+    expect(host.moves).toEqual([]);
+  });
+
+  it('a further page neither cancels nor blocks a drop', async () => {
+    for (const arrives of [false, true]) {
+      const g = TestBed.runInInjectionContext(() => gatedList(30));
+      const { fixture, host, el, list } = await mountDrag(() => g.list);
+      g.calls[0].next({ items: makeRows(30), nextPageToken: 'more' });
+      await settle(fixture);
+      host.apply = false;
+      press(el, 2);
+      list.loadMore();
+      await settle(fixture);
+      expect(list.loading()).toBe(true);
+      await moveTo(fixture, 5);
+      if (arrives) {
+        g.calls[1].next({ items: [{ id: 30, name: 'name-30', qty: 60 }] });
+        await settle(fixture);
+        expect(list.rows()).toHaveLength(31);
+        expect(indicator(el)).not.toBeNull();
+      }
+      await release(fixture, 5);
+      expect(host.moves).toEqual([{ from: 2, to: 5 }]);
+      fixture.destroy();
+    }
+  });
+
+  it('a reload cancels when its rows arrive', async () => {
+    const g = TestBed.runInInjectionContext(() => gatedList(30));
+    const { fixture, host, el, list } = await mountDrag(() => g.list);
+    g.calls[0].next({ items: makeRows(30) });
+    await settle(fixture);
+    press(el, 2);
+    await moveTo(fixture, 5);
+    list.reload();
+    await settle(fixture);
+    expect(indicator(el)).not.toBeNull();
+    g.calls[1].next({ items: makeRows(30) });
+    await settle(fixture);
+    expect(indicator(el)).toBeNull();
+    await release(fixture, 5);
+    expect(host.moves).toEqual([]);
+  });
+
+  it('a drag neither selects, focuses nor activates', async () => {
+    for (const rowClick of ['select', 'activate', 'focus'] as const) {
+      const { list, selection } = TestBed.runInInjectionContext(() => {
+        const list = makeList(30, 30);
+        return {
+          list,
+          selection: createGridSelection(list, { mode: 'multi' }),
+        };
+      });
+      const fixture = TestBed.createComponent(RowDragHost);
+      const host = fixture.componentInstance;
+      host.list.set(list);
+      host.selection.set(selection);
+      host.rowClick.set(rowClick);
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      measure(el);
+      const before = document.activeElement;
+      await drag(fixture, 2, 5);
+      click(bodyRows(el)[2], { detail: 1 });
+      click(handleOf(el, 2), { detail: 1 });
+      if (rowClick === 'focus') {
+        bodyRows(el)[2].dispatchEvent(
+          new MouseEvent('dblclick', { bubbles: true, detail: 2 }),
+        );
+      }
+      await settle(fixture);
+      expect(selection.count()).toBe(0);
+      expect(document.activeElement).toBe(before);
+      expect(host.activated).toEqual([]);
+
+      const cell = bodyRows(el)[2].querySelector('.rnf-grid-text')!;
+      pointer(cell, 'pointerdown', { button: 0 });
+      click(cell, { detail: 1 });
+      await settle(fixture);
+      expect(document.activeElement).toBe(bodyRows(el)[2]);
+      expect(selection.count()).toBe(rowClick === 'select' ? 1 : 0);
+      expect(host.activated).toHaveLength(rowClick === 'activate' ? 1 : 0);
+
+      selection.clear();
+      await drag(fixture, 2, 5);
+      bodyRows(el)[3].querySelector<HTMLInputElement>('input')!.click();
+      await settle(fixture);
+      expect(selection.count()).toBe(1);
+      fixture.destroy();
+    }
+  });
+
+  it('a drop leaves the focus outside the grid alone', async () => {
+    const { fixture, host, el } = await mountDrag();
+    await (await (await harnessOf(fixture)).getRows())[2].click();
+    await settle(fixture);
+    const input = document.body.appendChild(document.createElement('input'));
+    input.focus();
+    await drag(fixture, 2, 5);
+    expect(host.moves).toEqual([{ from: 2, to: 5 }]);
+    expect(live(el)).toBe('Row moved to position 6 of 30');
+    expect(document.activeElement).toBe(input);
+    input.remove();
+  });
+
+  it('destroying the grid during a drag removes its listeners', async () => {
+    const { fixture, el } = await mountDrag();
+    press(el, 2);
+    await moveTo(fixture, 5);
+    expect(() => fixture.destroy()).not.toThrow();
+    expect(escape(document.body).defaultPrevented).toBe(false);
+  });
+});

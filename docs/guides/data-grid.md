@@ -161,8 +161,14 @@ example with the list's `moveRow`, saves, and moves it back when the save fails.
 The grid announces a move only when the row is at `to` by the first render after
 `rowMove`.
 
-A move must also be possible by single clicks (WCAG 2.2, 2.5.7), and the grid
-cannot place the buttons, so offer two that make the same move.
+Each row of a `reorderable` grid also starts with a handle that drags it to any
+loaded position and emits the same `rowMove` on the drop. Escape cancels the
+drag. Holding the pointer near the upper or lower edge scrolls the grid. A drag
+may be dropped while a further page loads; a reload cancels it.
+
+A move must also be possible by single clicks (WCAG 2.2, 2.5.7), so the buttons
+stay necessary beside the handle. The grid cannot place them, so offer two that
+make the same move.
 
 ```html
 <button type="button" (click)="move(-1)">Move up</button>
@@ -194,8 +200,9 @@ move(step: -1 | 1): void {
 }
 ```
 
-Moving is off while the list is sorted or loading. Turn `reorderable` off while
-the list is filtered, since an index is then not a position in the whole list.
+The keys are off while the list is sorted or loading, and the handles while it
+is sorted. Turn `reorderable` off while the list is filtered, since an index is
+then not a position in the whole list.
 
 ## Column state and the column manager
 
@@ -267,7 +274,7 @@ await columns.toggle('Qty');
 `GridHarness` covers headers, sort, rows, states, selection and retry;
 `ColumnManagerHarness` opens, closes, toggles, moves and resets. A row harness's
 `move('up')` or `move('down')` sends the keys of a row move; click the row
-first.
+first. The harness has no drag; test one in a browser.
 
 ## Performance
 
@@ -277,13 +284,14 @@ positions from it. The grid is held to a frame gate: at most 5% of frames over
 20 ms scrolling 12,000 rows under a 4× CPU throttle. See the
 [performance gate](../specs/epics/E11-E20/E20-data-grid/design.md#performance-gate).
 
-For coarse pointers, give the checkbox cell a 44 px target:
+For coarse pointers, give the checkbox and drag handle cells a 44 px target:
 
 ```css
 @media (pointer: coarse) {
   :root {
     --rnf-grid-row-height: 44px;
     --rnf-grid-check-width: 44px;
+    --rnf-grid-drag-width: 44px;
   }
 }
 ```

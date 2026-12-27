@@ -67,6 +67,8 @@
     --rnf-grid-row-selected-edge: transparent;
     --rnf-grid-row-focused: var(--rnf-accent);
     --rnf-grid-check-width: 2.5rem;
+    --rnf-grid-drag-width: 1.5rem;
+    --rnf-grid-drop-indicator: var(--rnf-accent);
     --rnf-grid-divider: var(--rnf-border-strong);
     --rnf-grid-divider-hover: var(--rnf-border-strong);
   }

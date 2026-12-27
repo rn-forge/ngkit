@@ -64,7 +64,7 @@ the owner approves.
 | [F20.9 — The focused row is visible](../../../specs/epics/E11-E20/E20-data-grid/F20.9-focused-row-style.md) | E20 | Closed |
 | [F20.10 — A selected row can have an edge](../../../specs/epics/E11-E20/E20-data-grid/F20.10-selected-row-edge.md) | E20 | Closed |
 | [F20.11 — A grid can leave out "all matching"](../../../specs/epics/E11-E20/E20-data-grid/F20.11-all-matching-opt-out.md) | E20 | Closed |
-| [F20.12 — Rows can be reordered](../../../specs/epics/E11-E20/E20-data-grid/F20.12-row-reorder.md) | E20 | Active |
+| [F20.12 — Rows can be reordered](../../../specs/epics/E11-E20/E20-data-grid/F20.12-row-reorder.md) | E20 | Closed |
 
 <!-- END derived scope -->
 
@@ -94,11 +94,11 @@ where it docked right (S9.16.1).
 
 ## Progress
 
-Started 2026-12-26 on `feature/release-10`; stories run one at a time. The first
-eight closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8. Eleven more
-closed 2026-12-27, closing F9.15 to F9.18, F10.2, F10.3, F20.9 to F20.11 and the
-epics E9 and E10; S20.12.2 chose pointer handling for row dragging. Dependabot
-#50 is absorbed. S20.12.3 and the release cut remain.
+Started 2026-12-26 on `feature/release-10`; stories ran one at a time. The first
+eight closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8. The other twelve
+closed 2026-12-27, closing F9.15 to F9.18, F10.2, F10.3, F20.9 to F20.12 and the
+epics E9, E10 and E20. Every story in scope is closed and Dependabot #50 is
+absorbed; the release cut remains.
 
 ## Commits
 
