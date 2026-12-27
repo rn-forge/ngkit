@@ -613,6 +613,58 @@ import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
 |  | `typeaheadLabel` | text typeahead matches, when it differs from the content |
 |  | `triggered` (output) | emits when the item is activated |
 
+### Popover
+
+A small panel of the application's own content, anchored to the button that
+opens it, over a page that stays usable: a non-modal `dialog` in a CDK overlay,
+with no backdrop and no focus trap.
+
+```ts
+import { RnfPopover, RnfPopoverTrigger } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<button rnfButton [rnfPopoverTriggerFor]="filters">Filters</button>
+<ng-template #filters let-close="close">
+  <rnf-popover label="Filters">
+    <!-- fields -->
+    <button rnfButton (click)="close()">Apply</button>
+  </rnf-popover>
+</ng-template>
+```
+
+| Class | Input or output | Meaning |
+| -- | -- | -- |
+| `RnfPopoverTrigger` (`button[rnfPopoverTriggerFor]`) | `rnfPopoverTriggerFor` | required; the `<ng-template>` holding one `rnf-popover`; its context is `RnfPopoverContext` (`close`) |
+|  | `opened`, `closed` (outputs) | emit when the popover opens or closes |
+|  | `isOpen`, `open()`, `close()`, `toggle()` | read and drive it from code |
+| `RnfPopover` (`rnf-popover`) | `label` | required; accessible name of the dialog |
+
+Opening focuses the element marked `cdkFocusInitial`, else the first focusable
+element, else the panel.
+
+| Key | Effect |
+| -- | -- |
+| Enter, Space (on the button) | open, or close |
+| Escape | closes the innermost layer only, then returns the focus to the button |
+| Tab from the last control, Shift+Tab from the first | close and focus the button |
+
+It also closes on a second press of the button, on the template's `close`, and
+on a press outside it, which leaves the focus on the pressed control. Destroying
+the trigger, or leaving the route, removes it. A menu opened from inside it can
+be used without closing it. An autocomplete's list scrolls inside the panel.
+
+It opens below the button, or above when there is more room there, stays 8 px
+inside the viewport and scrolls inside itself when its content is taller.
+
+Which to use:
+
+- a **menu** for commands;
+- a **tooltip** for a short text;
+- a **popover** for a few controls over a page that stays usable;
+- a **modal** when the user must finish first or can lose changes: a popover has
+  no unsaved-changes guard.
+
 ### Tabs
 
 Tabs on `@angular/aria`'s tabs. `selected` is the value of the active tab, so an

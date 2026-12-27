@@ -13,7 +13,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DOCUMENT,
   ElementRef,
   inject,
   Injector,
@@ -25,6 +24,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { reconcileColumns, type GridColumnState } from '@rn-forge/ng/data';
 import { RnfButton } from '../button/button.component';
+import {
+  ANCHORED_MARGIN,
+  ANCHORED_POSITIONS,
+  placeAnchored,
+} from '../overlay/anchored-panel';
 import {
   RNF_GRID_CONFIG,
   RNF_GRID_DEFAULT_LABELS,
@@ -185,18 +189,8 @@ export class RnfGridColumnManager {
   }));
 
   protected readonly panelId = `rnf-grid-column-manager-${nextId++}`;
-  // Below the button before above it, each from the start before the end.
-  protected readonly positions = (['bottom', 'top'] as const).flatMap((side) =>
-    (['start', 'end'] as const).map((align) => ({
-      originX: align,
-      originY: side,
-      overlayX: align,
-      overlayY: side === 'bottom' ? ('top' as const) : ('bottom' as const),
-      offsetY: side === 'bottom' ? 4 : -4,
-    })),
-  );
-  // Per side: the CDK doubles a single number on the far edges and drops it on the near ones.
-  protected readonly margin = { top: 0, start: 0, end: 8, bottom: 8 };
+  protected readonly positions = ANCHORED_POSITIONS;
+  protected readonly margin = ANCHORED_MARGIN;
   protected readonly open = signal(false);
   protected readonly announcement = signal('');
   protected focusFirst = false;
@@ -207,7 +201,6 @@ export class RnfGridColumnManager {
   });
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly overlay = viewChild(CdkConnectedOverlay);
-  private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
 
   private readonly defaults = computed(() => this.grid().columnDefaults());
@@ -276,26 +269,11 @@ export class RnfGridColumnManager {
     afterNextRender(() => this.place(), { injector: this.injector });
   }
 
-  /** Bounds the panel to the viewport and positions it, filling two gaps the CDK leaves. */
   private place(): void {
     const panel = this.panel()?.nativeElement;
     const overlayRef = this.overlay()?.overlayRef;
     if (!panel || !overlayRef) return;
-    const { clientWidth, clientHeight } = this.document.documentElement;
-    const trigger = this.trigger().nativeElement.getBoundingClientRect();
-    // The room below or above the button, so the panel never has to cover it.
-    const room = Math.max(
-      clientHeight - 8 - (trigger.bottom + 4),
-      trigger.top - 4 - 8,
-    );
-    panel.style.maxInlineSize = `${clientWidth - 16}px`;
-    panel.style.maxBlockSize = `${room}px`;
-    const pane = overlayRef.overlayElement;
-    pane.style.translate = '';
-    overlayRef.updatePosition();
-    // The CDK accepts a left edge from 0; `translate` is apart from the `transform` it writes.
-    const { left } = panel.getBoundingClientRect();
-    if (left < 8) pane.style.translate = `${8 - left}px`;
+    placeAnchored(panel, this.trigger().nativeElement, overlayRef);
   }
 
   protected toggle(): void {

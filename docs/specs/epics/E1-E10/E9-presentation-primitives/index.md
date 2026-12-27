@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-03 |
+| **Closed Date** | 2026-12-27 |
 
 **Source:** former roadmap item T2; elaborated 2026-12-02 into features from the
 [survey](#survey-2026-10-24) and a consumer's request for overlays, feedback,
@@ -36,7 +37,7 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.15 — A field can hide its label](F9.15-hidden-field-label.md) | Closed | release-10 | 1 Closed |
 | [F9.16 — A drawer can open from the start edge](F9.16-start-edge-drawer.md) | Closed | release-10 | 1 Closed |
 | [F9.17 — Segmented control](F9.17-segmented-control.md) | Closed | release-10 | 1 Closed |
-| [F9.18 — Popover](F9.18-popover.md) | New | release-10 | 1 New |
+| [F9.18 — Popover](F9.18-popover.md) | Closed | release-10 | 1 Closed |
 
 <!-- END derived features -->
 

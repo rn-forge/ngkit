@@ -27,6 +27,7 @@ const selectionChipStory = 'components-selectionchip--in-toolbar';
 const fileDropStory = 'components-filedrop--default';
 const themeToggleStory = 'components-themetoggle--default';
 const menuStory = 'components-menu--default';
+const popoverStory = 'components-popover--form';
 const tabsStory = 'components-tabs--default';
 const tooltipStory = 'components-tooltip--default';
 const timeRangeStory = 'components-timerange--default';
@@ -213,6 +214,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await open(page, menuStory);
       await page.getByRole('button', { name: 'Account', exact: true }).click();
       await page.locator('[role="menu"]').waitFor();
+      const { violations } = await new AxeBuilder({ page })
+        .include('.cdk-overlay-container')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the open popover', async ({ page }) => {
+      await open(page, popoverStory);
+      await page.getByRole('button', { name: 'Filters', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Filters' }).waitFor();
       const { violations } = await new AxeBuilder({ page })
         .include('.cdk-overlay-container')
         .withTags(['wcag2a', 'wcag2aa'])

@@ -116,3 +116,8 @@ export {
   type RnfTimeRangeValue,
 } from './lib/time-range/time-range.component';
 export { RnfSlider } from './lib/slider/slider.component';
+export { RnfPopover } from './lib/popover/popover.component';
+export {
+  RnfPopoverTrigger,
+  type RnfPopoverContext,
+} from './lib/popover/popover-trigger.directive';
