@@ -113,6 +113,38 @@ as a button in the details panel, because a double-click is hard to discover and
 unreliable on touch; an application can bind `rowClick` to a signal and use
 `'activate'` on narrow windows and touch.
 
+## A details panel
+
+`rowFocus` reports the focused row when it changes, so a panel beside the grid
+follows clicks and arrow keys. It emits `null` when no row is focused any more.
+When a reload drops the focused row while the grid has the keyboard focus,
+`null` is followed by row 0, which the grid then focuses.
+
+```html
+<rnf-grid
+  [list]="list"
+  rowClick="focus"
+  (rowFocus)="focused.set($event)"
+  (rowActivate)="open($event.row)">
+  <rnf-grid-column id="customer" header="Customer" />
+</rnf-grid>
+<aside>
+  @if (focused()?.row; as row) {
+    <h2>{{ row.customer }}</h2>
+    <button type="button" (click)="open(row)">Open</button>
+  }
+</aside>
+```
+
+```ts
+readonly focused = signal<{ readonly row: Order; readonly index: number } | null>(
+  null,
+);
+```
+
+A held arrow key emits for every row it passes, so debounce any request the
+panel starts.
+
 ## Column state and the column manager
 
 `columnState` is a two-way `GridColumnState[]` (`id`, `visible`, `width`)

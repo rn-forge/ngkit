@@ -416,6 +416,7 @@ export const ResizableColumns: Story = {
         [selection]="selection"
         [rowClick]="rowClick()"
         (rowActivate)="onActivate($event.index)"
+        (rowFocus)="onFocus($event?.index)"
         style="height: 400px">
         <rnf-grid-column id="id" header="ID" align="end" width="80px" />
         <rnf-grid-column id="customer" header="Customer" width="2fr" />
@@ -432,6 +433,9 @@ export const ResizableColumns: Story = {
       <output data-testid="selected" style="display:block"
         >Selected: {{ selection.count() }}</output
       >
+      <output data-testid="focused" style="display:block">{{
+        focused()
+      }}</output>
     </div>
   `,
 })
@@ -449,10 +453,18 @@ class RnfGridRowClickDemo {
   });
   protected readonly activated = signal('Activated: 0');
   private count = 0;
+  protected readonly focused = signal('Focused: none');
+  private focusCount = 0;
 
   protected onActivate(index: number): void {
     this.count += 1;
     this.activated.set(`Activated: ${this.count} (row ${index})`);
+  }
+
+  protected onFocus(index: number | undefined): void {
+    this.focusCount += 1;
+    const row = index === undefined ? 'none' : `row ${index}`;
+    this.focused.set(`Focused: ${row} (${this.focusCount})`);
   }
 }
 

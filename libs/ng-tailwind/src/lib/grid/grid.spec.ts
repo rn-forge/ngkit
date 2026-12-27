@@ -1821,3 +1821,209 @@ describe('row click focus mode (S20.8.3)', () => {
     expect(host.activated).toHaveLength(0);
   });
 });
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <rnf-grid
+      [list]="list()"
+      [selection]="selection()"
+      [rowClick]="rowClick()"
+      (rowFocus)="focused.push($event)"
+      (rowActivate)="activated.push($event)"
+      style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+    </rnf-grid>
+  `,
+})
+class RowFocusHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+  readonly selection = signal<GridSelectionModel<Row, number> | undefined>(
+    undefined,
+  );
+  readonly rowClick = signal<RnfGridRowClick>('select');
+  readonly focused: ({ row: Row; index: number } | null)[] = [];
+  readonly activated: { row: Row; index: number }[] = [];
+}
+
+describe('rowFocus (S20.8.4)', () => {
+  beforeAll(() => {
+    // jsdom has no Element.scrollTo, which the CDK viewport calls.
+    HTMLElement.prototype.scrollTo ??= () => undefined;
+  });
+
+  async function mountRowFocus(
+    make: () => WindowedList<Row, number> = () => makeList(30, 30),
+    rowClick: RnfGridRowClick = 'select',
+  ) {
+    const { list, selection } = TestBed.runInInjectionContext(() => {
+      const list = make();
+      return { list, selection: createGridSelection(list, { mode: 'multi' }) };
+    });
+    const fixture = TestBed.createComponent(RowFocusHost);
+    const host = fixture.componentInstance;
+    host.list.set(list);
+    host.selection.set(selection);
+    host.rowClick.set(rowClick);
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, host, el, selection };
+  }
+
+  const viewportOf = (fixture: ComponentFixture<unknown>) =>
+    fixture.debugElement.query(
+      (d) => d.nativeElement.localName === 'cdk-virtual-scroll-viewport',
+    ).componentInstance as CdkVirtualScrollViewport;
+  const gridEl = (el: HTMLElement) =>
+    el.querySelector('[role=grid]') as HTMLElement;
+  const clickRow = async (
+    fixture: ComponentFixture<unknown>,
+    index: number,
+  ) => {
+    const el = fixture.nativeElement as HTMLElement;
+    click(bodyRows(el)[index].querySelector('.rnf-grid-text') as Element);
+    await settle(fixture);
+  };
+  const entry = (list: WindowedList<Row, number>, index: number) => ({
+    row: list.rows()[index],
+    index,
+  });
+  /** A gated list whose first page, of `count` rows, has arrived. */
+  async function mountGated(count = 3, more = false) {
+    const g = TestBed.runInInjectionContext(() => gatedList());
+    const mounted = await mountRowFocus(() => g.list);
+    g.calls[0].next({
+      items: makeRows(count),
+      nextPageToken: more ? String(count) : undefined,
+    });
+    await settle(mounted.fixture);
+    return { ...mounted, ...g };
+  }
+
+  it('emits nothing before a row is focused', async () => {
+    const { host } = await mountRowFocus();
+    expect(host.focused).toEqual([]);
+  });
+
+  it('emits on a click, once per change', async () => {
+    const { fixture, host } = await mountRowFocus();
+    const list = host.list();
+    await clickRow(fixture, 2);
+    expect(host.focused).toEqual([entry(list, 2)]);
+    await clickRow(fixture, 2);
+    expect(host.focused).toHaveLength(1);
+    await clickRow(fixture, 3);
+    expect(host.focused).toEqual([entry(list, 2), entry(list, 3)]);
+  });
+
+  it('emits for each key that moves the focus', async () => {
+    const { fixture, host, el } = await mountRowFocus();
+    const viewport = viewportOf(fixture);
+    vi.spyOn(viewport, 'getViewportSize').mockReturnValue(160);
+    vi.spyOn(viewport, 'scrollToIndex').mockImplementation((i) =>
+      viewport.setRenderedRange({ start: Math.max(0, i - 5), end: i + 1 }),
+    );
+    gridEl(el).focus();
+    await settle(fixture);
+    for (const key of [
+      'ArrowUp',
+      'ArrowDown',
+      'ArrowUp',
+      'End',
+      'Home',
+      'PageDown',
+      'PageUp',
+    ]) {
+      (document.activeElement as Element).dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      );
+      await settle(fixture);
+    }
+    expect(host.focused.map((f) => f?.index)).toEqual([0, 1, 0, 29, 0, 5, 0]);
+  });
+
+  it('emits when Tab lands in the grid', async () => {
+    const { fixture, host, el } = await mountRowFocus();
+    gridEl(el).focus();
+    await settle(fixture);
+    expect(host.focused).toEqual([entry(host.list(), 0)]);
+  });
+
+  it('does not emit for a further page or a scroll', async () => {
+    const { fixture, host, el, calls, list } = await mountGated(3, true);
+    await clickRow(fixture, 1);
+    expect(host.focused).toHaveLength(1);
+    calls[1].next({ items: makeRows(100).slice(3) });
+    await settle(fixture);
+    expect(list.rows()).toHaveLength(100);
+    expect(host.focused).toHaveLength(1);
+    viewportOf(fixture).setRenderedRange({ start: 50, end: 60 });
+    await settle(fixture);
+    expect(gridEl(el).getAttribute('tabindex')).toBe('0');
+    expect(host.focused).toHaveLength(1);
+  });
+
+  it('emits the new object after a reload', async () => {
+    const { fixture, host, calls, list } = await mountGated();
+    await clickRow(fixture, 1);
+    const before = list.rows()[1];
+    list.reload();
+    await settle(fixture);
+    calls[calls.length - 1].next({ items: makeRows(3) });
+    await settle(fixture);
+    expect(host.focused).toHaveLength(2);
+    expect(host.focused[1]?.row).toBe(list.rows()[1]);
+    expect(host.focused[1]?.row).not.toBe(before);
+    expect(host.focused[1]?.index).toBe(1);
+    list.reload();
+    await settle(fixture);
+    calls[calls.length - 1].next({ items: makeRows(3).reverse() });
+    await settle(fixture);
+    list.reload();
+    await settle(fixture);
+    const [a, b, c] = makeRows(3);
+    calls[calls.length - 1].next({ items: [b, a, c] });
+    await settle(fixture);
+    expect(host.focused.map((f) => f?.index)).toEqual([1, 1, 1, 0]);
+    expect(host.focused[3]?.row).toBe(b);
+  });
+
+  it('emits null when the row is gone', async () => {
+    const { fixture, host, calls, list } = await mountGated();
+    await clickRow(fixture, 1);
+    list.reload();
+    await settle(fixture);
+    calls[calls.length - 1].next({ items: [makeRows(3)[0]] });
+    await settle(fixture);
+    // The grid held DOM focus, so it then takes it back and focuses row 0.
+    expect(host.focused.slice(1)).toEqual([null, entry(list, 0)]);
+
+    const replaced = await mountRowFocus();
+    await clickRow(replaced.fixture, 1);
+    replaced.host.list.set(
+      TestBed.runInInjectionContext(() => makeList(30, 30)),
+    );
+    await settle(replaced.fixture);
+    expect(replaced.host.focused.slice(1)).toEqual([null]);
+  });
+
+  it('emits in every rowClick mode and changes nothing else', async () => {
+    const expected = {
+      select: { activated: 0, selected: 1 },
+      activate: { activated: 1, selected: 0 },
+      focus: { activated: 0, selected: 0 },
+    };
+    for (const rowClick of ['select', 'activate', 'focus'] as const) {
+      const { fixture, host, selection } = await mountRowFocus(
+        () => makeList(30, 30),
+        rowClick,
+      );
+      await clickRow(fixture, 2);
+      expect(host.focused).toEqual([entry(host.list(), 2)]);
+      expect(host.activated).toHaveLength(expected[rowClick].activated);
+      expect(selection.count()).toBe(expected[rowClick].selected);
+    }
+  });
+});

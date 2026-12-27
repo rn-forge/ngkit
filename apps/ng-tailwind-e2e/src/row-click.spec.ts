@@ -138,3 +138,28 @@ test.describe('row click focus', () => {
     await expect(page.getByTestId('activated')).toHaveText('Activated: 0');
   });
 });
+
+test.describe('row click output', () => {
+  test('rowFocus follows clicks and arrows without activating', async ({
+    page,
+  }) => {
+    await open(page, '&args=rowClick:focus');
+    const line = (index: number) =>
+      page
+        .locator(`[role=row][data-row-index="${index}"]`)
+        .getByText(`Customer ${index + 1}`, { exact: true });
+    await line(1).click();
+    await expect(page.getByTestId('focused')).toHaveText('Focused: row 1 (1)');
+    await page.keyboard.press('ArrowDown');
+    // Wait per key: two keys before one change detection emit only once.
+    await expect(page.getByTestId('focused')).toHaveText('Focused: row 2 (2)');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByTestId('focused')).toHaveText('Focused: row 3 (3)');
+    await expect(page.getByTestId('activated')).toHaveText('Activated: 0');
+    await line(3).dblclick();
+    await expect(page.getByTestId('activated')).toHaveText(
+      'Activated: 1 (row 3)',
+    );
+    await expect(page.getByTestId('focused')).toHaveText('Focused: row 3 (3)');
+  });
+});

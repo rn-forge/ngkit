@@ -62,6 +62,10 @@ const CONTROLS = 'button, a, input, select, textarea, label';
 const LOADER = Symbol('rnf-grid-loader');
 type Item<T> = T | typeof LOADER;
 
+type FocusedEntry<T> = { readonly row: T; readonly index: number } | null;
+const sameFocus = <T>(a: FocusedEntry<T>, b: FocusedEntry<T>): boolean =>
+  a?.row === b?.row && a?.index === b?.index;
+
 /** What a plain click on a row does. */
 export type RnfGridRowClick = 'select' | 'activate' | 'focus';
 
@@ -351,6 +355,14 @@ export class RnfGrid<T, K> {
    * double-click on one with `rowClick="focus"`.
    */
   readonly rowActivate = output<{ readonly row: T; readonly index: number }>();
+  /**
+   * The focused row when it changes, by pointer, key or a reload; `null` when no row is
+   * focused any more.
+   */
+  readonly rowFocus = output<{
+    readonly row: T;
+    readonly index: number;
+  } | null>();
 
   /** Whether headers show resize handles; a column's own `resizable` must be on too. */
   readonly resizable = input(true, { transform: booleanAttribute });
@@ -382,6 +394,13 @@ export class RnfGrid<T, K> {
   private readonly range = signal({ start: 0, end: 0 });
   /** The owned row focus, rebuilt when the list changes. */
   protected readonly focus = computed(() => createFocusedRow(this.list()));
+  private readonly focused = computed<FocusedEntry<T>>(
+    () => {
+      const index = this.focus().index();
+      return index < 0 ? null : { row: this.list().rows()[index], index };
+    },
+    { equal: sameFocus },
+  );
   private readonly focusRendered = computed(() => {
     const index = this.focus().index();
     const { start, end } = this.range();
@@ -542,6 +561,13 @@ export class RnfGrid<T, K> {
       ) {
         untracked(() => list.loadMore());
       }
+    });
+    let emitted: FocusedEntry<T> = null;
+    effect(() => {
+      const focused = this.focused();
+      if (sameFocus(focused, emitted)) return;
+      emitted = focused;
+      untracked(() => this.rowFocus.emit(focused));
     });
   }
 
