@@ -26,7 +26,7 @@ it is the largest piece and carries a performance gate.
 | [F20.9 — The focused row is visible](F20.9-focused-row-style.md) | Closed | release-10 | 1 Closed |
 | [F20.10 — A selected row can have an edge](F20.10-selected-row-edge.md) | Closed | release-10 | 1 Closed |
 | [F20.11 — A grid can leave out "all matching"](F20.11-all-matching-opt-out.md) | Closed | release-10 | 1 Closed |
-| [F20.12 — Rows can be reordered](F20.12-row-reorder.md) | Active | release-10 | 2 New · 1 Closed |
+| [F20.12 — Rows can be reordered](F20.12-row-reorder.md) | Active | release-10 | 1 New · 2 Closed |
 
 <!-- END derived features -->
 

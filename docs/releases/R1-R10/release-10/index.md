@@ -78,6 +78,8 @@ the owner approves.
 - F9.16 to F9.18, F10.2, F10.3 and F20.9 to F20.12 are added before the cut
   (owner decision, 2026-12-27). They reopen E10 and E20. S20.12.2 decides how
   rows are dragged and may add or revise an ADR.
+- The grid drags rows with its own pointer handling, not CDK drag-drop (owner
+  decision, 2026-12-27, [ADR-0011](../../../adr/ADR-0011.md)).
 - `WindowedList` in `@rn-forge/ng/data` gains `moveRow(from, to)`, in S20.12.1
   (owner decision, 2026-12-27).
 
@@ -93,11 +95,10 @@ where it docked right (S9.16.1).
 ## Progress
 
 Started 2026-12-26 on `feature/release-10`; stories run one at a time. The first
-eight closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8. Ten more closed
-2026-12-27, closing F9.15 to F9.18, F10.2, F10.3, F20.9 to F20.11 and the epics
-E9 and E10. Of F20.12, S20.12.1 is closed and S20.12.2 has its comparison, which
-waits for the owner's choice; S20.12.3 follows it. The Dependabot pull request
-and the release cut remain.
+eight closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8. Eleven more
+closed 2026-12-27, closing F9.15 to F9.18, F10.2, F10.3, F20.9 to F20.11 and the
+epics E9 and E10; S20.12.2 chose pointer handling for row dragging. Dependabot
+#50 is absorbed. S20.12.3 and the release cut remain.
 
 ## Commits
 
@@ -114,11 +115,13 @@ $ git log --oneline -E --grep '[FS]9\.1[3-8]|[FS]10\.[23]|[FS]20\.([789]|1[0-2])
 - No Dependabot pull request is open against `main`, or each open one is listed
   here as deferred, with its reason.
 
-## Deferred Dependabot pull requests
+## Absorbed Dependabot pull requests
 
-Open against `main`, to be taken by `feature/release-10` before the cut: #50
-(npm group, 25 updates), deferred from Release 9 because its CI fails in
-`test-cloud`.
+`feature/release-10` takes the changes of #50 (npm group, 25 updates, open
+against `main`, deferred from Release 9). It raises only `devDependencies` and
+the lockfile, so every published peer floor is unchanged. Its `test-cloud`
+failure was the column resize specs: jsdom 31.3 implements `setPointerCapture`
+and rejects their synthetic pointer, so the specs now stub it.
 
 ## Shipped
 

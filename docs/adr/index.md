@@ -15,3 +15,4 @@ consequences and the options that were rejected.
 | [ADR-0008: `ng-tailwind` ships prebuilt, scoped CSS on namespaced tokens; Tailwind is an optional bridge](ADR-0008.md) | `@rn-forge/ng-tailwind` | accepted |
 | [ADR-0009: The virtualised grid owns its focus model, with row focus](ADR-0009.md) | `rnf-grid` and the focused row in `ng/data` | accepted |
 | [ADR-0010: The virtualised grid renders as a `role="grid"` div on CSS grid](ADR-0010.md) | `rnf-grid` | accepted |
+| [ADR-0011: The virtualised grid drags rows with its own pointer handling](ADR-0011.md) | row dragging in `rnf-grid` | accepted |
