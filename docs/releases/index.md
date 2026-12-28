@@ -4,8 +4,7 @@ Releases, newest first.
 
 `0.1.0`–`0.1.2` predate this area; their tags and `CHANGELOG.md` are the record.
 
-- [Release 10](R1-R10/release-10/index.md): in progress; F9.13–F9.18, F10.2,
-  F10.3 and F20.7–F20.12, cut as `v0.11.0`.
+- [Release 10](R1-R10/release-10/index.md): shipped as `v0.11.0` (2026-12-27).
 - [Release 9](R1-R10/release-9/index.md): shipped as `v0.10.0` (2026-12-22).
 - [Release 8](R1-R10/release-8/index.md): shipped as `v0.9.0` (2026-12-12).
 - [Release 7](R1-R10/release-7/index.md): shipped as `v0.8.0` (2026-12-09), the

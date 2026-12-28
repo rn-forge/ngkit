@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | in progress |
+| **Status** | shipped |
 | **Start Date** | 2026-12-26 |
+| **Finish Date** | 2026-12-27 |
 
 [Back to releases](../../index.md) · [Releasing](../../../runbooks/releasing.md)
 
@@ -99,7 +100,10 @@ eight closed 2026-12-26, closing F9.13, F9.14, F20.7 and F20.8. The other twelve
 closed 2026-12-27, closing F9.15 to F9.18, F10.2, F10.3, F20.9 to F20.12 and the
 epics E9, E10 and E20. Every story in scope is closed and Dependabot #50 is
 absorbed. The release was cut as `v0.11.0` (`task version -- minor` on
-`feature/release-10`).
+`feature/release-10`). Pull request #52 merged 2026-12-27 as `640171e`, and
+Release 10 shipped as `v0.11.0`: the `main` run (52200576385) passed, including
+`release` and `verify-release`. Dependabot closed #50, and none is open against
+`main`. Nothing remains.
 
 ## Commits
 
@@ -128,3 +132,7 @@ and rejects their synthetic pointer, so the specs now stub it.
 
 | Deliverable | Version | Tag | Commit | Verification |
 | -- | -- | -- | -- | -- |
+| `@rn-forge/ng` | `0.11.0` | `v0.11.0` | `640171e` | `rn-forge-ng-0.11.0.tgz` attached to the published GitHub Release [v0.11.0](https://github.com/rn-forge/ngkit/releases/tag/v0.11.0) (2026-12-28T01:25:39Z); on [npm](https://www.npmjs.com/package/@rn-forge/ng/v/0.11.0) with provenance |
+| `@rn-forge/ng-bootstrap` | `0.11.0` | `v0.11.0` | `640171e` | `rn-forge-ng-bootstrap-0.11.0.tgz` attached to the published GitHub Release [v0.11.0](https://github.com/rn-forge/ngkit/releases/tag/v0.11.0) (2026-12-28T01:25:39Z); on [npm](https://www.npmjs.com/package/@rn-forge/ng-bootstrap/v/0.11.0) with provenance; the tarball declares `@rn-forge/ng` as `^0.11.0` |
+| `@rn-forge/ng-tailwind` | `0.11.0` | `v0.11.0` | `640171e` | `rn-forge-ng-tailwind-0.11.0.tgz` attached to the published GitHub Release [v0.11.0](https://github.com/rn-forge/ngkit/releases/tag/v0.11.0) (2026-12-28T01:25:39Z); on [npm](https://www.npmjs.com/package/@rn-forge/ng-tailwind/v/0.11.0) with provenance; the tarball declares `@rn-forge/ng` as `^0.11.0` |
+| `@rn-forge/ng-plugin` | `0.11.0` | `v0.11.0` | `640171e` | `rn-forge-ng-plugin-0.11.0.tgz` attached to the published GitHub Release [v0.11.0](https://github.com/rn-forge/ngkit/releases/tag/v0.11.0) (2026-12-28T01:25:39Z); on [npm](https://www.npmjs.com/package/@rn-forge/ng-plugin/v/0.11.0) with provenance; `verify-release` passed in `main` run 52200576385 |
