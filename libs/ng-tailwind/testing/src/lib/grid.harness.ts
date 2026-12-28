@@ -3,6 +3,7 @@ import {
   ComponentHarness,
   HarnessPredicate,
   ModifierKeys,
+  TestKey,
 } from '@angular/cdk/testing';
 
 const CHECK = '.rnf-grid-check';
@@ -56,6 +57,49 @@ export class GridRowHarness extends ComponentHarness {
   /** Clicks the row, as a user would, with optional modifier keys. */
   async click(modifiers?: ModifierKeys): Promise<void> {
     await (await this.host()).click(modifiers ?? {});
+  }
+
+  /**
+   * Sends Alt+ArrowUp or Alt+ArrowDown to the row, for a `reorderable` grid. The grid moves
+   * its focused row, so click this row first.
+   */
+  async move(direction: 'up' | 'down'): Promise<void> {
+    const host = await this.host();
+    if ((await host.getAttribute('tabindex')) !== '0') {
+      throw new Error(
+        'GridRowHarness: move needs the focused row; click the row first.',
+      );
+    }
+    const key = direction === 'up' ? TestKey.UP_ARROW : TestKey.DOWN_ARROW;
+    await host.sendKeys({ alt: true }, key);
+  }
+
+  /** Clicks the data cell at `index`; the checkbox cell is not counted. */
+  async clickCell(index = 0, modifiers?: ModifierKeys): Promise<void> {
+    const cell = (await this.locatorForAll(CELL)())[index];
+    if (!cell) {
+      throw new Error(`GridRowHarness: the row has no cell ${index}.`);
+    }
+    await cell.click(modifiers ?? {});
+  }
+
+  /**
+   * Double-clicks the data cell at `index`, for `rowClick="focus"`. The simulated clicks do not
+   * carry the browser's click count, so in `'activate'` it can emit twice where a browser
+   * emits once.
+   */
+  async doubleClickCell(index = 0): Promise<void> {
+    await this.clickCell(index);
+    await this.clickCell(index);
+    // On the row, not the cell: the CDK's test events do not bubble.
+    await (await this.host()).dispatchEvent('dblclick');
+  }
+
+  /** Clicks the row's checkbox cell, beside the checkbox (multi mode). */
+  async clickCheckCell(modifiers?: ModifierKeys): Promise<void> {
+    const cell = await this.locatorForOptional('.rnf-grid-check-cell')();
+    if (!cell) throw new Error('GridRowHarness: the row has no checkbox.');
+    await cell.click(modifiers ?? {});
   }
 
   /** Clicks the row's selection checkbox (multi mode). */

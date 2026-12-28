@@ -71,6 +71,35 @@ class RnfTabsDisabledDemo {
   protected readonly tab = signal('tags');
 }
 
+@Component({
+  selector: 'rnf-tabs-selected-disabled-demo',
+  imports: [RnfTabs, RnfTabList, RnfTab, RnfTabPanel, RnfTabContent],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <rnf-tabs [(selected)]="tab">
+        <div rnfTabList ariaLabel="Editor">
+          <button rnfTab value="tags" [disabled]="off()">Tags</button>
+          <button rnfTab value="notes">Notes</button>
+        </div>
+        <div rnfTabPanel value="tags">
+          <ng-template rnfTabContent>Tags panel</ng-template>
+        </div>
+        <div rnfTabPanel value="notes">
+          <ng-template rnfTabContent>Notes panel</ng-template>
+        </div>
+      </rnf-tabs>
+      <button type="button" (click)="off.set(true)">
+        Disable the selected tab
+      </button>
+    </div>
+  `,
+})
+class RnfTabsSelectedDisabledDemo {
+  protected readonly tab = signal('tags');
+  protected readonly off = signal(false);
+}
+
 const meta: Meta<RnfTabs> = {
   title: 'Components/Tabs',
   component: RnfTabs,
@@ -93,5 +122,13 @@ export const Disabled: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfTabsDisabledDemo] },
     template: '<rnf-tabs-disabled-demo />',
+  }),
+};
+
+/** The selected tab becomes disabled: it stays selected, dimmed. */
+export const SelectedDisabled: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfTabsSelectedDisabledDemo] },
+    template: '<rnf-tabs-selected-disabled-demo />',
   }),
 };

@@ -54,6 +54,7 @@ describe('css contract: tokens.css (F8.2, S8.2.2)', () => {
     'control-sm',
     'control-md',
     'drawer-width',
+    'menu-max-height',
     'duration-fast',
     'duration',
     'ease',
@@ -64,7 +65,13 @@ describe('css contract: tokens.css (F8.2, S8.2.2)', () => {
     'grid-header-bg',
     'grid-row-hover',
     'grid-row-selected',
+    'grid-row-selected-edge',
+    'grid-row-focused',
     'grid-check-width',
+    'grid-drag-width',
+    'grid-drop-indicator',
+    'grid-divider',
+    'grid-divider-hover',
   ];
   const expected = [...colourTokens, ...otherTokens].map(
     (name) => `--rnf-${name}`,

@@ -24,3 +24,23 @@ export const States: Story = {
     `,
   }),
 };
+
+/**
+ * Hidden labels stay the controls' accessible names. The checkbox shows them again while the
+ * fields are on screen.
+ */
+export const HiddenLabel: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfField, RnfControl] },
+    template: `
+      <div style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark;display:flex;flex-direction:column;gap:1rem;max-inline-size:20rem">
+        <label><input type="checkbox" data-testid="toggle" #t checked (change)="(0)" /> Hide the labels</label>
+        <div data-testid="scroller" style="overflow:auto">
+          <rnf-field label="Search" [hideLabel]="t.checked"><input rnfControl placeholder="Search" /></rnf-field>
+        </div>
+        <rnf-field label="Code" hint="As printed on the sleeve" [hideLabel]="t.checked"><input rnfControl /></rnf-field>
+        <rnf-field label="Year" hint="Four digits" error="Year is required" [hideLabel]="t.checked"><input rnfControl /></rnf-field>
+      </div>
+    `,
+  }),
+};

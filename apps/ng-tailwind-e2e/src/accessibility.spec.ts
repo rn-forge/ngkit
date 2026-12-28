@@ -16,7 +16,10 @@ const stateStories = [
   'components-stateblock--tones',
   'components-emptystate--default',
 ];
-const fieldStories = ['components-field--states'];
+const fieldStories = [
+  'components-field--states',
+  'components-field--hidden-label',
+];
 const autocompleteStory = 'components-autocomplete--default';
 const chipsStory = 'components-chipsinput--default';
 const toolbarStory = 'components-toolbar--default';
@@ -24,20 +27,31 @@ const selectionChipStory = 'components-selectionchip--in-toolbar';
 const fileDropStory = 'components-filedrop--default';
 const themeToggleStory = 'components-themetoggle--default';
 const menuStory = 'components-menu--default';
+const popoverStory = 'components-popover--form';
 const tabsStory = 'components-tabs--default';
 const tooltipStory = 'components-tooltip--default';
 const timeRangeStory = 'components-timerange--default';
 const sliderStory = 'components-slider--default';
+const segmentedControlStories = [
+  'components-segmentedcontrol--with-counts',
+  'components-segmentedcontrol--disabled-option',
+  'components-segmentedcontrol--narrow',
+];
 const tabsDisabledStory = 'components-tabs--disabled';
 const gridStories = [
   'components-grid--default',
   'components-grid--single-selection',
+  'components-grid--selected-edge',
   'components-grid--empty',
   'components-grid--loading',
   'components-grid--error',
   'components-grid--page-error',
   'components-grid--column-manager',
+  'components-grid--column-manager-toolbar-end',
   'components-grid--resizable-columns',
+  'components-grid--row-click',
+  'components-grid--row-click-focus',
+  'components-grid--reorderable',
 ];
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];
@@ -183,10 +197,47 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(violations).toEqual([]);
     });
 
+    test('axe reports no violation in the segmented control', async ({
+      page,
+    }) => {
+      for (const id of segmentedControlStories) {
+        await open(page, id);
+        const { violations } = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withTags(['wcag2a', 'wcag2aa'])
+          .analyze();
+        expect(violations, id).toEqual([]);
+      }
+    });
+
     test('axe reports no violation in the open menu', async ({ page }) => {
       await open(page, menuStory);
       await page.getByRole('button', { name: 'Account', exact: true }).click();
       await page.locator('[role="menu"]').waitFor();
+      const { violations } = await new AxeBuilder({ page })
+        .include('.cdk-overlay-container')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the open single-choice menu', async ({
+      page,
+    }) => {
+      await open(page, 'components-menu--single-choice');
+      await page.getByRole('button', { name: 'Missing', exact: true }).click();
+      await page.locator('[role="menu"]').waitFor();
+      const { violations } = await new AxeBuilder({ page })
+        .include('.cdk-overlay-container')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    });
+
+    test('axe reports no violation in the open popover', async ({ page }) => {
+      await open(page, popoverStory);
+      await page.getByRole('button', { name: 'Filters', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Filters' }).waitFor();
       const { violations } = await new AxeBuilder({ page })
         .include('.cdk-overlay-container')
         .withTags(['wcag2a', 'wcag2aa'])

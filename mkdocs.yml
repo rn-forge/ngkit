@@ -119,9 +119,17 @@ nav:
               - F9.10 — Tooltip: specs/epics/E1-E10/E9-presentation-primitives/F9.10-tooltip.md
               - F9.11 — Time range control: specs/epics/E1-E10/E9-presentation-primitives/F9.11-time-range.md
               - F9.12 — Slider: specs/epics/E1-E10/E9-presentation-primitives/F9.12-slider.md
+              - F9.13 — Disabled tabs look disabled: specs/epics/E1-E10/E9-presentation-primitives/F9.13-disabled-tab-style.md
+              - F9.14 — A double-click does not dismiss what it opened: specs/epics/E1-E10/E9-presentation-primitives/F9.14-modal-double-click.md
+              - F9.15 — A field can hide its label: specs/epics/E1-E10/E9-presentation-primitives/F9.15-hidden-field-label.md
+              - F9.16 — A drawer can open from the start edge: specs/epics/E1-E10/E9-presentation-primitives/F9.16-start-edge-drawer.md
+              - F9.17 — Segmented control: specs/epics/E1-E10/E9-presentation-primitives/F9.17-segmented-control.md
+              - F9.18 — Popover: specs/epics/E1-E10/E9-presentation-primitives/F9.18-popover.md
           - E10 — Connected menu:
               - specs/epics/E1-E10/E10-connected-menu/index.md
               - F10.1 — Menu: specs/epics/E1-E10/E10-connected-menu/F10.1-menu.md
+              - F10.2 — A long menu scrolls: specs/epics/E1-E10/E10-connected-menu/F10.2-menu-height.md
+              - F10.3 — Menu items can be a single choice: specs/epics/E1-E10/E10-connected-menu/F10.3-menu-radio-items.md
       - E11–E20:
           - E11 — Workspace generators:
               - specs/epics/E11-E20/E11-workspace-generators/index.md
@@ -181,6 +189,12 @@ nav:
               - F20.4 — Column manager: specs/epics/E11-E20/E20-data-grid/F20.4-column-manager.md
               - F20.5 — Performance gate, harness and docs: specs/epics/E11-E20/E20-data-grid/F20.5-gate-harness-docs.md
               - F20.6 — Column resize and column visibility: specs/epics/E11-E20/E20-data-grid/F20.6-column-resize-and-visibility.md
+              - F20.7 — Column manager stays on screen: specs/epics/E11-E20/E20-data-grid/F20.7-column-manager-placement.md
+              - F20.8 — A row click can open the row: specs/epics/E11-E20/E20-data-grid/F20.8-row-click-activates.md
+              - F20.9 — The focused row is visible: specs/epics/E11-E20/E20-data-grid/F20.9-focused-row-style.md
+              - F20.10 — A selected row can have an edge: specs/epics/E11-E20/E20-data-grid/F20.10-selected-row-edge.md
+              - F20.11 — A grid can leave out "all matching": specs/epics/E11-E20/E20-data-grid/F20.11-all-matching-opt-out.md
+              - F20.12 — Rows can be reordered: specs/epics/E11-E20/E20-data-grid/F20.12-row-reorder.md
               - E20 — Design: specs/epics/E11-E20/E20-data-grid/design.md
       - Ideas:
           - specs/ideas/index.md

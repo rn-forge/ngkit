@@ -67,6 +67,12 @@ export interface WindowedList<T, K> {
   retry(): void;
   setSort(sort: readonly SortState[]): void;
   setFilter(filter: CrudFilter): void;
+  /**
+   * Moves a loaded row to index `to`, as it is after the move, without a request; nothing
+   * happens for an index outside the loaded rows or when both are equal. The next first page
+   * brings the source's order back.
+   */
+  moveRow?(from: number, to: number): void;
 }
 
 /**
@@ -88,7 +94,7 @@ export interface WindowedList<T, K> {
 export function createWindowedList<T, K>(
   source: GridSource<T>,
   options: WindowedListOptions<T, K>,
-): WindowedList<T, K> {
+): WindowedList<T, K> & Required<Pick<WindowedList<T, K>, 'moveRow'>> {
   if (!options.injector) assertInInjectionContext(createWindowedList);
   const injector = options.injector ?? inject(Injector);
   const pageSize = options.pageSize ?? 100;
@@ -173,6 +179,14 @@ export function createWindowedList<T, K>(
     setFilter(value) {
       filter.set(value);
       first();
+    },
+    moveRow(from, to) {
+      const current = rows();
+      const inRows = (i: number) => i >= 0 && i < current.length;
+      if (from === to || !inRows(from) || !inRows(to)) return;
+      const next = [...current];
+      next.splice(to, 0, ...next.splice(from, 1));
+      rows.set(next);
     },
   };
 }

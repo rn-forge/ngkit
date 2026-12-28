@@ -59,12 +59,16 @@ export type GridSelection<K> =
 /** Options for {@link createGridSelection}. */
 export interface GridSelectionOptions {
   readonly mode: SelectionMode;
+  /** Default `true`; `false` when bulk actions take ids only. */
+  readonly allMatching?: boolean;
   readonly injector?: Injector;
 }
 
 /** The selection of a windowed list. */
 export interface GridSelectionModel<T, K> {
   readonly mode: SelectionMode;
+  /** Whether `selectAllMatching` is available; absent means `true`. */
+  readonly allMatching?: boolean;
   /** Writable so a renderer can expose it as a two-way model. */
   readonly state: WritableSignal<GridSelection<K>>;
   readonly anchor: Signal<number | null>;
@@ -84,7 +88,7 @@ export interface GridSelectionModel<T, K> {
 /**
  * Builds the selection model of a windowed list. A filter change clears it, a
  * sort change resets the anchor, and ids that are not loaded stay selected.
- * Indexes address `list.rows()`.
+ * Indexes address `list.rows()`. With `allMatching: false`, `selectAllMatching` does nothing.
  *
  * @example
  * const selection = createGridSelection(list, { mode: 'multi' });
@@ -96,16 +100,28 @@ export function createGridSelection<T, K>(
   list: WindowedList<T, K>,
   options: GridSelectionOptions,
 ): GridSelectionModel<T, K> {
-  const { mode } = options;
+  const { mode, allMatching = true } = options;
   const empty = (): GridSelection<K> => ({ mode: 'ids', ids: [] });
   const state = linkedSignal<CrudFilter, GridSelection<K>>({
     source: list.filter,
     computation: empty,
   });
-  const anchor = linkedSignal<unknown, number | null>({
+  // The anchor follows its row: the stored index counts only while the row is not loaded.
+  const anchored = linkedSignal<
+    unknown,
+    { readonly id: K; readonly index: number } | null
+  >({
     source: () => [list.filter(), list.sort()],
     computation: () => null,
   });
+  const anchor = computed(() => {
+    const held = anchored();
+    if (!held) return null;
+    const at = list.rows().findIndex((r) => list.rowId(r) === held.id);
+    return at < 0 ? held.index : at;
+  });
+  const anchorAt = (index: number) =>
+    anchored.set({ id: list.rowId(list.rows()[index]), index });
 
   const count = computed(() => {
     const s = state();
@@ -128,7 +144,7 @@ export function createGridSelection<T, K>(
     const s = state();
     const only = s.mode === 'ids' && s.ids.length === 1 && s.ids[0] === id;
     setIds(only ? [] : [id]);
-    anchor.set(index);
+    anchorAt(index);
   };
 
   const multi = (
@@ -141,7 +157,7 @@ export function createGridSelection<T, K>(
     const s = state();
     if (!modifiers.toggle && !modifiers.range) {
       setIds([id]);
-      anchor.set(index);
+      anchorAt(index);
       return;
     }
     if (s.mode === 'ids') {
@@ -158,7 +174,8 @@ export function createGridSelection<T, K>(
         .map((r) => list.rowId(r))
         .filter((k) => next.selected.has(k) && !current.has(k));
       setIds([...kept, ...new Set(added)]);
-      anchor.set(next.anchor);
+      // A range keeps its anchor; anything else moves it to the clicked row.
+      if (!modifiers.range || anchor() === null) anchorAt(index);
       return;
     }
     // allMatching: a row is selected unless it is in `except`.
@@ -170,7 +187,7 @@ export function createGridSelection<T, K>(
       for (let i = lo; i <= hi; i++) except.delete(list.rowId(rows[i]));
     } else {
       if (!except.delete(id)) except.add(id);
-      anchor.set(index);
+      anchorAt(index);
     }
     state.set({ ...s, except: [...except] });
   };
@@ -183,8 +200,9 @@ export function createGridSelection<T, K>(
 
   return {
     mode,
+    allMatching,
     state,
-    anchor: anchor.asReadonly(),
+    anchor,
     count,
     isSelected(row) {
       const s = state();
@@ -204,12 +222,12 @@ export function createGridSelection<T, K>(
       setIds(list.rows().map((r) => list.rowId(r)));
     }),
     selectAllMatching: guard(() => {
-      if (mode !== 'multi') return;
+      if (mode !== 'multi' || !allMatching) return;
       state.set({ mode: 'allMatching', filter: list.filter(), except: [] });
     }),
     clear: guard(() => {
       setIds([]);
-      anchor.set(null);
+      anchored.set(null);
     }),
   };
 }

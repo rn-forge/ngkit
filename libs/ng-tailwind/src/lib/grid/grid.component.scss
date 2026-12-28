@@ -35,6 +35,12 @@
     color: var(--rnf-text-muted);
     font-weight: 600;
     border-block-end: 1px solid var(--rnf-border-strong);
+    /* Internal: the colour of the resize handles' line, picked here so their own rules win. */
+    --rnf-grid-divider-current: var(--rnf-grid-divider);
+
+    &:hover {
+      --rnf-grid-divider-current: var(--rnf-grid-divider-hover);
+    }
   }
 
   .rnf-grid-row {
@@ -42,6 +48,21 @@
 
     &:hover {
       background-color: var(--rnf-grid-row-hover);
+    }
+  }
+
+  /* The attribute selector leaves out the loader row. */
+  :host([data-row-click='activate']) .rnf-grid-row[data-row-index] {
+    cursor: pointer;
+  }
+
+  /* An outline, so it shows together with the hover and selected backgrounds. */
+  .rnf-grid-row-focused {
+    outline: 1px solid var(--rnf-grid-row-focused);
+    outline-offset: -1px;
+
+    @media (forced-colors: active) {
+      outline-color: Highlight;
     }
   }
 
@@ -54,6 +75,27 @@
   .rnf-grid-row-selected,
   .rnf-grid-row-selected:hover {
     background-color: var(--rnf-grid-row-selected);
+  }
+
+  .rnf-grid-row-selected {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      /* Over the row's bottom border too, so consecutive lines join. */
+      inset-block: 0 -1px;
+      inset-inline-start: 0;
+      inline-size: 3px;
+      background-color: var(--rnf-grid-row-selected-edge);
+      pointer-events: none;
+
+      @media (forced-colors: active) {
+        background-color: Highlight;
+      }
+    }
   }
 
   .rnf-grid-cell {
@@ -83,11 +125,63 @@
 
   .rnf-grid-check-cell {
     justify-content: center;
+    /* Covers the row's bottom border, so the target is the full row height. */
+    margin-block-end: -1px;
   }
 
   .rnf-grid-check {
     accent-color: var(--rnf-accent);
     margin: 0;
+  }
+
+  .rnf-grid-drag-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rnf-text-muted);
+    margin-block-end: -1px;
+  }
+
+  .rnf-grid-row .rnf-grid-drag-cell {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+
+    &[data-disabled] {
+      cursor: default;
+      touch-action: auto;
+      opacity: 0.4;
+
+      @media (forced-colors: active) {
+        color: GrayText;
+        opacity: 1;
+      }
+    }
+  }
+
+  .rnf-grid-rows {
+    position: relative;
+  }
+
+  .rnf-grid-drop {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 2px;
+    background-color: var(--rnf-grid-drop-indicator);
+    pointer-events: none;
+
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
+  }
+
+  .rnf-grid-row-dragged {
+    opacity: 0.5;
+  }
+
+  :host([data-dragging]) .rnf-grid-viewport {
+    cursor: grabbing;
   }
 
   .rnf-grid-sort {
@@ -163,6 +257,16 @@
     padding: 1rem var(--rnf-grid-cell-padding-x);
   }
 
+  /* Visually hidden, still announced. */
+  .rnf-grid-live {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .rnf-grid-header .rnf-grid-cell {
     position: relative;
   }
@@ -181,7 +285,7 @@
       inset-block: 0;
       inset-inline-end: 0;
       inline-size: 2px;
-      background-color: var(--rnf-border-strong);
+      background-color: var(--rnf-grid-divider-current);
     }
 
     &:hover::after,

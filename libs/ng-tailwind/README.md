@@ -285,10 +285,15 @@ import { RnfControl, RnfField } from '@rn-forge/ng-tailwind';
 
 | Input | Values | Default |
 | -- | -- | -- |
-| `label` | required; the visible text |  |
+| `label` | required; the visible text, or only the accessible name with `hideLabel` |  |
+| `hideLabel` | `boolean` | `false` |
 | `hint` | optional help text | none |
 | `error` | the error text; `null` or empty for none | none |
 | `rnfControl` `id` | optional id for the control | generated |
+
+A hidden label suits a control whose position says what it is, such as a search
+box in a toolbar. A placeholder does not replace `label`: it disappears while
+the user types and is not a reliable name.
 
 ### Autocomplete
 
@@ -533,6 +538,48 @@ import { RnfThemeToggle } from '@rn-forge/ng-tailwind';
 | `systemLabel` | required; text of the system button |  |
 | `modeChange` (output) | emits the mode the user picks; nothing for the pressed button |  |
 
+### SegmentedControl
+
+A single choice among a few visible text options, each with an optional count,
+on native radio buttons.
+
+```ts
+import { RnfSegmentedControl, type RnfSegment } from '@rn-forge/ng-tailwind';
+```
+
+```ts
+readonly state = signal<'all' | 'ready' | 'attention'>('all');
+readonly states = computed(
+  (): readonly RnfSegment<'all' | 'ready' | 'attention'>[] => [
+    { value: 'all', label: 'All', count: '128' },
+    { value: 'ready', label: 'Ready', count: '96' },
+    { value: 'attention', label: 'Needs attention', count: '32' },
+  ],
+);
+```
+
+```html
+<rnf-segmented-control label="State" [options]="states()" [(value)]="state" />
+```
+
+| Input | Values | Default |
+| -- | -- | -- |
+| `label` | required; accessible name of the group, not shown |  |
+| `options` | required; the `RnfSegment` list, shown in order |  |
+| `value` (two-way) | required; the chosen value; none is checked when no option equals it |  |
+
+| `RnfSegment` field | Meaning |
+| -- | -- |
+| `value` | what `value` is set to when the option is chosen |
+| `label` | the text of the option |
+| `count` | optional; shown after the label and part of the accessible name; the application formats it |
+| `disabled` | optional; the option cannot be chosen |
+
+Use it for one choice among two to about five short options that changes what
+one view shows. Use tabs when each option has its own panel, and a menu when
+there are more options or no room. Do not put it in an `rnf-toolbar`, which also
+uses the arrow keys.
+
 ### Menu
 
 A dropdown menu on `@angular/cdk/menu`: a trigger directive on any button, and a
@@ -541,7 +588,13 @@ typeahead, focus return, outside click and positioning are CDK's; the
 application owns the item models and the navigation.
 
 ```ts
-import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
+import {
+  RnfMenu,
+  RnfMenuGroup,
+  RnfMenuItem,
+  RnfMenuItemRadio,
+  RnfMenuTrigger,
+} from '@rn-forge/ng-tailwind';
 ```
 
 ```html
@@ -554,6 +607,23 @@ import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
 </ng-template>
 ```
 
+For a single choice, put `rnfMenuItemRadio` buttons in an `rnf-menu-group`:
+
+```html
+<rnf-menu label="Missing">
+  <rnf-menu-group label="Field">
+    @for (f of fields(); track f.id) {
+      <button type="button" rnfMenuItemRadio [checked]="f.id === field()" (triggered)="field.set(f.id)">
+        {{ f.name }}
+      </button>
+    }
+  </rnf-menu-group>
+</rnf-menu>
+```
+
+The application owns the value, so the mark moves when `checked` does. Space
+chooses and keeps the menu open; Enter and a click close it.
+
 | Class | Input or output | Meaning |
 | -- | -- | -- |
 | `RnfMenuTrigger` (`[rnfMenuTriggerFor]`) | `rnfMenuTriggerFor` | required; the `<ng-template>` holding one `rnf-menu` |
@@ -565,6 +635,67 @@ import { RnfMenu, RnfMenuItem, RnfMenuTrigger } from '@rn-forge/ng-tailwind';
 | `RnfMenuItem` (`button[rnfMenuItem]`, `a[rnfMenuItem]`) | `disabled` | stays focusable, emits nothing, does not navigate |
 |  | `typeaheadLabel` | text typeahead matches, when it differs from the content |
 |  | `triggered` (output) | emits when the item is activated |
+| `RnfMenuGroup` (`rnf-menu-group`) | `label` | required; accessible name of the group, not shown |
+| `RnfMenuItemRadio` (`button[rnfMenuItemRadio]`) | `checked` | whether the item is the current choice |
+|  | `disabled` | stays focusable, emits nothing, leaves the menu open |
+|  | `typeaheadLabel` | text typeahead matches, when it differs from the content |
+|  | `triggered` (output) | emits when the item is chosen |
+
+A menu is at most `--rnf-menu-max-height` (default `24rem`) high and never
+higher than the viewport allows; its items then scroll. Set the token on the
+application's root or on one `rnf-menu`.
+
+### Popover
+
+A small panel of the application's own content, anchored to the button that
+opens it, over a page that stays usable: a non-modal `dialog` in a CDK overlay,
+with no backdrop and no focus trap.
+
+```ts
+import { RnfPopover, RnfPopoverTrigger } from '@rn-forge/ng-tailwind';
+```
+
+```html
+<button rnfButton [rnfPopoverTriggerFor]="filters">Filters</button>
+<ng-template #filters let-close="close">
+  <rnf-popover label="Filters">
+    <!-- fields -->
+    <button rnfButton (click)="close()">Apply</button>
+  </rnf-popover>
+</ng-template>
+```
+
+| Class | Input or output | Meaning |
+| -- | -- | -- |
+| `RnfPopoverTrigger` (`button[rnfPopoverTriggerFor]`) | `rnfPopoverTriggerFor` | required; the `<ng-template>` holding one `rnf-popover`; its context is `RnfPopoverContext` (`close`) |
+|  | `opened`, `closed` (outputs) | emit when the popover opens or closes |
+|  | `isOpen`, `open()`, `close()`, `toggle()` | read and drive it from code |
+| `RnfPopover` (`rnf-popover`) | `label` | required; accessible name of the dialog |
+
+Opening focuses the element marked `cdkFocusInitial`, else the first focusable
+element, else the panel.
+
+| Key | Effect |
+| -- | -- |
+| Enter, Space (on the button) | open, or close |
+| Escape | closes the innermost layer only, then returns the focus to the button |
+| Tab from the last control, Shift+Tab from the first | close and focus the button |
+
+It also closes on a second press of the button, on the template's `close`, and
+on a press outside it, which leaves the focus on the pressed control. Destroying
+the trigger, or leaving the route, removes it. A menu opened from inside it can
+be used without closing it. An autocomplete's list scrolls inside the panel.
+
+It opens below the button, or above when there is more room there, stays 8 px
+inside the viewport and scrolls inside itself when its content is taller.
+
+Which to use:
+
+- a **menu** for commands;
+- a **tooltip** for a short text;
+- a **popover** for a few controls over a page that stays usable;
+- a **modal** when the user must finish first or can lose changes: a popover has
+  no unsaved-changes guard.
 
 ### Tabs
 
@@ -644,7 +775,8 @@ Add `[disabled]` to an `rnfTab` to show a tab that cannot be selected yet. It
 stays focusable (the arrow keys reach it), carries `aria-disabled`, and is never
 selected by a click or key; the fallback rule skips it. A tab that becomes
 disabled while selected stays selected until the application changes `selected`.
-Point `aria-describedby` at a visible or visually hidden reason:
+Its text and underline are dimmed; content that sets its own colour, such as a
+badge, is not. Point `aria-describedby` at a visible or visually hidden reason:
 
 ```html
 <button rnfTab value="checks" [disabled]="!saved()" aria-describedby="checks-why">
@@ -791,10 +923,14 @@ import {
 | `rnf-grid` | `columnState` | two-way; `GridColumnState[]` for order, visibility and width; `undefined` uses the columns' defaults |
 | `rnf-grid` | `sort` | two-way; `SortState[]`; a value set from outside is applied to the list |
 | `rnf-grid` | `sortCycle` | `'tri'` (asc, desc, none; default) or `'bi'` (asc, desc) |
-| `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do |
+| `rnf-grid` | `selection` | a `GridSelectionModel`; its mode (`none`, `single`, `multi`) sets what clicks do with the default `rowClick` |
 | `rnf-grid` | `resizable` | `true`; `false` hides every column's resize handle |
 | `rnf-grid` | `labels` | `Partial<RnfGridLabels>`; overrides `provideRnForgeGridConfig` and the English defaults, key by key |
-| `rnf-grid` | `rowActivate` | output; `{ row, index }` when Enter is pressed on the focused row |
+| `rnf-grid` | `rowClick` | `'select'` (default); `'activate'`: a plain click emits `rowActivate` and leaves the selection alone; `'focus'`: a click only focuses and marks the row, and a double-click emits `rowActivate` |
+| `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, a plain click on a row with `rowClick="activate"`, or a double-click with `rowClick="focus"` |
+| `rnf-grid` | `rowFocus` | output; `{ row, index }` when the focused row changes, by pointer, key or a reload, and `null` when no row is focused any more; a click with `rowClick="activate"` emits `rowActivate` first |
+| `rnf-grid` | `reorderable` | `false` (default); `true`: each row starts with a drag handle, and Alt+ArrowUp and Alt+ArrowDown ask to move the focused row; the handles are disabled while the list is sorted, the keys while it is sorted or loading, and the new position is announced |
+| `rnf-grid` | `rowMove` | output; `{ row, from, to }`; the application moves the row at once, for example with the list's `moveRow`, and moves it back if its save fails |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
 | `rnf-grid-column` | `header` | the header text |
 | `rnf-grid-column` | `align` | `'start'`, `'end'` or `'center'` |
@@ -816,24 +952,26 @@ An `ng-template[rnfGridCell]` in a column receives the row (`let-row`) and
 `index`; bind the grid's list to it (`[rnfGridCell]="list"`) so `row` is typed.
 An `ng-template[rnfGridHeader]` receives the header text and `id`.
 
-Sortable header buttons are tab stops, the keyboard path to sorting. A row click
-selects the row (⌘ or Ctrl toggles, Shift selects the range; `single` mode
-replaces); a click on a button, link or input inside a cell does not select. In
-`multi` mode the grid adds a checkbox column (outside `columnState`) with a
-select-all-loaded header checkbox, ⌘A or Ctrl+A selects the loaded rows, and a
-banner offers "Select all N matching" while more rows exist, then "Clear
-selection".
+Sortable header buttons are tab stops, the keyboard path to sorting. With the
+default `rowClick`, a row click selects the row (⌘ or Ctrl toggles, Shift
+selects the range; `single` mode replaces); a click on a button, link or input
+inside a cell does not select. In `multi` mode the grid adds a checkbox column
+(outside `columnState`) with a select-all-loaded header checkbox, ⌘A or Ctrl+A
+selects the loaded rows, and a banner offers "Select all N matching" while more
+rows exist, then "Clear selection". A click anywhere in the checkbox cell
+toggles the row, and Shift-click selects the range from the last toggled row.
 
 The grid owns row focus with one tab stop after the sort buttons: Tab lands on
 the focused row (row 0 the first time), and controls inside other rows are out
 of the tab order. Arrow Up and Down move one row, Home and End (also with Ctrl)
 go to the first and last loaded row, Page Up and Page Down move a viewport; a
-row outside the rendered window is scrolled in. Enter emits `rowActivate`; Space
-toggles the row in `multi` mode and selects it in `single` mode. Keys typed in
-text fields, the header or the banner are left alone. The grid element sets
-`aria-rowcount` (the total plus the header row, or `-1` while the total is
-unknown and more pages exist) and `aria-multiselectable` in `multi` mode; rows
-set `aria-rowindex` and, with a selection, `aria-selected`.
+row outside the rendered window is scrolled in. Enter (or, with
+`rowClick="activate"`, a plain click) emits `rowActivate`; Space toggles the row
+in `multi` mode and selects it in `single` mode. Keys typed in text fields, the
+header or the banner are left alone. The grid element sets `aria-rowcount` (the
+total plus the header row, or `-1` while the total is unknown and more pages
+exist) and `aria-multiselectable` in `multi` mode; rows set `aria-rowindex` and,
+with a selection, `aria-selected`.
 
 With no rows the header stays and the rest of the grid shows one state: an error
 (danger `rnf-state-block` with Retry), the first load (`rnf-page-skeleton`, and
@@ -849,9 +987,9 @@ English defaults for the application (the provider is optional), and the
 `labels` input overrides them for one grid. The keys are `selectRow`,
 `selectAllLoaded`, `allLoadedSelected(loaded)`, `selectAllMatching(total)`,
 `allMatchingSelected(count)`, `clearSelection`, `empty`, `error`, `retry`,
-`loading`, `loadingMore` and `pageError`, plus the column manager's `columns`,
-`hiddenCount(hidden)`, `moveUp(column)`, `moveDown(column)`,
-`moved(column, position, total)` and `reset`, the header's
+`loading`, `loadingMore`, `pageError` and `rowMoved(position, total)`, plus the
+column manager's `columns`, `hiddenCount(hidden)`, `moveUp(column)`,
+`moveDown(column)`, `moved(column, position, total)` and `reset`, the header's
 `resizeColumn(column)` and `alwaysShown(column)`.
 
 `rnf-grid-column-manager` is a button that opens a non-modal panel listing the
@@ -879,7 +1017,30 @@ changes widths.
 | `--rnf-grid-header-bg` | `var(--rnf-surface-1)` |
 | `--rnf-grid-row-hover` | `var(--rnf-surface-2)` |
 | `--rnf-grid-row-selected` | `var(--rnf-accent-muted)` |
-| `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode |
+| `--rnf-grid-row-selected-edge` | `transparent`; a 3 px line at the start of a selected row; forced colours always draw it |
+| `--rnf-grid-row-focused` | `var(--rnf-accent)`; the 1 px outline of the focused row with `rowClick="focus"`; `transparent` removes it, except in forced colours |
+| `--rnf-grid-check-width` | `2.5rem`; the checkbox column in `multi` mode, all of which is the checkbox's target; for coarse pointers set this and `--rnf-grid-row-height` to `44px` |
+| `--rnf-grid-drag-width` | `1.5rem`; the drag handle column of a `reorderable` grid; for coarse pointers set this to `44px` |
+| `--rnf-grid-drop-indicator` | `var(--rnf-accent)`; the line where a dragged row would be dropped |
+| `--rnf-grid-divider` | `var(--rnf-border-strong)`; the resize handle's line at rest |
+| `--rnf-grid-divider-hover` | `var(--rnf-border-strong)`; the same line while the pointer is over the header |
+
+To show dividers only while the header is hovered:
+
+```css
+rnf-grid {
+  --rnf-grid-divider: transparent;
+}
+```
+
+To mark selected rows with a soft tint and an edge:
+
+```css
+rnf-grid {
+  --rnf-grid-row-selected: color-mix(in srgb, var(--rnf-accent) 8%, transparent);
+  --rnf-grid-row-selected-edge: var(--rnf-accent);
+}
+```
 
 ### Toasts
 
@@ -924,9 +1085,10 @@ pointer is over it or focus is inside it. Running its action closes it.
 ### Modal and drawer
 
 `RnfModals.open()` opens a component in an `@angular/cdk/dialog` dialog, centred
-(`dialog`) or docked right (`drawer`), and returns the CDK `DialogRef`. The
-opened component lays itself out with `<rnf-modal>`, which closes the dialog on
-Escape and on a backdrop click.
+(`dialog`) or docked to one edge (`drawer`), and returns the CDK `DialogRef`.
+The opened component lays itself out with `<rnf-modal>`, which closes the dialog
+on Escape and on a backdrop click. A press within 500 ms of opening is ignored,
+so a double-click does not dismiss what it opened.
 
 ```ts
 import {
@@ -956,12 +1118,18 @@ ref.closed.subscribe((result) => save(result));
 | Option | Values | Default |
 | -- | -- | -- |
 | `size` | `dialog`, `drawer` | `dialog` |
+| `side` | `start`, `end`: the edge a drawer is docked to, in the document's direction; ignored for `dialog` | `end` |
 | `data` | read through the CDK `DIALOG_DATA` token | none |
 | `ariaLabel` | the accessible name when there is no `rnfModalTitle` | none |
 
 `rnfModalTitle` labels the dialog. Set `--rnf-modal-width` (default `32rem`) on
 `rnf-modal` to change the dialog's width; the drawer's width is
-`--rnf-drawer-width`.
+`--rnf-drawer-width`. It can be set on one drawer, up to the full window:
+
+```html
+<rnf-modal style="--rnf-drawer-width: 320px">...</rnf-modal>
+<rnf-modal style="--rnf-drawer-width: 100vw">...</rnf-modal>
+```
 
 A modal with unsaved changes can ask before it closes. Set `dirty` and give the
 copy in `discard` (the options of `RnfConfirm.ask()`); Escape and a backdrop

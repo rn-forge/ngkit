@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -22,7 +23,10 @@ let nextId = 0;
  */
 @Component({
   selector: 'rnf-field',
-  host: { class: 'rnf-field' },
+  host: {
+    class: 'rnf-field',
+    '[class.rnf-field-label-hidden]': 'hideLabel()',
+  },
   providers: [{ provide: RNF_FIELD, useExisting: forwardRef(() => RnfField) }],
   template: `
     <label class="rnf-field-label" [attr.for]="controlId()">{{
@@ -43,6 +47,11 @@ export class RnfField implements RnfFieldContext {
   readonly label = input.required<string>();
   readonly hint = input<string>();
   readonly error = input<string | null>();
+  /**
+   * Hides the label on screen and keeps it as the control's accessible name; a placeholder does
+   * not replace it.
+   */
+  readonly hideLabel = input(false, { transform: booleanAttribute });
 
   readonly baseId = `rnf-field-${nextId++}`;
   protected readonly hintId = `${this.baseId}-hint`;

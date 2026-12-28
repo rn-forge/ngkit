@@ -1,0 +1,24 @@
+@layer rnf {
+  :host {
+    position: relative;
+    padding-inline-start: 1.75rem;
+  }
+
+  /* A drawn check mark: a border in `currentColor` also shows in forced colours. */
+  .rnf-menu-item-mark {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.625rem;
+    inline-size: 0.3rem;
+    block-size: 0.6rem;
+    margin-block: auto;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    visibility: hidden;
+  }
+
+  :host([aria-checked='true']) .rnf-menu-item-mark {
+    visibility: visible;
+  }
+}

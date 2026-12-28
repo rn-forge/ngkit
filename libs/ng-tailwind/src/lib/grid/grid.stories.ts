@@ -1,6 +1,8 @@
+import { Dir } from '@angular/cdk/bidi';
 import { JsonPipe } from '@angular/common';
 import {
   Component,
+  computed,
   inject,
   Injector,
   input,
@@ -24,7 +26,7 @@ import { type RnfTone } from '../tone';
 import { RnfGridColumn } from './grid-column.directive';
 import { RnfGridCell } from './grid-templates.directive';
 import { RnfGridColumnManager } from './grid-column-manager.component';
-import { RnfGrid } from './grid.component';
+import { RnfGrid, type RnfGridRowClick } from './grid.component';
 
 interface Order {
   id: number;
@@ -92,6 +94,8 @@ const orders: Order[] = Array.from({ length: 12_000 }, (_, i) => ({
 })
 class RnfGridDemo implements OnInit {
   readonly mode = input<SelectionMode>('multi');
+  /** Row indexes selected at the start. */
+  readonly selected = input<readonly number[]>([]);
   protected readonly list = createWindowedList(
     fromArray(signal(orders), {
       comparators: { customer: (a, b) => a.id - b.id },
@@ -106,6 +110,7 @@ class RnfGridDemo implements OnInit {
       mode: this.mode(),
       injector: this.injector,
     });
+    for (const index of this.selected()) this.selection.toggle(index);
   }
 }
 
@@ -134,6 +139,19 @@ export const SingleSelection: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridDemo] },
     template: '<rnf-grid-demo mode="single" />',
+  }),
+};
+
+/** A soft tint and a 3 px edge on the selected rows, set with the two row tokens. */
+export const SelectedEdge: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridDemo] },
+    template: `
+      <div
+        style="--rnf-grid-row-selected: color-mix(in srgb, var(--rnf-accent) 8%, transparent); --rnf-grid-row-selected-edge: var(--rnf-accent)">
+        <rnf-grid-demo [selected]="[0, 1, 3]" />
+      </div>
+    `,
   }),
 };
 
@@ -284,6 +302,79 @@ export const ColumnManager: Story = {
 };
 
 @Component({
+  selector: 'rnf-grid-column-manager-toolbar-demo',
+  imports: [Dir, RnfGrid, RnfGridColumn, RnfGridColumnManager],
+  template: `
+    <div
+      [dir]="direction()"
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <div
+        style="display:flex"
+        [style.justify-content]="justify()"
+        [style.margin-top.px]="top()">
+        <rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />
+      </div>
+      <rnf-grid
+        #g
+        [list]="list"
+        [(columnState)]="cols"
+        style="height: 300px; margin-top: 0.5rem">
+        @for (n of numbers(); track n) {
+          <rnf-grid-column [id]="'column-' + n" [header]="'Column ' + n" />
+        }
+      </rnf-grid>
+    </div>
+  `,
+})
+class RnfGridColumnManagerToolbarDemo {
+  readonly count = input(15);
+  readonly justify = input('flex-end');
+  readonly top = input(0);
+  readonly direction = input<'ltr' | 'rtl'>('ltr');
+  protected readonly numbers = computed(() =>
+    Array.from({ length: this.count() }, (_, i) => i + 1),
+  );
+  protected readonly cols = signal<readonly GridColumnState[] | undefined>(
+    undefined,
+  );
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(
+    fromArray(signal(Array.from({ length: 10 }, (_, i) => ({ id: i + 1 })))),
+    { rowId: (r) => r.id, pageSize: 10, injector: this.injector },
+  );
+}
+
+type ToolbarArgs = {
+  count: number;
+  justify: string;
+  top: number;
+  dir: 'ltr' | 'rtl';
+};
+
+/**
+ * A column manager in a toolbar, at its end by default. The args (`count` of columns, the
+ * toolbar's `justify`, the `top` space above it and `dir`) place the button for the e2e tests.
+ */
+export const ColumnManagerToolbarEnd: StoryObj<ToolbarArgs> = {
+  args: { count: 15, justify: 'flex-end', top: 0, dir: 'ltr' },
+  argTypes: {
+    count: { control: 'number' },
+    justify: { control: 'text' },
+    top: { control: 'number' },
+    dir: { control: 'inline-radio', options: ['ltr', 'rtl'] },
+  },
+  render: (args) => ({
+    moduleMetadata: { imports: [RnfGridColumnManagerToolbarDemo] },
+    props: args,
+    template: `<rnf-grid-column-manager-toolbar-demo
+      [count]="count"
+      [justify]="justify"
+      [top]="top"
+      [direction]="dir" />`,
+  }),
+};
+
+@Component({
   selector: 'rnf-grid-resizable-demo',
   imports: [RnfGrid, RnfGridColumn, JsonPipe],
   template: `
@@ -327,6 +418,196 @@ export const ResizableColumns: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridResizableDemo] },
     template: '<rnf-grid-resizable-demo />',
+  }),
+};
+
+@Component({
+  selector: 'rnf-grid-row-click-demo',
+  imports: [RnfGrid, RnfGridColumn, RnfGridCell, RnfButton],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <rnf-grid
+        [list]="list"
+        [selection]="selection"
+        [rowClick]="rowClick()"
+        (rowActivate)="onActivate($event.index)"
+        (rowFocus)="onFocus($event?.index)"
+        style="height: 400px">
+        <rnf-grid-column id="id" header="ID" align="end" width="80px" />
+        <rnf-grid-column id="customer" header="Customer" width="2fr" />
+        <rnf-grid-column id="region" header="Region" width="120px" />
+        <rnf-grid-column id="action" header="Action" width="100px">
+          <ng-template [rnfGridCell]="list">
+            <button rnfButton size="sm" type="button">Open</button>
+          </ng-template>
+        </rnf-grid-column>
+      </rnf-grid>
+      <output data-testid="activated" style="display:block">{{
+        activated()
+      }}</output>
+      <output data-testid="selected" style="display:block"
+        >Selected: {{ selection.count() }}</output
+      >
+      <output data-testid="focused" style="display:block">{{
+        focused()
+      }}</output>
+      <button rnfButton type="button" data-testid="outside">
+        Outside the grid
+      </button>
+    </div>
+  `,
+})
+class RnfGridRowClickDemo {
+  readonly rowClick = input<RnfGridRowClick>('activate');
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(fromArray(signal(orders)), {
+    rowId: (row) => row.id,
+    pageSize: 100,
+    injector: this.injector,
+  });
+  protected readonly selection = createGridSelection(this.list, {
+    mode: 'multi',
+    injector: this.injector,
+  });
+  protected readonly activated = signal('Activated: 0');
+  private count = 0;
+  protected readonly focused = signal('Focused: none');
+  private focusCount = 0;
+
+  protected onActivate(index: number): void {
+    this.count += 1;
+    this.activated.set(`Activated: ${this.count} (row ${index})`);
+  }
+
+  protected onFocus(index: number | undefined): void {
+    this.focusCount += 1;
+    const row = index === undefined ? 'none' : `row ${index}`;
+    this.focused.set(`Focused: ${row} (${this.focusCount})`);
+  }
+}
+
+type RowClickArgs = { rowClick: RnfGridRowClick };
+
+/** `rowClick="activate"`: a plain click emits `rowActivate`; modifier clicks still select. */
+export const RowClick: StoryObj<RowClickArgs> = {
+  args: { rowClick: 'activate' },
+  argTypes: {
+    rowClick: { control: 'select', options: ['select', 'activate', 'focus'] },
+  },
+  render: (args) => ({
+    moduleMetadata: { imports: [RnfGridRowClickDemo] },
+    props: args,
+    template: '<rnf-grid-row-click-demo [rowClick]="rowClick" />',
+  }),
+};
+
+/**
+ * `rowClick="focus"`: a click marks the row, and the mark stays while the focus is in the button
+ * below.
+ */
+export const RowClickFocus: StoryObj<RowClickArgs> = {
+  ...RowClick,
+  args: { rowClick: 'focus' },
+};
+
+@Component({
+  selector: 'rnf-grid-reorder-demo',
+  imports: [RnfGrid, RnfGridColumn, RnfButton],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem">
+        <button
+          rnfButton
+          type="button"
+          [disabled]="!canMove(-1)"
+          (click)="move(-1)">
+          Move up
+        </button>
+        <button
+          rnfButton
+          type="button"
+          [disabled]="!canMove(1)"
+          (click)="move(1)">
+          Move down
+        </button>
+      </div>
+      <rnf-grid
+        [list]="list"
+        [selection]="selection"
+        rowClick="focus"
+        reorderable
+        (rowMove)="onMove($event.from, $event.to)"
+        (rowFocus)="focused.set($event?.index)"
+        style="height: 400px">
+        <rnf-grid-column
+          id="id"
+          header="ID"
+          align="end"
+          width="80px"
+          sortable />
+        <rnf-grid-column id="name" header="Name" />
+      </rnf-grid>
+      <output data-testid="moves" style="display:block"
+        >Moves: {{ moves() }}</output
+      >
+    </div>
+  `,
+})
+class RnfGridReorderDemo {
+  /** Leaves `rowMove` unapplied, as an application that refuses it would. */
+  readonly refuse = input(false);
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(
+    fromArray(
+      signal(
+        Array.from({ length: 200 }, (_, i) => ({
+          id: i + 1,
+          name: `Item ${i + 1}`,
+        })),
+      ),
+    ),
+    { rowId: (r) => r.id, pageSize: 100, injector: this.injector },
+  );
+  protected readonly selection = createGridSelection(this.list, {
+    mode: 'multi',
+    injector: this.injector,
+  });
+  protected readonly focused = signal<number | undefined>(undefined);
+  protected readonly moves = signal(0);
+
+  protected onMove(from: number, to: number): void {
+    this.moves.update((n) => n + 1);
+    if (!this.refuse()) this.list.moveRow(from, to);
+  }
+
+  protected canMove(step: -1 | 1): boolean {
+    const index = this.focused();
+    if (index === undefined || this.list.sort().length > 0) return false;
+    const to = index + step;
+    return to >= 0 && to < this.list.rows().length;
+  }
+
+  protected move(step: -1 | 1): void {
+    const index = this.focused();
+    if (index !== undefined) this.list.moveRow(index, index + step);
+  }
+}
+
+type ReorderArgs = { refuse: boolean };
+
+/**
+ * Drag a row by its handle, or move the focused row with Alt+ArrowUp and Alt+ArrowDown; the two
+ * buttons make the same move by single clicks. With the `refuse` arg, `rowMove` is not applied.
+ */
+export const Reorderable: StoryObj<ReorderArgs> = {
+  args: { refuse: false },
+  argTypes: { refuse: { control: 'boolean' } },
+  render: (args) => ({
+    moduleMetadata: { imports: [RnfGridReorderDemo] },
+    props: args,
+    template: '<rnf-grid-reorder-demo [refuse]="refuse" />',
   }),
 };
 

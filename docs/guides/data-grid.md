@@ -87,18 +87,129 @@ import { createGridSelection } from '@rn-forge/ng/data';
 readonly selection = createGridSelection(this.list, { mode: 'multi' });
 ```
 
-The mode is `none`, `single` or `multi`. A row click selects it (⌘ or Ctrl
-toggles, Shift selects the range). In `multi` mode the grid adds a checkbox
-column; ⌘A or Ctrl+A selects the loaded rows, and a banner then offers "Select
-all N matching", which `selection.selectAllMatching()` also does. That state
-travels as the current filter plus the ids unticked afterwards, not as every id.
-A filter change clears the selection.
+The mode is `none`, `single` or `multi`. With the default `rowClick`, a row
+click selects it (⌘ or Ctrl toggles, Shift selects the range). In `multi` mode
+the grid adds a checkbox column; ⌘A or Ctrl+A selects the loaded rows, and a
+banner then offers "Select all N matching", which
+`selection.selectAllMatching()` also does. That state travels as the current
+filter plus the ids unticked afterwards, not as every id. A filter change clears
+the selection. A click anywhere in the checkbox cell toggles the row, and
+Shift-click selects the range from the last toggled row.
+
+`createGridSelection(list, { mode: 'multi', allMatching: false })` leaves the
+offer out. Use it when the bulk actions take ids only, and then show the
+selected count (`selection.count()`), because the banner no longer does.
+
+`rowClick` sets what the pointer does on a row:
+
+| `rowClick` | A plain click | A double-click |
+| -- | -- | -- |
+| `'select'` (default) | selects the row | nothing more |
+| `'activate'` | emits `rowActivate` | emits once, on its first click |
+| `'focus'` | only focuses and marks the row | emits `rowActivate` |
+
+In all three, ⌘, Ctrl and Shift clicks and the checkbox still select. A click on
+a control in a cell, or one that ends a text selection, does not activate; nor
+does a double-click on a control or in the checkbox cell. `single` mode has no
+checkbox column, so there an activating or focusing grid selects by ⌘-click,
+Ctrl-click or Space only. Beside `'focus'`, offer another way to activate, such
+as a button in the details panel, because a double-click is hard to discover and
+unreliable on touch; an application can bind `rowClick` to a signal and use
+`'activate'` on narrow windows and touch.
+
+## A details panel
+
+`rowFocus` reports the focused row when it changes, so a panel beside the grid
+follows clicks and arrow keys. It emits `null` when no row is focused any more.
+When a reload drops the focused row while the grid has the keyboard focus,
+`null` is followed by row 0, which the grid then focuses.
+
+With `rowClick="focus"` the focused row keeps a 1 px outline while the user
+works in the panel. `--rnf-grid-row-focused` sets its colour, and `transparent`
+removes it, except in forced colours.
+
+```html
+<rnf-grid
+  [list]="list"
+  rowClick="focus"
+  (rowFocus)="focused.set($event)"
+  (rowActivate)="open($event.row)">
+  <rnf-grid-column id="customer" header="Customer" />
+</rnf-grid>
+<aside>
+  @if (focused()?.row; as row) {
+    <h2>{{ row.customer }}</h2>
+    <button type="button" (click)="open(row)">Open</button>
+  }
+</aside>
+```
+
+```ts
+readonly focused = signal<{ readonly row: Order; readonly index: number } | null>(
+  null,
+);
+```
+
+A held arrow key emits for every row it passes, so debounce any request the
+panel starts.
+
+## Reordering rows
+
+With `reorderable`, Alt+ArrowUp and Alt+ArrowDown on the focused row emit
+`rowMove` with `{ row, from, to }`. The application moves the row at once, for
+example with the list's `moveRow`, saves, and moves it back when the save fails.
+The grid announces a move only when the row is at `to` by the first render after
+`rowMove`.
+
+Each row of a `reorderable` grid also starts with a handle that drags it to any
+loaded position and emits the same `rowMove` on the drop. Escape cancels the
+drag. Holding the pointer near the upper or lower edge scrolls the grid. A drag
+may be dropped while a further page loads; a reload cancels it.
+
+A move must also be possible by single clicks (WCAG 2.2, 2.5.7), so the buttons
+stay necessary beside the handle. The grid cannot place them, so offer two that
+make the same move.
+
+```html
+<button type="button" (click)="move(-1)">Move up</button>
+<button type="button" (click)="move(1)">Move down</button>
+<rnf-grid
+  [list]="list"
+  reorderable
+  (rowMove)="apply($event.from, $event.to)"
+  (rowFocus)="focused.set($event)">
+  <rnf-grid-column id="name" header="Name" />
+</rnf-grid>
+```
+
+```ts
+readonly focused = signal<{ readonly index: number } | null>(null);
+
+apply(from: number, to: number): void {
+  this.list.moveRow(from, to);
+  this.api.save(from, to).subscribe({
+    error: () => this.list.moveRow(to, from),
+  });
+}
+
+move(step: -1 | 1): void {
+  const index = this.focused()?.index;
+  if (index === undefined) return;
+  const to = index + step;
+  if (to >= 0 && to < this.list.rows().length) this.apply(index, to);
+}
+```
+
+The keys are off while the list is sorted or loading, and the handles while it
+is sorted. Turn `reorderable` off while the list is filtered, since an index is
+then not a position in the whole list.
 
 ## Column state and the column manager
 
 `columnState` is a two-way `GridColumnState[]` (`id`, `visible`, `width`)
 holding the order, visibility and widths. `rnf-grid-column-manager` opens a
-panel to show, hide and reorder columns; bind one signal to both.
+panel to show, hide and reorder columns; bind one signal to both. Its panel
+stays inside the viewport, and its list scrolls when it is long.
 
 ```html
 <rnf-grid-column-manager [grid]="g" [(columnState)]="cols" />
@@ -133,11 +244,12 @@ providers: [provideRnForgeGridConfig({ labels: { empty: 'No orders' } })];
 The grid has one tab stop after the sort buttons, the focused row. Arrow Up and
 Down move one row, Home and End go to the first and last loaded row, Page Up and
 Page Down move a viewport, Enter emits `rowActivate`, and Space toggles the row
-in `multi` mode. The grid is a `role="grid"` div whose `aria-rowcount` is the
-total plus the header (or `-1` while the total is unknown and more pages exist);
-rows carry `aria-rowindex`, and sortable headers carry `aria-sort`. See
-[ADR-0009](../adr/ADR-0009.md) for the focus model and
-[ADR-0010](../adr/ADR-0010.md) for the rendering.
+in `multi` mode. With `reorderable`, Alt+ArrowUp and Alt+ArrowDown move the
+focused row, and a polite live region announces its new position. The grid is a
+`role="grid"` div whose `aria-rowcount` is the total plus the header (or `-1`
+while the total is unknown and more pages exist); rows carry `aria-rowindex`,
+and sortable headers carry `aria-sort`. See [ADR-0009](../adr/ADR-0009.md) for
+the focus model and [ADR-0010](../adr/ADR-0010.md) for the rendering.
 
 ## Testing
 
@@ -160,7 +272,9 @@ await columns.toggle('Qty');
 ```
 
 `GridHarness` covers headers, sort, rows, states, selection and retry;
-`ColumnManagerHarness` opens, closes, toggles, moves and resets.
+`ColumnManagerHarness` opens, closes, toggles, moves and resets. A row harness's
+`move('up')` or `move('down')` sends the keys of a row move; click the row
+first. The harness has no drag; test one in a browser.
 
 ## Performance
 
@@ -169,6 +283,18 @@ Every row and the header have one fixed height, set with `--rnf-grid-row-height`
 positions from it. The grid is held to a frame gate: at most 5% of frames over
 20 ms scrolling 12,000 rows under a 4× CPU throttle. See the
 [performance gate](../specs/epics/E11-E20/E20-data-grid/design.md#performance-gate).
+
+For coarse pointers, give the checkbox and drag handle cells a 44 px target:
+
+```css
+@media (pointer: coarse) {
+  :root {
+    --rnf-grid-row-height: 44px;
+    --rnf-grid-check-width: 44px;
+    --rnf-grid-drag-width: 44px;
+  }
+}
+```
 
 ## Links
 

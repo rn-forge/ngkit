@@ -39,6 +39,7 @@ export { RnfModalActions, RnfModalTitle } from './lib/modal/modal.directives';
 export {
   RnfModals,
   type RnfModalOptions,
+  type RnfModalSide,
   type RnfModalSize,
 } from './lib/modal/modals.service';
 export {
@@ -73,7 +74,7 @@ export {
   RnfCommandIcon,
   RnfCommandPaletteTrigger,
 } from './lib/command-palette/command-palette.directives';
-export { RnfGrid } from './lib/grid/grid.component';
+export { RnfGrid, type RnfGridRowClick } from './lib/grid/grid.component';
 export { RnfGridColumnManager } from './lib/grid/grid-column-manager.component';
 export {
   RnfGridColumn,
@@ -101,13 +102,26 @@ export {
 } from './lib/file-drop/file-drop.component';
 export { RnfThemeToggle } from './lib/theme-toggle/theme-toggle.component';
 export {
+  RnfSegmentedControl,
+  type RnfSegment,
+} from './lib/segmented-control/segmented-control.component';
+export {
   RnfMenu,
   RnfMenuItem,
   RnfMenuTrigger,
 } from './lib/menu/menu.component';
+export {
+  RnfMenuGroup,
+  RnfMenuItemRadio,
+} from './lib/menu/menu-item-radio.component';
 export { RnfTooltip } from './lib/tooltip/tooltip.directive';
 export {
   RnfTimeRange,
   type RnfTimeRangeValue,
 } from './lib/time-range/time-range.component';
 export { RnfSlider } from './lib/slider/slider.component';
+export { RnfPopover } from './lib/popover/popover.component';
+export {
+  RnfPopoverTrigger,
+  type RnfPopoverContext,
+} from './lib/popover/popover-trigger.directive';

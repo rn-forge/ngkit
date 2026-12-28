@@ -28,12 +28,16 @@ Release 7 shipped as `v0.8.0` (2026-12-09), the first release on npm.
 `v0.9.0` (2026-12-12). [Release 9](../releases/R1-R10/release-9/index.md)
 (F9.9–F9.12, F20.6) reopens E9 with disabled tabs, a tooltip, a time range
 control and a slider, and E20 with column resize and visibility; it shipped as
-`v0.10.0` (2026-12-22). E11's `nx-plugin` and workspace CLI (F11.2, F11.3) are
-retired: kiln owns repository-level setup. E6 is elaborated (2026-10-24) down to
-loading timings in `ng/core`; F6.1's open question was answered 2026-11-18;
-everything else is deferred. E17 (2026-11-02) adopts kiln's `node-lib`
-archetype: F17.1 converts the docs to kiln's work model, F17.2 cuts the CI over;
-it is in Release 3, F17.1 started 2026-11-03, and E17 closed 2026-11-14.
+`v0.10.0` (2026-12-22). [Release 10](../releases/R1-R10/release-10/index.md)
+(F9.13–F9.18, F10.2, F10.3, F20.7–F20.12) is cut as `v0.11.0`: it reopens E10
+and E20, fixes disabled tab styling, modal double-clicks, column manager
+placement and row clicks, and adds row reordering, a segmented control and a
+popover. E11's `nx-plugin` and workspace CLI (F11.2, F11.3) are retired: kiln
+owns repository-level setup. E6 is elaborated (2026-10-24) down to loading
+timings in `ng/core`; F6.1's open question was answered 2026-11-18; everything
+else is deferred. E17 (2026-11-02) adopts kiln's `node-lib` archetype: F17.1
+converts the docs to kiln's work model, F17.2 cuts the CI over; it is in Release
+3, F17.1 started 2026-11-03, and E17 closed 2026-11-14.
 
 The Releases and Backlog sections below are derived from the epic, feature and
 release pages by `task docs:generate`; never edit inside their fence.
@@ -44,6 +48,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
+| [Release 10 — Row activation, column manager placement and disabled tabs](../releases/R1-R10/release-10/index.md) | in progress | 14 Closed |
 | [Release 9 — Disabled states, tooltip, time range, slider and grid columns](../releases/R1-R10/release-9/index.md) | shipped (2026-12-22) | 5 Closed |
 | [Release 8 — One core-peer line per consumer](../releases/R1-R10/release-8/index.md) | shipped (2026-12-12) | 3 Closed |
 | [Release 7 — Colour mode, file drop and menu](../releases/R1-R10/release-7/index.md) | shipped (2026-12-09) | 5 Closed |
