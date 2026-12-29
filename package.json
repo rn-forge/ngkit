@@ -62,7 +62,7 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-playwright": "^2.12.3",
-    "eslint-plugin-storybook": "^10.6.6",
+    "eslint-plugin-storybook": "^11.0.7",
     "jsdom": "^31.3.0",
     "jsonc-eslint-parser": "^3.3.2",
     "ng-packagr": "~22.3.0",
