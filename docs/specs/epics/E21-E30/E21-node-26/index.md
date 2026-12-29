@@ -2,7 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-29 |
 
 [Back to the board](../../../index.md)
 
@@ -10,7 +11,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F21.1 — The tests pass on Node 26](F21.1-tests-pass-on-node-26.md) | New | release-11 | 2 New |
+| [F21.1 — The tests pass on Node 26](F21.1-tests-pass-on-node-26.md) | Active | release-11 | 1 Active · 1 New |
 
 <!-- END derived features -->
 

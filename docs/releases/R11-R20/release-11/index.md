@@ -2,7 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **Status** | planned |
+| **Status** | in progress |
+| **Start Date** | 2026-12-29 |
 
 [Back to releases](../../index.md) · [Releasing](../../../runbooks/releasing.md)
 
@@ -21,7 +22,7 @@ It changes how ngkit is tested, not what the libraries do.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F21.1 — The tests pass on Node 26](../../../specs/epics/E21-E30/E21-node-26/F21.1-tests-pass-on-node-26.md) | E21 | New |
+| [F21.1 — The tests pass on Node 26](../../../specs/epics/E21-E30/E21-node-26/F21.1-tests-pass-on-node-26.md) | E21 | Active |
 
 <!-- END derived scope -->
 
@@ -36,7 +37,8 @@ None.
 
 ## Progress
 
-Planned 2026-12-29 on `feature/release-11`.
+Started 2026-12-29 on `feature/release-11`. S21.1.1 is in progress; S21.1.2
+follows it.
 
 ## Commits
 
