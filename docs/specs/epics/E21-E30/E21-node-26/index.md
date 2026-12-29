@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-29 |
-| **Closed Date** | 2026-12-29 |
 
 [Back to the board](../../../index.md)
 
@@ -13,6 +12,7 @@
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F21.1 — The tests pass on Node 26](F21.1-tests-pass-on-node-26.md) | Closed | release-11 | 2 Closed |
+| [F21.2 — `configure-testing` picks a Vitest that fits the application](F21.2-generator-picks-vitest-version.md) | New | release-11 | 1 New |
 
 <!-- END derived features -->
 
@@ -24,7 +24,9 @@ went back to Node 24.
 The published libraries are not affected: they run in a browser, where
 `localStorage` is the browser's own. The problem is in the tests, and an
 application that tests with the same tools has it too
-([F21.1](F21.1-tests-pass-on-node-26.md#context)).
+([F21.1](F21.1-tests-pass-on-node-26.md#context)). ngkit's own
+`configure-testing` generator still gives applications the old version;
+[F21.2](F21.2-generator-picks-vitest-version.md) corrects that.
 
 `.nvmrc` stays at 24, and so does CI. CI's tests run on an Nx Cloud machine
 image that contains Node 24. [kiln](https://github.com/rn-forge/kiln), the tool
