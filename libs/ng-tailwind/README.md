@@ -331,14 +331,35 @@ search(text: string) {
 | `query` (output) | emits the text the user types |  |
 | `selected` (output) | emits the `value` of an option the user picks |  |
 
+#### Choosing a suggestion
+
+The list opens with nothing highlighted, and the focus stays in the text box.
+`rnf-chips-input` works the same way, except that Enter with nothing highlighted
+adds the typed text as a chip.
+
+| Key or action | What happens |
+| -- | -- |
+| Down or Up | the highlight enters at the first or last suggestion, then moves, wrapping at the ends |
+| Enter | chooses the highlighted suggestion; with none, closes the list and acts as in a plain text box, so it can submit a form |
+| Tab | chooses the highlighted suggestion, if any, and moves to the next field; Shift+Tab chooses nothing |
+| click or tap | chooses the suggestion, highlighted or not |
+| Escape | closes the list and keeps the text |
+| Space | types a space |
+
+Typing removes the highlight, as does a new list without that suggestion.
+
 ### ChipsInput
 
 A multi-value field: the values show as removable chips before a text input that
 commits typed or suggested text as new chips. The input and its suggestions are
-an `rnf-autocomplete`. Enter or the `separator` commits the typed text,
-Backspace on an empty input removes the last chip, and pasted text is split on
-the `separator`. Blank and duplicate values are skipped. Inside an `rnf-field`
-it is labelled like any control.
+an `rnf-autocomplete`. Enter chooses the highlighted suggestion, or with none
+commits the typed text; the `separator` always commits the typed text, Backspace
+on an empty input removes the last chip, and pasted text is split on the
+`separator`. Blank and duplicate values are skipped. Inside an `rnf-field` it is
+labelled like any control.
+
+The other keys are the autocomplete's
+([Choosing a suggestion](#choosing-a-suggestion)).
 
 ```ts
 import { RnfChipsInput } from '@rn-forge/ng-tailwind';

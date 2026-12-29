@@ -465,13 +465,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const input = page.locator('input[role="combobox"]');
       await input.fill('r');
       await page.locator('[role="listbox"]').waitFor();
-      // aria makes the first option active on open, so ArrowDown moves to the second.
+      // Nothing is highlighted on open, so ArrowDown reaches the first option.
       await page.keyboard.press('ArrowDown');
-      const active = page.locator('[role="option"][data-active="true"]');
-      const expected = (await active.textContent())?.trim();
+      await expect(
+        page.locator('[role="option"][data-highlighted="true"]'),
+      ).toHaveCount(1);
       await page.keyboard.press('Enter');
-      expect(expected).toBeTruthy();
-      await expect(input).toHaveValue(/.+/);
+      await expect(input).toHaveValue('rock');
     });
 
     test('every progress bar has an accessible name', async ({ page }) => {

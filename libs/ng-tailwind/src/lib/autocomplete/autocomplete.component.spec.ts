@@ -108,24 +108,23 @@ describe('RnfAutocomplete (F9.3, S9.3.2)', () => {
     expect(host.queries).toEqual(['r', 'ro']);
   });
 
-  // @angular/aria 22.2 makes the first option active as soon as the list renders, so
-  // ArrowDown moves to the second; the brief expected ArrowDown to reach the first.
   it('moves with ArrowDown and picks the active option with Enter', async () => {
     await type('ro');
     await setSuggestions(two);
-    const [first, second] = options();
-    expect(input().getAttribute('aria-activedescendant')).toBe(first.id);
+    const [first] = options();
+    expect(input().hasAttribute('aria-activedescendant')).toBe(false);
     await press('ArrowDown');
-    expect(input().getAttribute('aria-activedescendant')).toBe(second.id);
+    expect(input().getAttribute('aria-activedescendant')).toBe(first.id);
     await press('Enter');
-    expect(host.value).toBe('rap');
+    expect(host.value).toBe('rock');
     expect(input().getAttribute('aria-expanded')).toBe('false');
     expect(host.queries).toEqual(['ro']);
   });
 
-  it('picks the first option with Enter alone', async () => {
+  it('picks the first option with ArrowDown and Enter', async () => {
     await type('ro');
     await setSuggestions(two);
+    await press('ArrowDown');
     await press('Enter');
     expect(host.value).toBe('rock');
     expect(input().getAttribute('aria-expanded')).toBe('false');
@@ -135,6 +134,7 @@ describe('RnfAutocomplete (F9.3, S9.3.2)', () => {
     await type('ro');
     await setSuggestions(two);
     expect(host.picks).toEqual([]);
+    await press('ArrowDown');
     await press('Enter');
     expect(host.picks).toEqual(['rock']);
     expect(host.value).toBe('rock');

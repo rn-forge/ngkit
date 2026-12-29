@@ -39,7 +39,7 @@ finding or an owner request:
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F9.19 — Suggestions are chosen the same way in every autocomplete field](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-suggestion-selection.md) | E9 | New |
+| [F9.19 — Suggestions are chosen the same way in every autocomplete field](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-suggestion-selection.md) | E9 | Active |
 | [F20.13 — An application can set the focused row](../../../specs/epics/E11-E20/E20-data-grid/F20.13-set-focused-row.md) | E20 | New |
 | [F20.14 — A finger can resize a column](../../../specs/epics/E11-E20/E20-data-grid/F20.14-touch-column-resize.md) | E20 | New |
 | [F20.15 — The grid's own messages line up with the header](../../../specs/epics/E11-E20/E20-data-grid/F20.15-state-block-alignment.md) | E20 | New |
@@ -74,7 +74,7 @@ error blocks become wider by the cell padding on each side (S20.15.1).
 
 Started 2026-12-29 on `feature/release-11`. S21.1.1 and S21.1.2 closed
 2026-12-29, closing F21.1. S21.2.1 and S21.2.2 closed the same day, closing
-F21.2 and E21. F9.19 is next.
+F21.2 and E21. S9.19.1 closed the same day; S9.19.2 is next.
 
 ## Commits
 

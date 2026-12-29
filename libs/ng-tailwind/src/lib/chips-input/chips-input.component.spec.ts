@@ -144,14 +144,26 @@ describe('RnfChipsInput (F9.3, S9.3.3)', () => {
     expect(host.values()).toEqual(['r']);
   });
 
-  it('adds exactly one chip, the active option, on Enter with a popup open', async () => {
+  it('adds exactly one chip, the highlighted option, on Enter with a popup open', async () => {
     await type('r');
     host.suggestions.set([{ value: 'Rock' }]);
     fixture.detectChanges();
     await settle();
     expect(input().getAttribute('aria-expanded')).toBe('true');
+    await press('ArrowDown');
     await press('Enter');
     expect(host.values()).toEqual(['Rock']);
     expect(input().value).toBe('');
+  });
+
+  it('adds only the typed text on the separator with a suggestion highlighted', async () => {
+    await type('r');
+    host.suggestions.set([{ value: 'Rock' }]);
+    fixture.detectChanges();
+    await settle();
+    await press('ArrowDown');
+    await press(',');
+    expect(host.values()).toEqual(['r']);
+    expect(input().getAttribute('aria-expanded')).toBe('false');
   });
 });

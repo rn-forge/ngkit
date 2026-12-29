@@ -7,6 +7,7 @@ import {
   model,
   output,
   signal,
+  viewChild,
   Injector,
   afterNextRender,
 } from '@angular/core';
@@ -22,7 +23,8 @@ let nextId = 0;
  * typed or suggested text as new chips. The input and its suggestions are an
  * `rnf-autocomplete`; the application fetches suggestions as it does there. Enter or the
  * `separator` commits the typed text, Backspace on an empty input removes the last chip, and
- * pasted text is split on the `separator`. Place it inside an `rnf-field` to label it.
+ * pasted text is split on the `separator`. Suggestions are chosen as in `rnf-autocomplete`;
+ * Enter with nothing highlighted adds the typed text. Place it inside an `rnf-field` to label it.
  */
 @Component({
   selector: 'rnf-chips-input',
@@ -70,6 +72,7 @@ export class RnfChipsInput {
   readonly query = output<string>();
 
   protected readonly text = signal('');
+  private readonly autocomplete = viewChild.required(RnfAutocomplete);
   private readonly injector = inject(Injector);
   private readonly baseId = `rnf-chips-${nextId++}`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -106,16 +109,15 @@ export class RnfChipsInput {
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key === this.separator()) {
       event.preventDefault();
+      this.autocomplete().close();
       this.commit(this.text());
     } else if (event.key === 'Enter') {
-      // With the popup open on suggestions, aria picks the active option and it arrives
-      // through `selected`; otherwise (no suggestions, or the popup closed) commit the text.
-      const expanded =
-        this.host.nativeElement
-          .querySelector('input')
-          ?.getAttribute('aria-expanded') === 'true';
-      if (!this.suggestions().length || !expanded) {
+      // Enter on a highlighted suggestion is aria's: it arrives through `selected`.
+      const modified =
+        event.ctrlKey || event.altKey || event.metaKey || event.shiftKey;
+      if (modified || this.autocomplete().highlighted() === undefined) {
         event.preventDefault();
+        this.autocomplete().close();
         this.commit(this.text());
       }
     } else if (

@@ -51,8 +51,8 @@
     cursor: pointer;
   }
 
-  /* @angular/aria 22.2 sets data-active="true" on the active option. */
-  .rnf-autocomplete-option[data-active='true'] {
+  /* Not aria's data-active: its first option is active before the user chooses one. */
+  .rnf-autocomplete-option[data-highlighted='true'] {
     background-color: var(--rnf-accent-muted);
   }
 
@@ -67,13 +67,13 @@
       border-color: CanvasText;
     }
 
-    .rnf-autocomplete-option[data-active='true'] {
+    .rnf-autocomplete-option[data-highlighted='true'] {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
     }
 
-    .rnf-autocomplete-option[data-active='true'] .rnf-autocomplete-new {
+    .rnf-autocomplete-option[data-highlighted='true'] .rnf-autocomplete-new {
       color: HighlightText;
     }
   }
