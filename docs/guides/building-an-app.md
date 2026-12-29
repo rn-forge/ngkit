@@ -317,6 +317,13 @@ Utility layer, no UI. Reach for it when you need:
   lifecycle/config logging. Useful when a component isn't picking up config
   you expected.
 
+If your application's own tests run in Vitest with jsdom, Node 25 and later need
+Vitest 5; on Node 24, Vitest 4 works too. With Vitest 4 on Node 26,
+`localStorage` is `undefined` in the tests: `LocalStorageService`'s strict
+methods throw "Browser storage is unavailable", and its `try*` methods report
+that storage is unavailable. The libraries themselves run in a browser and are
+not affected.
+
 ### 5.2 `@rn-forge/ng/auth`
 
 Same-origin session auth. Install `provideRnForgeAuth()` alongside

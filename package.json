@@ -56,7 +56,7 @@
     "@twittwer/compodoc": "^1.13.0",
     "@types/node": "^26.6.12",
     "@typescript-eslint/utils": "^8.76.0",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "22.8.0",
     "autoprefixer": "^10.7.1",
     "eslint": "^10.17.0",
@@ -76,7 +76,7 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
     "verdaccio": "^6.11.1",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.15.0",
   "nx": {
