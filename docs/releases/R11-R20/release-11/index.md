@@ -1,4 +1,4 @@
-# Release 11 — Node 26
+# Release 11 — Node 26, grid focus and touch, and Tab in suggestions
 
 |  |  |
 | -- | -- |
@@ -15,6 +15,19 @@ works on Node 26 when their Angular version accepts it, and so that the
 generator accepts the applications Nx creates by default
 ([F21.2](../../../specs/epics/E21-E30/E21-node-26/F21.2-generator-picks-vitest-version.md)).
 
+It also carries four changes to `@rn-forge/ng-tailwind`, each from a consumer
+finding or an owner request:
+
+- an application can set the grid's focused row
+  ([F20.13](../../../specs/epics/E11-E20/E20-data-grid/F20.13-set-focused-row.md));
+- a finger can resize a grid column
+  ([F20.14](../../../specs/epics/E11-E20/E20-data-grid/F20.14-touch-column-resize.md));
+- the grid's own empty, loading and error blocks line up with its header
+  ([F20.15](../../../specs/epics/E11-E20/E20-data-grid/F20.15-state-block-alignment.md));
+- Tab can accept the highlighted suggestion in the autocomplete and the chips
+  input
+  ([F9.19](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-select-on-tab.md)).
+
 ## Entry criteria
 
 [Release 10](../../R1-R10/release-10/index.md) has shipped as `v0.11.0`
@@ -26,6 +39,10 @@ generator accepts the applications Nx creates by default
 
 | Feature | Epic | State |
 | -- | -- | -- |
+| [F9.19 — Tab can select the highlighted suggestion](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-select-on-tab.md) | E9 | New |
+| [F20.13 — An application can set the focused row](../../../specs/epics/E11-E20/E20-data-grid/F20.13-set-focused-row.md) | E20 | New |
+| [F20.14 — A finger can resize a column](../../../specs/epics/E11-E20/E20-data-grid/F20.14-touch-column-resize.md) | E20 | New |
+| [F20.15 — The grid's own messages line up with the header](../../../specs/epics/E11-E20/E20-data-grid/F20.15-state-block-alignment.md) | E20 | New |
 | [F21.1 — The tests pass on Node 26](../../../specs/epics/E21-E30/E21-node-26/F21.1-tests-pass-on-node-26.md) | E21 | Closed |
 | [F21.2 — `configure-testing` picks a Vitest that fits the application](../../../specs/epics/E21-E30/E21-node-26/F21.2-generator-picks-vitest-version.md) | E21 | New |
 
@@ -40,10 +57,13 @@ generator accepts the applications Nx creates by default
   2026-12-29).
 - S21.2.2 is added to F21.2: the generator also accepts
   `@angular/build:unit-test` (owner decision, 2026-12-29).
+- F9.19 and F20.13 to F20.15 are added (owner decision, 2026-12-29). They reopen
+  E9 and E20. No ADR is added.
 
 ## Breaking changes
 
-None.
+None. The grid's built-in empty, loading and error blocks become wider by the
+cell padding on each side (S20.15.1).
 
 ## Progress
 
@@ -53,12 +73,13 @@ Started 2026-12-29 on `feature/release-11`. S21.1.1 and S21.1.2 closed
 ## Commits
 
 ```console
-$ git log --oneline -E --grep '[FS]21\.[12]'
+$ git log --oneline -E --grep '[FS]21\.[12]|[FS]9\.19|[FS]20\.1[3-5]'
 ```
 
 ## Exit criteria
 
-- F21.1 and F21.2 are Closed and every line of their acceptance holds.
+- F21.1, F21.2, F9.19 and F20.13 to F20.15 are Closed and every line of their
+  acceptance holds.
 - `task validate` passes on `main`, and the release is tagged and published with
   the tarballs of every `publishable` project, per the runbook.
 - No Dependabot pull request is open against `main`, or each open one is listed
