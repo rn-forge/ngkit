@@ -1,4 +1,4 @@
-# Release 11 — Node 26, grid focus and touch, and Tab in suggestions
+# Release 11 — Node 26, grid focus and touch, and choosing suggestions
 
 |  |  |
 | -- | -- |
@@ -24,9 +24,9 @@ finding or an owner request:
   ([F20.14](../../../specs/epics/E11-E20/E20-data-grid/F20.14-touch-column-resize.md));
 - the grid's own empty, loading and error blocks line up with its header
   ([F20.15](../../../specs/epics/E11-E20/E20-data-grid/F20.15-state-block-alignment.md));
-- Tab can accept the highlighted suggestion in the autocomplete and the chips
-  input
-  ([F9.19](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-select-on-tab.md)).
+- the autocomplete and the chips input choose suggestions by the same rules,
+  keep text the user leaves in them, and can require a choice from the list
+  ([F9.19](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-suggestion-selection.md)).
 
 ## Entry criteria
 
@@ -39,7 +39,7 @@ finding or an owner request:
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F9.19 — Tab can select the highlighted suggestion](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-select-on-tab.md) | E9 | New |
+| [F9.19 — Suggestions are chosen the same way in every autocomplete field](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-suggestion-selection.md) | E9 | New |
 | [F20.13 — An application can set the focused row](../../../specs/epics/E11-E20/E20-data-grid/F20.13-set-focused-row.md) | E20 | New |
 | [F20.14 — A finger can resize a column](../../../specs/epics/E11-E20/E20-data-grid/F20.14-touch-column-resize.md) | E20 | New |
 | [F20.15 — The grid's own messages line up with the header](../../../specs/epics/E11-E20/E20-data-grid/F20.15-state-block-alignment.md) | E20 | New |
@@ -59,11 +59,16 @@ finding or an owner request:
   `@angular/build:unit-test` (owner decision, 2026-12-29).
 - F9.19 and F20.13 to F20.15 are added (owner decision, 2026-12-29). They reopen
   E9 and E20. No ADR is added.
+- F9.19 gives both autocomplete fields one behaviour, with `requireSelection`
+  off by default (owner decision, 2026-12-29).
 
 ## Breaking changes
 
-None. The grid's built-in empty, loading and error blocks become wider by the
-cell padding on each side (S20.15.1).
+No API is removed. Three defaults change: `rnf-autocomplete` and
+`rnf-chips-input` no longer highlight the first suggestion, so Enter picks one
+only after an arrow key (S9.19.1); text left in an `rnf-chips-input` becomes a
+chip when the focus leaves it (S9.19.2); the grid's built-in empty, loading and
+error blocks become wider by the cell padding on each side (S20.15.1).
 
 ## Progress
 

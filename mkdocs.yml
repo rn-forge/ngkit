@@ -125,7 +125,7 @@ nav:
               - F9.16 — A drawer can open from the start edge: specs/epics/E1-E10/E9-presentation-primitives/F9.16-start-edge-drawer.md
               - F9.17 — Segmented control: specs/epics/E1-E10/E9-presentation-primitives/F9.17-segmented-control.md
               - F9.18 — Popover: specs/epics/E1-E10/E9-presentation-primitives/F9.18-popover.md
-              - F9.19 — Tab can select the highlighted suggestion: specs/epics/E1-E10/E9-presentation-primitives/F9.19-select-on-tab.md
+              - F9.19 — Suggestions are chosen the same way in every autocomplete field: specs/epics/E1-E10/E9-presentation-primitives/F9.19-suggestion-selection.md
           - E10 — Connected menu:
               - specs/epics/E1-E10/E10-connected-menu/index.md
               - F10.1 — Menu: specs/epics/E1-E10/E10-connected-menu/F10.1-menu.md
