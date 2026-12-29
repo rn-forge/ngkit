@@ -20,7 +20,6 @@ Jump to:
 | [E5 — Session client auth](E1-E10/E5-session-client-auth/index.md) | Active | 1 New · 4 Closed | release-3, release-4 |
 | [E6 — Asynchronous resource](E1-E10/E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
 | [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
-| [E21 — Node 26](E21-E30/E21-node-26/index.md) | Active | 1 Active | release-11 |
 
 ### Deferred
 
@@ -64,6 +63,6 @@ Jump to:
 
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
-| [E21 — Node 26](E21-E30/E21-node-26/index.md) | Active | 1 Active | release-11 |
+| [E21 — Node 26](E21-E30/E21-node-26/index.md) | Closed | 1 Closed | release-11 |
 
 <!-- END derived epics -->

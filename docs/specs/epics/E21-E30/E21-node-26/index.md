@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-29 |
+| **Closed Date** | 2026-12-29 |
 
 [Back to the board](../../../index.md)
 
@@ -11,14 +12,14 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F21.1 — The tests pass on Node 26](F21.1-tests-pass-on-node-26.md) | Active | release-11 | 2 Closed |
+| [F21.1 — The tests pass on Node 26](F21.1-tests-pass-on-node-26.md) | Closed | release-11 | 2 Closed |
 
 <!-- END derived features -->
 
 ngkit can be developed and tested on Node 26 as well as Node 24. Node 26 is the
-current long-term-support release and what a new machine installs. Today 55 of
-ngkit's unit tests fail on it unless a flag is set, so developers go back to
-Node 24.
+current long-term-support release and what a new machine installs. Before this
+epic, 55 of ngkit's unit tests failed on it unless a flag was set, so developers
+went back to Node 24.
 
 The published libraries are not affected: they run in a browser, where
 `localStorage` is the browser's own. The problem is in the tests, and an
