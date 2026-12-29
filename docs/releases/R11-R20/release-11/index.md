@@ -70,13 +70,20 @@ only after an arrow key (S9.19.1); text left in an `rnf-chips-input` becomes a
 chip when the focus leaves it (S9.19.2); the grid's built-in empty, loading and
 error blocks become wider by the cell padding on each side (S20.15.1).
 
+Smaller changes an upgrade can notice: Tab chooses the highlighted suggestion,
+and the option is marked `data-highlighted` instead of `data-active` (S9.19.1);
+suggestions and the column resize handle are larger on a touch device (S9.19.4,
+S20.14.1); a resize drag changes the width by the distance dragged, with no jump
+to the pointer (S20.14.1). `CHANGELOG.md` lists them under Upgrading.
+
 ## Progress
 
 Started 2026-12-29 on `feature/release-11`. S21.1.1 and S21.1.2 closed
 2026-12-29, closing F21.1. S21.2.1 and S21.2.2 closed the same day, closing
 F21.2 and E21, and so did S20.13.1, S20.14.1 and S20.15.1, closing F20.13 to
 F20.15 and E20. S9.19.1 to S9.19.4 closed the same day; F9.19 stays Active until
-the owner has done its Storybook check. The release cut is next.
+the owner has done its Storybook check. Dependabot #54 to #57 are absorbed. The
+release was cut as `v0.12.0` (`task version -- minor` on `feature/release-11`).
 
 ## Commits
 
