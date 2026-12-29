@@ -196,6 +196,10 @@ nav:
               - F20.11 — A grid can leave out "all matching": specs/epics/E11-E20/E20-data-grid/F20.11-all-matching-opt-out.md
               - F20.12 — Rows can be reordered: specs/epics/E11-E20/E20-data-grid/F20.12-row-reorder.md
               - E20 — Design: specs/epics/E11-E20/E20-data-grid/design.md
+      - E21–E30:
+          - E21 — Node 26:
+              - specs/epics/E21-E30/E21-node-26/index.md
+              - F21.1 — The tests pass on Node 26: specs/epics/E21-E30/E21-node-26/F21.1-tests-pass-on-node-26.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

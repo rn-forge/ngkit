@@ -21,6 +21,12 @@ Jump to:
 | [E6 — Asynchronous resource](E1-E10/E6-asynchronous-resource/index.md) | Active | 1 New · 1 Closed | release-5 |
 | [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
 
+### New
+
+| Epic | State | Features | Iterations |
+| -- | -- | -- | -- |
+| [E21 — Node 26](E21-E30/E21-node-26/index.md) | New | 1 New | release-11 |
+
 ### Deferred
 
 | Epic | State | Features | Iterations |
@@ -58,5 +64,11 @@ Jump to:
 | [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
 | [E19 — ngkit simplification](E11-E20/E19-ngkit-simplification/index.md) | Closed | 8 Closed | release-5 |
 | [E20 — Virtual data grid](E11-E20/E20-data-grid/index.md) | Closed | 12 Closed | release-6, release-9, release-10 |
+
+### E21–E30
+
+| Epic | State | Features | Iterations |
+| -- | -- | -- | -- |
+| [E21 — Node 26](E21-E30/E21-node-26/index.md) | New | 1 New | release-11 |
 
 <!-- END derived epics -->
