@@ -29,7 +29,7 @@ it is the largest piece and carries a performance gate.
 | [F20.12 — Rows can be reordered](F20.12-row-reorder.md) | Closed | release-10 | 3 Closed |
 | [F20.13 — An application can set the focused row](F20.13-set-focused-row.md) | New | release-11 | 1 New |
 | [F20.14 — A finger can resize a column](F20.14-touch-column-resize.md) | New | release-11 | 1 New |
-| [F20.15 — The grid's own messages line up with the header](F20.15-state-block-alignment.md) | New | release-11 | 1 New |
+| [F20.15 — The grid's own messages line up with the header](F20.15-state-block-alignment.md) | Closed | release-11 | 1 Closed |
 
 <!-- END derived features -->
 

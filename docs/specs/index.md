@@ -54,7 +54,7 @@ release pages by `task docs:generate`; never edit inside their fence.
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 11 — Node 26, grid focus and touch, and choosing suggestions](../releases/R11-R20/release-11/index.md) | in progress | 1 Active · 3 New · 2 Closed |
+| [Release 11 — Node 26, grid focus and touch, and choosing suggestions](../releases/R11-R20/release-11/index.md) | in progress | 1 Active · 2 New · 3 Closed |
 | [Release 10 — Row activation, column manager placement and disabled tabs](../releases/R1-R10/release-10/index.md) | shipped (2026-12-27) | 14 Closed |
 | [Release 9 — Disabled states, tooltip, time range, slider and grid columns](../releases/R1-R10/release-9/index.md) | shipped (2026-12-22) | 5 Closed |
 | [Release 8 — One core-peer line per consumer](../releases/R1-R10/release-8/index.md) | shipped (2026-12-12) | 3 Closed |

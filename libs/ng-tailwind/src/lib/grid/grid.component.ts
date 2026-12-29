@@ -315,7 +315,7 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
         </div>
       </div>
       @if (state(); as s) {
-        <div class="rnf-grid-state">
+        <div class="rnf-grid-state" [class.rnf-grid-state-own]="ownBlock()">
           @switch (s) {
             @case ('error') {
               @if (errorSlot(); as tpl) {
@@ -445,6 +445,16 @@ export class RnfGrid<T, K> {
   private readonly emptySlot = contentChild(RnfGridEmpty);
   private readonly loadingSlot = contentChild(RnfGridLoading);
   private readonly errorSlot = contentChild(RnfGridError);
+  /** Whether the current state shows a built-in block, which has no side padding. */
+  protected readonly ownBlock = computed(() => {
+    const slots = {
+      empty: this.emptySlot,
+      loading: this.loadingSlot,
+      error: this.errorSlot,
+    };
+    const state = this.state();
+    return state !== null && !slots[state]();
+  });
   protected readonly retry = () => this.list().retry();
 
   private readonly definitions = contentChildren(RnfGridColumn);

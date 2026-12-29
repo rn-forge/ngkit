@@ -21,10 +21,17 @@ import {
 } from '@rn-forge/ng/data';
 import { type Meta, type StoryObj } from '@storybook/angular';
 import { RnfButton } from '../button/button.component';
+import { RnfStateBlock } from '../state/state-block.component';
+import { RnfStateHeading } from '../state/state.directives';
 import { RnfStatusBadge } from '../status-badge/status-badge.component';
 import { type RnfTone } from '../tone';
 import { RnfGridColumn } from './grid-column.directive';
-import { RnfGridCell } from './grid-templates.directive';
+import {
+  RnfGridCell,
+  RnfGridEmpty,
+  RnfGridError,
+  RnfGridLoading,
+} from './grid-templates.directive';
 import { RnfGridColumnManager } from './grid-column-manager.component';
 import { RnfGrid, type RnfGridRowClick } from './grid.component';
 
@@ -250,6 +257,87 @@ export const PageError: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridStateDemo] },
     template: '<rnf-grid-state-demo kind="pageError" />',
+  }),
+};
+
+@Component({
+  selector: 'rnf-grid-state-templates-demo',
+  imports: [
+    RnfGrid,
+    RnfGridColumn,
+    RnfGridEmpty,
+    RnfGridLoading,
+    RnfGridError,
+    RnfStateBlock,
+    RnfStateHeading,
+  ],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <rnf-grid [list]="list" style="height: 300px">
+        <rnf-grid-column id="id" header="ID" width="80px" />
+        <rnf-grid-column id="name" header="Name" />
+        <ng-template rnfGridEmpty>
+          <div data-testid="custom">
+            <rnf-state-block tone="neutral">
+              <h3 rnfStateHeading>Nothing here</h3>
+            </rnf-state-block>
+          </div>
+        </ng-template>
+        @if (templates() === 'all') {
+          <ng-template rnfGridLoading>
+            <div data-testid="custom">Fetching rows</div>
+          </ng-template>
+          <ng-template rnfGridError>
+            <div data-testid="custom">Something failed</div>
+          </ng-template>
+        }
+      </rnf-grid>
+    </div>
+  `,
+})
+class RnfGridStateTemplatesDemo implements OnInit {
+  readonly kind = input<'empty' | 'loading' | 'error'>('empty');
+  readonly templates = input<'all' | 'empty'>('all');
+  private readonly injector = inject(Injector);
+  protected list!: WindowedList<StateRow, number>;
+
+  ngOnInit(): void {
+    const kind = this.kind();
+    const source = stateSource((_token, observer) => {
+      if (kind === 'empty') observer.next({ items: [] });
+      else if (kind === 'error') observer.error(new Error('Unavailable'));
+      // `loading` never answers.
+    });
+    this.list = createWindowedList(source, {
+      rowId: (r) => r.id,
+      pageSize: 3,
+      injector: this.injector,
+    });
+  }
+}
+
+type StateTemplatesArgs = {
+  kind: 'empty' | 'loading' | 'error';
+  templates: 'all' | 'empty';
+};
+
+/**
+ * The three states with application templates. With `templates: 'empty'` only `rnfGridEmpty`
+ * is supplied, so the other two states show the built-in blocks.
+ */
+export const StateTemplates: StoryObj<StateTemplatesArgs> = {
+  args: { kind: 'empty', templates: 'all' },
+  argTypes: {
+    kind: { control: 'inline-radio', options: ['empty', 'loading', 'error'] },
+    templates: { control: 'inline-radio', options: ['all', 'empty'] },
+  },
+  render: (args) => ({
+    moduleMetadata: { imports: [RnfGridStateTemplatesDemo] },
+    props: args,
+    template: `<rnf-grid-state-templates-demo
+      [kind]="kind"
+      [templates]="templates" />`,
   }),
 };
 

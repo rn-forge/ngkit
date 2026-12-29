@@ -998,10 +998,12 @@ With no rows the header stays and the rest of the grid shows one state: an error
 (danger `rnf-state-block` with Retry), the first load (`rnf-page-skeleton`, and
 `aria-busy` on the grid) or empty (neutral block). Replace any of them with a
 content template: `ng-template[rnfGridEmpty]`, `ng-template[rnfGridLoading]`, or
-`ng-template[rnfGridError]` (`let-error`, `let-retry="retry"`). While more rows
-exist the last row is a loader row spanning every column: "Loading more rows…"
-with an indeterminate progress bar, or after a failed page the page error and
-Retry; the grid asks for no more pages until Retry.
+`ng-template[rnfGridError]` (`let-error`, `let-retry="retry"`). The built-in
+blocks are as wide as the header row; template content keeps the cell padding at
+its sides. While more rows exist the last row is a loader row spanning every
+column: "Loading more rows…" with an indeterminate progress bar, or after a
+failed page the page error and Retry; the grid asks for no more pages until
+Retry.
 
 Every string is a label. `provideRnForgeGridConfig({ labels })` overrides the
 English defaults for the application (the provider is optional), and the

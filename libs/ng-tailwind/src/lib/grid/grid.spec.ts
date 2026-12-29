@@ -272,6 +272,21 @@ class StateSlotHost {
   );
 }
 
+@Component({
+  imports: [RnfGrid, RnfGridColumn, RnfGridEmpty],
+  template: `
+    <rnf-grid [list]="list()" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+      <ng-template rnfGridEmpty><p>Nothing here</p></ng-template>
+    </rnf-grid>
+  `,
+})
+class EmptySlotHost {
+  readonly list = signal<WindowedList<Row, number>>(
+    null as unknown as WindowedList<Row, number>,
+  );
+}
+
 async function mountState<T extends { list: { set: (l: never) => void } }>(
   type: new () => T,
   list: WindowedList<Row, number>,
@@ -1068,6 +1083,43 @@ describe('RnfGrid', () => {
       await settle(fixture);
       expect(el.querySelector('.rnf-grid-loader')).toBeNull();
       expect(g.list.rows()).toHaveLength(6);
+    });
+
+    it('marks the state element as own only while a built-in block shows', async () => {
+      const lists = () => {
+        const failing = TestBed.runInInjectionContext(() => gatedList());
+        return {
+          empty: {
+            list: TestBed.runInInjectionContext(() => makeList(0, 5)),
+            fail: () => undefined,
+          },
+          loading: {
+            list: TestBed.runInInjectionContext(() => gatedList().list),
+            fail: () => undefined,
+          },
+          error: {
+            list: failing.list,
+            fail: () => failing.calls[0].fail('boom'),
+          },
+        };
+      };
+      const own = async (
+        host: new () => { list: { set: (l: never) => void } },
+        kind: 'empty' | 'loading' | 'error',
+      ) => {
+        const { list, fail } = lists()[kind];
+        const { fixture, el } = await mountState(host, list);
+        fail();
+        await settle(fixture);
+        const state = el.querySelector('.rnf-grid-state') as HTMLElement;
+        return state.classList.contains('rnf-grid-state-own');
+      };
+      for (const kind of ['empty', 'loading', 'error'] as const) {
+        expect(await own(StatePlainHost, kind), kind).toBe(true);
+        expect(await own(StateSlotHost, kind), kind).toBe(false);
+      }
+      expect(await own(EmptySlotHost, 'empty')).toBe(false);
+      expect(await own(EmptySlotHost, 'error')).toBe(true);
     });
 
     describe('labels', () => {
