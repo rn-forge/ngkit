@@ -971,7 +971,9 @@ import {
 | `rnf-grid-column` | `visible` | `true`; `false` hides the column until `columnState` shows it, and is what Reset restores; `hideable: false` wins |
 
 Each resizable header has a resize handle (a `role="separator"` at its inline
-end). Dragging it, or pressing ArrowRight or ArrowLeft on it (16 px, 64 px with
+end). The handle covers the last 0.5rem of the header, or the last 1.5rem where
+the main pointer is a finger (`pointer: coarse`); a click or tap on it never
+sorts. Dragging it, or pressing ArrowRight or ArrowLeft on it (16 px, 64 px with
 Shift), writes the column's width in pixels, never below `minWidth`, to the
 grid's `columnState`, so the consumer can persist it. Enter or a double-click
 resets the column to its declared `width`.

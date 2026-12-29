@@ -1292,6 +1292,40 @@ describe('column resize (S20.6.1)', () => {
     expect(widthOf(host, 'name')).toBe('150px');
   });
 
+  // The cell spans 100 to 300, and the press is 6 px inside its right edge.
+  const pressInside = (el: HTMLElement) => {
+    const size = handle(el, 'size');
+    vi.spyOn(size.parentElement!, 'getBoundingClientRect').mockReturnValue({
+      left: 100,
+      right: 300,
+      width: 200,
+    } as DOMRect);
+    pointer(size, 'pointerdown', { button: 0, clientX: 294 });
+    return size;
+  };
+
+  it('a drag changes the width by the distance dragged', async () => {
+    const { fixture, el, host } = await mountHost();
+    const size = pressInside(el);
+    pointer(size, 'pointermove', { clientX: 344 });
+    await settle(fixture);
+    expect(widthOf(host, 'size')).toBe('250px');
+    pointer(size, 'pointermove', { clientX: 294 });
+    await settle(fixture);
+    expect(widthOf(host, 'size')).toBe('200px');
+    pointer(size, 'pointerup', { clientX: 294 });
+  });
+
+  it('a press without a move writes nothing', async () => {
+    const { fixture, el, host } = await mountHost();
+    const before = host.state();
+    const size = pressInside(el);
+    pointer(size, 'pointermove', { clientX: 294 });
+    pointer(size, 'pointerup', { clientX: 294 });
+    await settle(fixture);
+    expect(host.state()).toBe(before);
+  });
+
   it('a column never shrinks below minWidth', async () => {
     const { fixture, el, host } = await mountHost();
     await drag(fixture, handle(el, 'size'), 10);

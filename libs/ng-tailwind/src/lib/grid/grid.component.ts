@@ -797,8 +797,17 @@ export class RnfGrid<T, K> {
   }
 
   private readonly measured = signal<ReadonlyMap<string, number>>(new Map());
-  private drag: { readonly id: string; readonly pointerId: number } | null =
-    null;
+  /** The running resize drag. */
+  private drag: {
+    readonly id: string;
+    readonly pointerId: number;
+    /** Where the press was. */
+    readonly x: number;
+    /** From the header cell's right edge to the press. */
+    readonly offset: number;
+    /** Whether the pointer has left the press position, after which every move counts. */
+    moved: boolean;
+  } | null = null;
 
   protected minOf(def: RnfGridColumn): number {
     return parseFloat(def.minWidth());
@@ -861,15 +870,26 @@ export class RnfGrid<T, K> {
     event.preventDefault();
     event.stopPropagation();
     this.measure(id, event);
-    this.drag = { id, pointerId: event.pointerId };
+    const { right } = this.cellOf(event.target).getBoundingClientRect();
+    this.drag = {
+      id,
+      pointerId: event.pointerId,
+      x: event.clientX,
+      offset: event.clientX - right,
+      moved: false,
+    };
     const target = event.target as HTMLElement;
     if (target.setPointerCapture) target.setPointerCapture(event.pointerId);
   }
 
   protected onResizeMove(id: string, event: PointerEvent): void {
-    if (this.drag?.id !== id) return;
+    const drag = this.drag;
+    if (drag?.id !== id) return;
+    // A move in place would turn an `fr` width into pixels.
+    if (!drag.moved && event.clientX === drag.x) return;
+    drag.moved = true;
     const left = this.cellOf(event.target).getBoundingClientRect().left;
-    this.setWidth(id, event.clientX - left);
+    this.setWidth(id, event.clientX - drag.offset - left);
   }
 
   protected endResize(event: PointerEvent): void {

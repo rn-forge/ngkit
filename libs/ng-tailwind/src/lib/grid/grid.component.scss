@@ -283,6 +283,10 @@
     cursor: col-resize;
     touch-action: none;
 
+    @media (pointer: coarse) {
+      inline-size: 1.5rem;
+    }
+
     &::after {
       content: '';
       position: absolute;
