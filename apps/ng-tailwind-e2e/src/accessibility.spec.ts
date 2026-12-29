@@ -53,6 +53,7 @@ const gridStories = [
   'components-grid--row-click',
   'components-grid--row-click-focus',
   'components-grid--reorderable',
+  'components-grid--focus-row',
 ];
 const triStateStory = 'components-tristatefield--mixed';
 const progressStories = ['components-progressbar--sizes'];

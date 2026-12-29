@@ -153,6 +153,34 @@ readonly focused = signal<{ readonly row: Order; readonly index: number } | null
 A held arrow key emits for every row it passes, so debounce any request the
 panel starts.
 
+## Following an editor
+
+An editor that opens over the grid and has its own Previous and Next buttons
+moves to other records without the grid knowing. Call `focusRow(id)` as the
+editor moves, so the focused row and the scroll position follow it, and the
+`rowFocus` output reports each move. Call it with `domFocus` after the editor
+has closed, to move the browser's focus to that row:
+
+```ts
+private readonly grid = viewChild.required<RnfGrid<Order, number>>(RnfGrid);
+
+protected show(id: number): void {
+  this.editing.set(id);
+  this.grid().focusRow(id);
+}
+
+protected closed(id: number): void {
+  this.grid().focusRow(id, { domFocus: true });
+}
+```
+
+Without `domFocus` only the grid scrolls and the DOM focus stays where it is.
+With it, the browser may also scroll the page to show the row.
+
+A call with an id that is not loaded does nothing, because the grid does not
+load pages to find it. If the editor can reach such a record, move the focus
+yourself when it closes.
+
 ## Reordering rows
 
 With `reorderable`, Alt+ArrowUp and Alt+ArrowDown on the focused row emit

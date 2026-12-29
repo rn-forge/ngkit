@@ -1028,6 +1028,7 @@ import {
 | `rnf-grid` | `rowClick` | `'select'` (default); `'activate'`: a plain click emits `rowActivate` and leaves the selection alone; `'focus'`: a click only focuses and marks the row, and a double-click emits `rowActivate` |
 | `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, a plain click on a row with `rowClick="activate"`, or a double-click with `rowClick="focus"` |
 | `rnf-grid` | `rowFocus` | output; `{ row, index }` when the focused row changes, by pointer, key or a reload, and `null` when no row is focused any more; a click with `rowClick="activate"` emits `rowActivate` first |
+| `rnf-grid` | `focusRow(id, options?)` | method; makes the loaded row with that id the focused row and scrolls it into view; `{ domFocus: true }` also moves the DOM focus to it; an id that is not loaded does nothing |
 | `rnf-grid` | `reorderable` | `false` (default); `true`: each row starts with a drag handle, and Alt+ArrowUp and Alt+ArrowDown ask to move the focused row; the handles are disabled while the list is sorted, the keys while it is sorted or loading, and the new position is announced |
 | `rnf-grid` | `rowMove` | output; `{ row, from, to }`; the application moves the row at once, for example with the list's `moveRow`, and moves it back if its save fails |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |

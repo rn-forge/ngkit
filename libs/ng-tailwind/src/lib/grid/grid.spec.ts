@@ -1,4 +1,10 @@
-import { Component, signal, type WritableSignal } from '@angular/core';
+import {
+  Component,
+  signal,
+  viewChild,
+  type AfterViewInit,
+  type WritableSignal,
+} from '@angular/core';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -2854,5 +2860,146 @@ describe('row drag (S20.12.3)', () => {
     await moveTo(fixture, 5);
     expect(() => fixture.destroy()).not.toThrow();
     expect(escape(document.body).defaultPrevented).toBe(false);
+  });
+});
+
+@Component({
+  imports: [RnfGrid, RnfGridColumn],
+  template: `
+    <rnf-grid [list]="list" style="height: 300px">
+      <rnf-grid-column id="id" header="ID" />
+    </rnf-grid>
+  `,
+})
+class EarlyFocusHost implements AfterViewInit {
+  readonly list = makeList(30, 30);
+  private readonly grid = viewChild.required(RnfGrid);
+
+  ngAfterViewInit(): void {
+    (this.grid() as RnfGrid<Row, number>).focusRow(2);
+  }
+}
+
+describe('focusRow (S20.13.1)', () => {
+  beforeAll(() => {
+    // jsdom has no Element.scrollTo, which the CDK viewport calls.
+    HTMLElement.prototype.scrollTo ??= () => undefined;
+  });
+
+  const outside: HTMLInputElement[] = [];
+  afterEach(() => {
+    for (const input of outside.splice(0)) input.remove();
+  });
+  const outsideInput = () => {
+    const input = document.body.appendChild(document.createElement('input'));
+    outside.push(input);
+    return input;
+  };
+
+  async function mountFocusRow(
+    make: () => WindowedList<Row, number> = () => makeList(30, 30),
+  ) {
+    const { list, selection } = TestBed.runInInjectionContext(() => {
+      const list = make();
+      return { list, selection: createGridSelection(list, { mode: 'multi' }) };
+    });
+    const fixture = TestBed.createComponent(RowFocusHost);
+    const host = fixture.componentInstance;
+    host.list.set(list);
+    host.selection.set(selection);
+    host.rowClick.set('focus');
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const grid = fixture.debugElement.query(
+      (d) => d.nativeElement.localName === 'rnf-grid',
+    ).componentInstance as RnfGrid<Row, number>;
+    return { fixture, host, el, selection, list, grid };
+  }
+
+  const rowAt = (el: HTMLElement, index: number) =>
+    el.querySelector(`[data-row-index="${index}"]`) as HTMLElement;
+
+  it('focuses a loaded row and emits rowFocus once', async () => {
+    const { fixture, host, el, list, grid } = await mountFocusRow();
+    grid.focusRow(3);
+    await settle(fixture);
+    expect(host.focused).toEqual([{ row: list.rows()[3], index: 3 }]);
+    expect(rowAt(el, 3).classList).toContain('rnf-grid-row-focused');
+    grid.focusRow(3);
+    await settle(fixture);
+    expect(host.focused).toHaveLength(1);
+  });
+
+  it('does nothing for an id that is not loaded', async () => {
+    const g = TestBed.runInInjectionContext(() => gatedList());
+    const mounted = await mountFocusRow(() => g.list);
+    const { fixture, host, el, grid } = mounted;
+    g.calls[0].next({ items: makeRows(3), nextPageToken: '3' });
+    await settle(fixture);
+    grid.focusRow(1);
+    await settle(fixture);
+    const calls = g.calls.length;
+    const write = vi.fn();
+    Object.defineProperty(
+      el.querySelector('cdk-virtual-scroll-viewport') as HTMLElement,
+      'scrollTop',
+      { configurable: true, get: () => 0, set: write },
+    );
+    grid.focusRow(999);
+    await settle(fixture);
+    expect(host.focused.map((f) => f?.index)).toEqual([1]);
+    expect(rowAt(el, 1).classList).toContain('rnf-grid-row-focused');
+    expect(write).not.toHaveBeenCalled();
+    expect(g.calls).toHaveLength(calls);
+  });
+
+  it('leaves the selection alone and does not activate', async () => {
+    const { fixture, host, selection, list, grid } = await mountFocusRow();
+    selection.toggle(1);
+    grid.focusRow(3);
+    await settle(fixture);
+    expect(selection.count()).toBe(1);
+    expect(selection.isSelected(list.rows()[1])).toBe(true);
+    expect(host.activated).toHaveLength(0);
+  });
+
+  it('keeps the DOM focus unless asked, then arrows move from the row', async () => {
+    const { fixture, el, grid } = await mountFocusRow();
+    const input = outsideInput();
+    input.focus();
+    grid.focusRow(2);
+    await settle(fixture);
+    expect(document.activeElement).toBe(input);
+    grid.focusRow(3, { domFocus: true });
+    await settle(fixture);
+    expect(document.activeElement).toBe(rowAt(el, 3));
+    rowAt(el, 3).dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await settle(fixture);
+    expect(document.activeElement).toBe(rowAt(el, 4));
+  });
+
+  it('works before the first render hooks', async () => {
+    const { fixture, el } = await mount(EarlyFocusHost);
+    await settle(fixture);
+    expect(rowAt(el, 2).getAttribute('tabindex')).toBe('0');
+  });
+
+  it('does not take the focus back from another element', async () => {
+    const { fixture, host, el } = await mountFocusRow();
+    click(rowAt(el, 2).querySelector('.rnf-grid-text') as Element);
+    await settle(fixture);
+    expect(document.activeElement).toBe(rowAt(el, 2));
+    rowAt(el, 2).blur();
+    const input = outsideInput();
+    input.focus();
+    host.rowClick.set('select');
+    await settle(fixture);
+    expect(document.activeElement).toBe(input);
   });
 });
