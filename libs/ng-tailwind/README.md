@@ -350,7 +350,11 @@ adds the typed text as a chip.
 | Escape | closes the list and keeps the text |
 | Space | types a space |
 
-Typing removes the highlight, as does a new list without that suggestion.
+Typing removes the highlight. So does replacing `suggestions` with a list that
+lacks the highlighted one.
+
+Where the main pointer is a finger (`pointer: coarse`), each suggestion is at
+least 2.75rem high, so that a tap does not land on its neighbour.
 
 #### Requiring a choice
 

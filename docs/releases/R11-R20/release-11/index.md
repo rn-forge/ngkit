@@ -75,7 +75,8 @@ error blocks become wider by the cell padding on each side (S20.15.1).
 Started 2026-12-29 on `feature/release-11`. S21.1.1 and S21.1.2 closed
 2026-12-29, closing F21.1. S21.2.1 and S21.2.2 closed the same day, closing
 F21.2 and E21, and so did S20.15.1 and S20.14.1, closing F20.15 and F20.14.
-S9.19.1 to S9.19.3 closed the same day; S9.19.4 is next.
+S9.19.1 to S9.19.4 closed the same day; F9.19 stays Active until the owner has
+done its Storybook check. S20.13.1 is next.
 
 ## Commits
 

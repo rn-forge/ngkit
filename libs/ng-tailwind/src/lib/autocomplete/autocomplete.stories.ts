@@ -224,6 +224,36 @@ class RnfAutocompleteRequireSelectionDemo {
   }
 }
 
+const items: readonly RnfSuggestion[] = Array.from({ length: 30 }, (_, i) => ({
+  value: `Item ${i + 1}`,
+}));
+
+@Component({
+  selector: 'rnf-autocomplete-long-list-demo',
+  imports: [RnfField, RnfAutocomplete],
+  template: `
+    <div style="${surface}">
+      <rnf-field label="Item">
+        <rnf-autocomplete
+          [(value)]="value"
+          [suggestions]="found()"
+          (query)="search($event)"
+          (selected)="picks.set(picks() + 1)" />
+      </rnf-field>
+      <output data-testid="log">picks {{ picks() }}</output>
+    </div>
+  `,
+})
+class RnfAutocompleteLongListDemo {
+  protected readonly value = signal('');
+  protected readonly found = signal<readonly RnfSuggestion[]>([]);
+  protected readonly picks = signal(0);
+
+  protected search(text: string): void {
+    this.found.set(text ? items : []);
+  }
+}
+
 const meta: Meta<RnfAutocomplete> = {
   title: 'Components/Autocomplete',
   component: RnfAutocomplete,
@@ -275,5 +305,13 @@ export const RequireSelection: StoryObj<{
     moduleMetadata: { imports: [RnfAutocompleteRequireSelectionDemo] },
     template:
       '<rnf-autocomplete-require-selection-demo [requireSelection]="requireSelection" [loading]="loading" />',
+  }),
+};
+
+/** Thirty suggestions, so that the list scrolls. */
+export const LongList: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfAutocompleteLongListDemo] },
+    template: '<rnf-autocomplete-long-list-demo />',
   }),
 };

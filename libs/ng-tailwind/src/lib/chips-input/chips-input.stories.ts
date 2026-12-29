@@ -242,6 +242,37 @@ class RnfChipsInputRequireSelectionDemo {
   }
 }
 
+const items: readonly RnfSuggestion[] = Array.from({ length: 30 }, (_, i) => ({
+  value: `Item ${i + 1}`,
+}));
+
+@Component({
+  selector: 'rnf-chips-input-long-list-demo',
+  imports: [RnfField, RnfChipsInput],
+  template: `
+    <div style="${surface}">
+      <rnf-field label="Items">
+        <rnf-chips-input
+          [(values)]="values"
+          [suggestions]="found()"
+          removeLabel="Remove"
+          (query)="search($event)"
+          (valuesChange)="picks.set(picks() + 1)" />
+      </rnf-field>
+      <output data-testid="log">picks {{ picks() }}</output>
+    </div>
+  `,
+})
+class RnfChipsInputLongListDemo {
+  protected readonly values = signal<readonly string[]>([]);
+  protected readonly found = signal<readonly RnfSuggestion[]>([]);
+  protected readonly picks = signal(0);
+
+  protected search(text: string): void {
+    this.found.set(text ? items : []);
+  }
+}
+
 const meta: Meta<RnfChipsInput> = {
   title: 'Components/ChipsInput',
   component: RnfChipsInput,
@@ -301,5 +332,13 @@ export const RequireSelection: StoryObj<{
     moduleMetadata: { imports: [RnfChipsInputRequireSelectionDemo] },
     template:
       '<rnf-chips-input-require-selection-demo [requireSelection]="requireSelection" [loading]="loading" />',
+  }),
+};
+
+/** Thirty suggestions, so that the list scrolls. */
+export const LongList: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfChipsInputLongListDemo] },
+    template: '<rnf-chips-input-long-list-demo />',
   }),
 };

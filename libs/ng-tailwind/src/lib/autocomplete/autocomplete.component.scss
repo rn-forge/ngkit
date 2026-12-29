@@ -41,6 +41,7 @@
   }
 
   .rnf-autocomplete-option {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -49,6 +50,13 @@
     color: var(--rnf-text);
     font-size: var(--rnf-text-sm);
     cursor: pointer;
+  }
+
+  /* A row a finger can hit. */
+  @media (pointer: coarse) {
+    .rnf-autocomplete-option {
+      min-block-size: 2.75rem;
+    }
   }
 
   /* Not aria's data-active: its first option is active before the user chooses one. */
