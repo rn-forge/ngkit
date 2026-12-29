@@ -6,6 +6,9 @@
   Angular accepts it (22.2.0 or later) and Vitest 4 otherwise, keeps `vitest`
   and `@vitest/coverage-v8` in step, and warns when the result cannot install
   Vitest 5.
+- `@rn-forge/ng-plugin`: `configure-testing` accepts a `test` target that runs
+  `@angular/build:unit-test`, which Nx gives a new Angular application, as
+  well as `@nx/angular:unit-test`. It now refuses a target that runs Karma.
 
 ## [0.11.0] - 2026-12-27
 

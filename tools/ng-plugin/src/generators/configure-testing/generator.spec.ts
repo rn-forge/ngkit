@@ -21,7 +21,11 @@ vi.mock('@nx/devkit', async (importOriginal) => ({
 const LIB_SPEC = 'libs/my-lib/tsconfig.spec.json';
 const APP_SPEC = 'apps/my-app/tsconfig.spec.json';
 
-function createLib(tree: Tree, executor = '@nx/angular:unit-test'): void {
+function createLib(
+  tree: Tree,
+  executor = '@nx/angular:unit-test',
+  extra: Record<string, unknown> = {},
+): void {
   addProjectConfiguration(tree, 'my-lib', {
     root: 'libs/my-lib',
     sourceRoot: 'libs/my-lib/src',
@@ -30,7 +34,7 @@ function createLib(tree: Tree, executor = '@nx/angular:unit-test'): void {
       build: { executor: '@nx/angular:package' },
       test: {
         executor,
-        options: { watch: false, include: ['src/**/*.spec.ts'] },
+        options: { watch: false, include: ['src/**/*.spec.ts'], ...extra },
       },
     },
   });
@@ -331,12 +335,89 @@ describe('configureTestingGenerator', () => {
     });
   });
 
+  describe('with a @angular/build:unit-test target', () => {
+    const executor = '@angular/build:unit-test';
+
+    beforeEach(() => {
+      tree = createTreeWithEmptyWorkspace();
+    });
+
+    it('adds coverage and keeps the executor and options', async () => {
+      createLib(tree, executor);
+      await run(tree, {});
+      const target = testTarget(tree, 'my-lib');
+      expect(target?.executor).toBe(executor);
+      expect(target?.options.watch).toBe(false);
+      expect(target?.options.include).toEqual(['src/**/*.spec.ts']);
+      expect(target?.options.coverage).toBe(true);
+      expect(target?.options.coverageReporters).toEqual([
+        'text',
+        'html',
+        'json',
+      ]);
+      expect(target?.options.coverageThresholds.lines).toBe(35);
+      const json = readJson(tree, LIB_SPEC);
+      expect(json.compilerOptions.types).toEqual(['vitest/globals']);
+      expect(json.include).toContain('src/**/*.ts');
+      expect(json.exclude).toContain('**/*.stories.ts');
+    });
+
+    it('keeps a declared Vitest 4 in an application and warns once', async () => {
+      createApp(tree);
+      const config = readProjectConfiguration(tree, 'my-app');
+      devkit.updateProjectConfiguration(tree, 'my-app', {
+        ...config,
+        targets: { ...config.targets, test: { executor, options: {} } },
+      });
+      declare(tree, { devDependencies: { vitest: '^4.0.8' } });
+      const warn = vi
+        .spyOn(devkit.logger, 'warn')
+        .mockImplementation(() => undefined);
+      await run(tree, { project: 'my-app' });
+      expect(versions(tree)).toEqual(['^4.0.8', '^4.0.8']);
+      expect(warn).toHaveBeenCalledTimes(1);
+      warn.mockRestore();
+    });
+
+    it('changes no file on a second run', async () => {
+      createLib(tree, executor);
+      await run(tree, {});
+      const first = snapshot(tree);
+      await run(tree, {});
+      expect(snapshot(tree)).toEqual(first);
+    });
+  });
+
+  describe.each(['@nx/angular:unit-test', '@angular/build:unit-test'])(
+    'runner on %s',
+    (executor) => {
+      beforeEach(() => {
+        tree = createTreeWithEmptyWorkspace();
+      });
+
+      it('refuses karma and changes nothing', async () => {
+        createLib(tree, executor, { runner: 'karma' });
+        const before = snapshot(tree);
+        const error = await run(tree, {}).catch((e: Error) => e.message);
+        expect(error).toContain('Karma');
+        expect(snapshot(tree)).toEqual(before);
+      });
+
+      it('accepts vitest', async () => {
+        createLib(tree, executor, { runner: 'vitest' });
+        await run(tree, {});
+        expect(testTarget(tree, 'my-lib')?.options.runner).toBe('vitest');
+      });
+    },
+  );
+
   it('refuses another executor and changes nothing', async () => {
     tree = createTreeWithEmptyWorkspace();
     createLib(tree, '@nx/vitest:test');
     const before = snapshot(tree);
     const error = await run(tree, {}).catch((e: Error) => e.message);
     expect(error).toContain('@nx/angular:unit-test');
+    expect(error).toContain('@angular/build:unit-test');
     expect(error).toContain('@nx/vitest:test');
     expect(snapshot(tree)).toEqual(before);
   });

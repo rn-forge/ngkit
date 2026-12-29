@@ -22,7 +22,6 @@ Jump to:
 | [E9 — Presentation primitives](E1-E10/E9-presentation-primitives/index.md) | Active | 1 New · 18 Closed | release-6, release-7, release-9, release-10, release-11 |
 | [E18 — npm publishing and independent versions](E11-E20/E18-npm-publishing-and-independent-versions/index.md) | Active | 4 Closed | release-7, release-8 |
 | [E20 — Virtual data grid](E11-E20/E20-data-grid/index.md) | Active | 3 New · 12 Closed | release-6, release-9, release-10, release-11 |
-| [E21 — Node 26](E21-E30/E21-node-26/index.md) | Active | 1 Active · 1 Closed | release-11 |
 
 ### Deferred
 
@@ -66,6 +65,6 @@ Jump to:
 
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
-| [E21 — Node 26](E21-E30/E21-node-26/index.md) | Active | 1 Active · 1 Closed | release-11 |
+| [E21 — Node 26](E21-E30/E21-node-26/index.md) | Closed | 2 Closed | release-11 |
 
 <!-- END derived epics -->
