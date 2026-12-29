@@ -94,6 +94,7 @@ class RnfChipsInputStoryField {
         <rnf-chips-input-story-field (picked)="picks.set(picks() + 1)" />
         <button rnfButton type="submit">Save</button>
       </form>
+      <p>Plain text</p>
       <output data-testid="log"
         >submits {{ submits() }}, picks {{ picks() }}</output
       >
@@ -108,6 +109,24 @@ class RnfChipsInputInFormDemo {
     event.preventDefault();
     this.submits.set(this.submits() + 1);
   }
+}
+
+@Component({
+  selector: 'rnf-chips-input-removable-demo',
+  host: { '(keydown.f2)': 'shown.set(false)' },
+  imports: [RnfChipsInputStoryField],
+  template: `
+    <div style="${surface}">
+      @if (shown()) {
+        <rnf-chips-input-story-field (picked)="picks.set(picks() + 1)" />
+      }
+      <output data-testid="log">picks {{ picks() }}</output>
+    </div>
+  `,
+})
+class RnfChipsInputRemovableDemo {
+  protected readonly shown = signal(true);
+  protected readonly picks = signal(0);
 }
 
 @Component({
@@ -173,6 +192,14 @@ export const InForm: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfChipsInputInFormDemo] },
     template: '<rnf-chips-input-in-form-demo />',
+  }),
+};
+
+/** The field is removed while its text box has the focus: F2 removes it. */
+export const Removable: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfChipsInputRemovableDemo] },
+    template: '<rnf-chips-input-removable-demo />',
   }),
 };
 

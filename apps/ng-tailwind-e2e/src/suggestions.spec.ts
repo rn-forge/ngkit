@@ -107,7 +107,13 @@ for (const field of fields) {
       await highlightFirst(page);
       await page.keyboard.press('Shift+Tab');
       await expect(inputOf(page)).not.toBeFocused();
-      await expectNothingChosen(page);
+      if (field.name === 'autocomplete') {
+        await expectNothingChosen(page);
+      } else {
+        // Leaving the chips input adds the typed text (S9.19.2).
+        await expect(page.locator('.rnf-chip-text')).toHaveText([field.text]);
+        await expect(logOf(page)).toHaveText('submits 0, picks 1');
+      }
     });
 
     test('Enter with nothing highlighted chooses no suggestion', async ({
@@ -186,3 +192,68 @@ for (const field of fields) {
     }
   });
 }
+
+test.describe('suggestions: leaving the chips input', () => {
+  const chipsOf = (page: Page) => page.locator('.rnf-chip-text');
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto(
+      '/iframe.html?id=components-chipsinput--in-form&viewMode=story',
+    );
+    await inputOf(page).focus();
+  });
+
+  test('one click on Save adds the text and submits', async ({ page }) => {
+    await inputOf(page).pressSequentially('x');
+    const before = await saveOf(page).boundingBox();
+    // Held down, so that a chip drawn at mousedown would move the button away.
+    await saveOf(page).click({ delay: 100 });
+    await expect(chipsOf(page)).toHaveText(['x']);
+    await expect(logOf(page)).toHaveText('submits 1, picks 1');
+    await expect
+      .poll(async () => (await saveOf(page).boundingBox())?.y)
+      .toBeGreaterThan(before?.y ?? Infinity);
+  });
+
+  test('Tab adds the text and moves on', async ({ page }) => {
+    await inputOf(page).pressSequentially('x');
+    await page.keyboard.press('Tab');
+    await expect(chipsOf(page)).toHaveText(['x']);
+    await expect(saveOf(page)).toBeFocused();
+  });
+
+  test('a click on plain text adds the text', async ({ page }) => {
+    await inputOf(page).pressSequentially('x');
+    await page.getByText('Plain text').click({ delay: 100 });
+    await expect(chipsOf(page)).toHaveText(['x']);
+  });
+
+  test('a click on a suggestion adds only the suggestion', async ({ page }) => {
+    await inputOf(page).pressSequentially('T');
+    await page.getByRole('option', { name: 'Tooling' }).click({ delay: 100 });
+    await expect(chipsOf(page)).toHaveText(['Tooling']);
+  });
+});
+
+// Chromium sends `focusout` as it removes the focused text box, while the component is not yet
+// destroyed: no different from `blur()`. So the text is added, and nothing may throw.
+test('suggestions: removing the focused chips input throws nothing', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(message.text());
+    }
+  });
+  await page.goto(
+    '/iframe.html?id=components-chipsinput--removable&viewMode=story',
+  );
+  await inputOf(page).focus();
+  await inputOf(page).pressSequentially('x');
+  await page.keyboard.press('F2');
+  await expect(inputOf(page)).toHaveCount(0);
+  await expect(logOf(page)).toHaveText('picks 1');
+  expect(errors).toEqual([]);
+});

@@ -1,5 +1,6 @@
 @layer rnf {
   :host {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
@@ -54,6 +55,16 @@
 
   .rnf-chip-remove:focus-visible {
     outline: 2px solid var(--rnf-focus);
+  }
+
+  /* Visually hidden, still announced. */
+  .rnf-chips-live {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   @media (forced-colors: active) {

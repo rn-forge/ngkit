@@ -358,6 +358,12 @@ on an empty input removes the last chip, and pasted text is split on the
 `separator`. Blank and duplicate values are skipped. Inside an `rnf-field` it is
 labelled like any control.
 
+Leaving the field, by Tab or by a click elsewhere, adds the typed text as a
+chip, so it is not lost. A screen reader hears "Jazz added"; pass a function to
+change the text, as in `[labels]="{ added: announceTag }"`. Only Tab on a
+highlighted suggestion differs: it adds the suggestion instead of the typed
+text, without the announcement, and moves on.
+
 The other keys are the autocomplete's
 ([Choosing a suggestion](#choosing-a-suggestion)).
 
@@ -382,6 +388,7 @@ import { RnfChipsInput } from '@rn-forge/ng-tailwind';
 | `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
 | `separator` | the key and pasted-text delimiter that commits | `','` |
 | `removeLabel` | required; accessible name of each remove button, described by its chip's text |  |
+| `labels` | `Partial<RnfChipsInputLabels>`; the function `added(value)` returns the text announced when leaving adds the typed text | English |
 | `query` (output) | emits the text the user types |  |
 
 ### TriStateField

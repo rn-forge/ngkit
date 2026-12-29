@@ -52,7 +52,10 @@ export {
   RnfAutocomplete,
   type RnfSuggestion,
 } from './lib/autocomplete/autocomplete.component';
-export { RnfChipsInput } from './lib/chips-input/chips-input.component';
+export {
+  RnfChipsInput,
+  type RnfChipsInputLabels,
+} from './lib/chips-input/chips-input.component';
 export {
   RnfTriStateField,
   type RnfTriState,
