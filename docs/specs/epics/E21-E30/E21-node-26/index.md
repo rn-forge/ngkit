@@ -11,7 +11,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F21.1 — The tests pass on Node 26](F21.1-tests-pass-on-node-26.md) | Active | release-11 | 1 New · 1 Closed |
+| [F21.1 — The tests pass on Node 26](F21.1-tests-pass-on-node-26.md) | Active | release-11 | 1 Active · 1 Closed |
 
 <!-- END derived features -->
 
