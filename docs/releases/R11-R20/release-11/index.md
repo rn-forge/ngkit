@@ -11,7 +11,8 @@ Release 11 makes ngkit's tests give the same result on Node 24 and Node 26
 ([F21.1](../../../specs/epics/E21-E30/E21-node-26/F21.1-tests-pass-on-node-26.md)).
 That changes how ngkit is tested, not what the libraries do. The release also
 changes one published generator, so that applications get a Vitest version that
-works on Node 26 when their Angular version accepts it
+works on Node 26 when their Angular version accepts it, and so that the
+generator accepts the applications Nx creates by default
 ([F21.2](../../../specs/epics/E21-E30/E21-node-26/F21.2-generator-picks-vitest-version.md)).
 
 ## Entry criteria
@@ -37,6 +38,8 @@ works on Node 26 when their Angular version accepts it
 - F21.2 is added, reopening E21: the `configure-testing` generator chooses the
   Vitest version by the application's Angular version (owner decision,
   2026-12-29).
+- S21.2.2 is added to F21.2: the generator also accepts
+  `@angular/build:unit-test` (owner decision, 2026-12-29).
 
 ## Breaking changes
 
