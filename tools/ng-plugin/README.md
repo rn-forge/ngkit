@@ -153,3 +153,15 @@ reporters and thresholds), adds `vitest/globals`, the `src` includes and the
 story excludes to `tsconfig.spec.json`, and declares `vitest`,
 `@vitest/coverage-v8` and `jsdom` as root devDependencies; a `test` target with
 another executor is refused.
+
+A version already declared in `dependencies` or `devDependencies` is kept. When
+only one of `vitest` and `@vitest/coverage-v8` is declared, the other gets the
+same range. When neither is, the version follows Angular's, which is the lowest
+version that the declared range of `@angular/build` allows, or of
+`@angular/core` when `@angular/build` is not declared: 22.2.0 or later gives
+`^5.1.2`, and an older version, or a range such as `latest`, gives `^4.1.12`.
+
+A warning is logged when the resulting `vitest` range cannot install Vitest 5:
+tests that use `localStorage` then fail on Node 25 and later, which includes
+Node 26. Upgrade `vitest` and `@vitest/coverage-v8` to `^5.1.2`, after upgrading
+Angular to 22.2 or later if it is older.

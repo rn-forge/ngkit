@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### 🚀 Features
+
+- `@rn-forge/ng-plugin`: `configure-testing` adds Vitest 5 when the declared
+  Angular accepts it (22.2.0 or later) and Vitest 4 otherwise, keeps `vitest`
+  and `@vitest/coverage-v8` in step, and warns when the result cannot install
+  Vitest 5.
+
 ## [0.11.0] - 2026-12-27
 
 Release 10 adds a segmented control, a popover, single-choice menu items and a

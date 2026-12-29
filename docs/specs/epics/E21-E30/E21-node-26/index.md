@@ -12,7 +12,7 @@
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F21.1 — The tests pass on Node 26](F21.1-tests-pass-on-node-26.md) | Closed | release-11 | 2 Closed |
-| [F21.2 — `configure-testing` picks a Vitest that fits the application](F21.2-generator-picks-vitest-version.md) | New | release-11 | 2 New |
+| [F21.2 — `configure-testing` picks a Vitest that fits the application](F21.2-generator-picks-vitest-version.md) | Active | release-11 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 

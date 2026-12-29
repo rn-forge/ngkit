@@ -4,6 +4,7 @@ import {
   GeneratorCallback,
   installPackagesTask,
   joinPathFragments,
+  logger,
   offsetFromRoot,
   readJson,
   Tree,
@@ -11,7 +12,8 @@ import {
   writeJson,
 } from '@nx/devkit';
 import { readAngularProject } from '../../utils/angular-project';
-import { VITEST_DEPENDENCIES } from '../../utils/versions';
+import { JSDOM_VERSION } from '../../utils/versions';
+import { planVitest } from '../../utils/vitest-version';
 import { ConfigureTestingGeneratorSchema } from './schema';
 
 const UNIT_TEST_EXECUTOR = '@nx/angular:unit-test';
@@ -56,8 +58,9 @@ function writeSpecConfig(tree: Tree, root: string): void {
 /**
  * Sets an Angular project's Vitest `@nx/angular:unit-test` target to
  * rn-forge's coverage defaults, patches its `tsconfig.spec.json` and declares
- * the Vitest devDependencies. Throws for a `test` target with another
- * executor. Returns the install callback unless `skipInstall` is set.
+ * the Vitest devDependencies, warning when they cannot install Vitest 5.
+ * Throws for a `test` target with another executor. Returns the install
+ * callback unless `skipInstall` is set.
  */
 export default async function configureTestingGenerator(
   tree: Tree,
@@ -102,7 +105,21 @@ export default async function configureTestingGenerator(
   }
 
   writeSpecConfig(tree, config.root);
-  addDependenciesToPackageJson(tree, {}, VITEST_DEPENDENCIES, undefined, true);
+  const plan = planVitest(tree);
+  addDependenciesToPackageJson(
+    tree,
+    {},
+    {
+      vitest: plan.vitest,
+      '@vitest/coverage-v8': plan.coverage,
+      jsdom: JSDOM_VERSION,
+    },
+    undefined,
+    true,
+  );
+  if (plan.warning) {
+    logger.warn(plan.warning);
+  }
   await formatFiles(tree);
 
   return options.skipInstall ? undefined : () => installPackagesTask(tree);
