@@ -144,6 +144,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await open(page, id);
         await page.locator('[data-test="open"]').click();
         await page.locator('[role="dialog"]').waitFor();
+        // The buttons fade from their unstyled colours; measure the settled ones.
+        await page
+          .locator('.cdk-overlay-container')
+          .evaluate((overlay) =>
+            Promise.all(
+              overlay
+                .getAnimations({ subtree: true })
+                .map((animation) => animation.finished),
+            ),
+          );
         const { violations } = await new AxeBuilder({ page })
           .include('.cdk-overlay-container')
           .withRules(['color-contrast'])
