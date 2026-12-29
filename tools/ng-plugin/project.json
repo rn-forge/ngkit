@@ -54,7 +54,11 @@
     "test": {
       "executor": "nx:run-commands",
       "cache": true,
-      "inputs": ["default", "^production"],
+      "inputs": [
+        "default",
+        "^production",
+        { "runtime": "node -p \"parseInt(process.version.slice(1))\"" }
+      ],
       "outputs": ["{workspaceRoot}/coverage/ng-plugin"],
       "options": {
         "command": "vitest run --config tools/ng-plugin/vitest.config.mts",

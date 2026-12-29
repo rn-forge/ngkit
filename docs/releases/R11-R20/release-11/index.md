@@ -37,8 +37,7 @@ None.
 
 ## Progress
 
-Started 2026-12-29 on `feature/release-11`. S21.1.1 closed 2026-12-29; S21.1.2
-is next.
+Started 2026-12-29 on `feature/release-11`. Both stories closed 2026-12-29.
 
 ## Commits
 
