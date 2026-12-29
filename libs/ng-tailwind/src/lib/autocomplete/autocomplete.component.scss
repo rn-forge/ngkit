@@ -61,6 +61,16 @@
     font-size: var(--rnf-text-xs);
   }
 
+  /* Visually hidden, still announced. */
+  .rnf-autocomplete-live {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   @media (forced-colors: active) {
     .rnf-autocomplete-input,
     .rnf-autocomplete-popup {

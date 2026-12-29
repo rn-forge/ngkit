@@ -257,3 +257,95 @@ test('suggestions: removing the focused chips input throws nothing', async ({
   await expect(logOf(page)).toHaveText('picks 1');
   expect(errors).toEqual([]);
 });
+
+test.describe('suggestions: requiring a choice', () => {
+  const required = [
+    {
+      name: 'autocomplete',
+      story: 'components-autocomplete',
+      text: 'jAZZ',
+      value: 'jazz',
+    },
+    {
+      name: 'chips input',
+      story: 'components-chipsinput',
+      text: 'tESTING',
+      value: 'Testing',
+    },
+  ];
+
+  for (const field of required) {
+    test.describe(`in the ${field.name}`, () => {
+      const open = async (page: Page, args = '') => {
+        await page.goto(
+          `/iframe.html?id=${field.story}--require-selection&viewMode=story${args}`,
+        );
+        await inputOf(page).focus();
+      };
+
+      /** Types the label and waits for its suggestion to reach the field. */
+      const typeLabel = async (page: Page) => {
+        await inputOf(page).pressSequentially(field.text);
+        await expect(optionsOf(page)).toHaveCount(1);
+      };
+
+      const expectChosenValue = async (page: Page) => {
+        if (field.name === 'autocomplete') {
+          await expect(inputOf(page)).toHaveValue(field.value);
+        } else {
+          await expect(page.locator('.rnf-chip-text')).toHaveText([
+            field.value,
+          ]);
+          await expect(inputOf(page)).toHaveValue('');
+        }
+        await expect(logOf(page)).toHaveText(
+          `submits 0, picks 1, unmatched none, value ${field.value}`,
+        );
+      };
+
+      test('Tab chooses a whole label in another case', async ({ page }) => {
+        await open(page);
+        await typeLabel(page);
+        await page.keyboard.press('Tab');
+        await expectChosenValue(page);
+      });
+
+      test('one click on Save clears unmatched text and submits', async ({
+        page,
+      }) => {
+        await open(page);
+        await inputOf(page).pressSequentially('zzz');
+        // Held down, so that an error drawn at mousedown would move the button away.
+        await saveOf(page).click({ delay: 100 });
+        await expect(inputOf(page)).toHaveValue('');
+        await expect(logOf(page)).toHaveText(
+          'submits 1, picks 0, unmatched zzz, value',
+        );
+        await expect(page.getByText('Choose one from the list')).toBeVisible();
+      });
+
+      test('the text waits while loading', async ({ page }) => {
+        await open(page, '&args=loading:!true');
+        await typeLabel(page);
+        await page.keyboard.press('Tab');
+        await expect(saveOf(page)).toBeFocused();
+        await expect(inputOf(page)).toHaveValue(field.text);
+        await page.getByRole('button', { name: 'Finish loading' }).click();
+        await expectChosenValue(page);
+        await expect(listOf(page)).toHaveCount(0);
+      });
+
+      test('Enter keeps unmatched text and does not submit', async ({
+        page,
+      }) => {
+        await open(page);
+        await inputOf(page).pressSequentially('zzz');
+        await page.keyboard.press('Enter');
+        await expect(inputOf(page)).toHaveValue('zzz');
+        await expect(logOf(page)).toHaveText(
+          'submits 0, picks 0, unmatched none, value',
+        );
+      });
+    });
+  }
+});

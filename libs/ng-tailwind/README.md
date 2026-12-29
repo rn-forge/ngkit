@@ -325,11 +325,15 @@ search(text: string) {
 
 | Input | Values | Default |
 | -- | -- | -- |
-| `value` | two-way; the input's text | `''` |
+| `value` | two-way; the input's text, or with `requireSelection` only a chosen or application-set value | `''` |
 | `suggestions` | `RnfSuggestion[]`: `value`, optional `label`, optional `existing` | `[]` |
 | `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
+| `requireSelection` | boolean; [requires a choice](#requiring-a-choice) | `false` |
+| `loading` | boolean; suggestions are on their way | `false` |
+| `labels` | `Partial<RnfAutocompleteLabels>`; the function `cleared(text)` returns the text announced when unmatched text is cleared | English |
 | `query` (output) | emits the text the user types |  |
 | `selected` (output) | emits the `value` of an option the user picks |  |
+| `unmatched` (output) | emits the trimmed text cleared because it matched no suggestion |  |
 
 #### Choosing a suggestion
 
@@ -347,6 +351,59 @@ adds the typed text as a chip.
 | Space | types a space |
 
 Typing removes the highlight, as does a new list without that suggestion.
+
+#### Requiring a choice
+
+Turn on `requireSelection`, on `rnf-autocomplete` or `rnf-chips-input`, when
+only known values are valid. A match is the first suggestion whose `value` or
+`label` equals the text, ignoring case and surrounding spaces.
+
+- **Leaving the field** chooses the match. Without one it clears the text, tells
+  screen readers so, and emits the text through `unmatched`. When a click left
+  the field, `unmatched` waits until the click is done, so a message you show
+  cannot move the clicked button away.
+- **Enter** with nothing highlighted chooses the match, and without one keeps
+  the text. In neither case does it submit the form. In `rnf-autocomplete`,
+  Enter on an empty box or on a chosen value acts as in a plain text box; in
+  `rnf-chips-input` it never submits.
+- **The value** of `rnf-autocomplete` is empty from the first edit until a
+  suggestion is chosen. In `rnf-chips-input`, `values` changes only when a
+  chip is added or removed. What the application sets counts as chosen.
+  `query` emits as usual.
+
+Set `loading` while suggestions are on their way. Without it, a user who leaves
+early loses valid text, because its suggestion has not arrived. With it, leaving
+changes nothing, and the text is settled when `loading` turns false, unless the
+user is back in the field by then. Set the new suggestions no later than that,
+and end `loading` when the request fails too.
+
+```html
+<rnf-field label="Genre" [error]="error()">
+  <rnf-autocomplete
+    [(value)]="genre"
+    [suggestions]="genres()"
+    [loading]="loading()"
+    requireSelection
+    (query)="search($event)"
+    (unmatched)="error.set('Choose a genre from the list')" />
+</rnf-field>
+```
+
+```ts
+search(text: string) {
+  this.error.set(null);
+  this.loading.set(true);
+  // An answer to an earlier text must not end `loading`.
+  this.request?.unsubscribe();
+  this.request = this.api.genres(text).subscribe({
+    next: (found) => {
+      this.genres.set(found);
+      this.loading.set(false);
+    },
+    error: () => this.loading.set(false),
+  });
+}
+```
 
 ### ChipsInput
 
@@ -366,6 +423,13 @@ text, without the announcement, and moves on.
 
 The other keys are the autocomplete's
 ([Choosing a suggestion](#choosing-a-suggestion)).
+
+With `requireSelection` ([Requiring a choice](#requiring-a-choice)) only
+suggestions become chips, and the paste and separator rules differ. The
+`separator` adds the suggestion that matches the typed text, even when another
+is highlighted, and otherwise keeps the text. Pasted text is not split but goes
+into the text box as if typed. Chips the application sets are kept. A match that
+is already a chip empties the box, without `unmatched`.
 
 ```ts
 import { RnfChipsInput } from '@rn-forge/ng-tailwind';
@@ -388,8 +452,11 @@ import { RnfChipsInput } from '@rn-forge/ng-tailwind';
 | `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
 | `separator` | the key and pasted-text delimiter that commits | `','` |
 | `removeLabel` | required; accessible name of each remove button, described by its chip's text |  |
-| `labels` | `Partial<RnfChipsInputLabels>`; the function `added(value)` returns the text announced when leaving adds the typed text | English |
+| `requireSelection` | boolean; [requires a choice](#requiring-a-choice) | `false` |
+| `loading` | boolean; suggestions are on their way | `false` |
+| `labels` | `Partial<RnfChipsInputLabels>`; the functions `added(value)` and `cleared(text)` return the texts announced when leaving adds a chip or clears unmatched text | English |
 | `query` (output) | emits the text the user types |  |
+| `unmatched` (output) | emits the trimmed text cleared because it matched no suggestion |  |
 
 ### TriStateField
 

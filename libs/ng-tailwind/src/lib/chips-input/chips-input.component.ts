@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -15,14 +16,19 @@ import {
 } from '@angular/core';
 import {
   RnfAutocomplete,
+  type RnfAutocompleteLabels,
   type RnfSuggestion,
 } from '../autocomplete/autocomplete.component';
-import { listenForLeave } from '../autocomplete/leave';
+import {
+  afterOutsidePress,
+  LEAVE_HOST,
+  listenForLeave,
+} from '../autocomplete/leave';
 
 let nextId = 0;
 
 /** The texts of `rnf-chips-input`. */
-export interface RnfChipsInputLabels {
+export interface RnfChipsInputLabels extends RnfAutocompleteLabels {
   /** Announces the chip added on leaving the field. */
   readonly added: (value: string) => string;
 }
@@ -37,10 +43,20 @@ export interface RnfChipsInputLabels {
  *
  * Leaving the field adds the text left in it, and announces the new chip. The announcement ships
  * an English default, as the grid does; `labels` overrides it.
+ *
+ * With `requireSelection`, only a suggestion becomes a chip, as in `rnf-autocomplete`: leaving
+ * adds a match or clears the text and emits `unmatched`; the `separator` and Enter add a match or
+ * keep the text; and pasted text goes into the text box. Chips the application sets are kept.
  */
 @Component({
   selector: 'rnf-chips-input',
   imports: [RnfAutocomplete],
+  viewProviders: [
+    {
+      provide: LEAVE_HOST,
+      useFactory: () => inject<ElementRef<HTMLElement>>(ElementRef),
+    },
+  ],
   host: { class: 'rnf-chips-input' },
   template: `
     <ul class="rnf-chips-list">
@@ -62,8 +78,12 @@ export interface RnfChipsInputLabels {
       [(value)]="text"
       [suggestions]="suggestions()"
       [newLabel]="newLabel()"
+      [requireSelection]="requireSelection()"
+      [loading]="loading()"
+      [labels]="labels()"
       (query)="query.emit($event)"
-      (selected)="commit($event)"
+      (selected)="onSelected($event)"
+      (unmatched)="unmatched.emit($event)"
       (paste)="onPaste($event)" />
     <div class="rnf-chips-live" aria-live="polite">{{ announcement() }}</div>
   `,
@@ -81,23 +101,32 @@ export class RnfChipsInput {
   readonly separator = input(',');
   /** Accessible name of every remove button; each is described by its chip's text. */
   readonly removeLabel = input.required<string>();
+  /** Accepts only suggestions as new chips. */
+  readonly requireSelection = input(false, { transform: booleanAttribute });
+  /** Whether suggestions are on their way; `requireSelection` then waits for them. */
+  readonly loading = input(false, { transform: booleanAttribute });
   /** Overrides of the built-in texts. */
   readonly labels = input<Partial<RnfChipsInputLabels>>({});
   /** Emits the text the user types, once per input event. */
   readonly query = output<string>();
+  /** Emits the trimmed text cleared because it matched no suggestion. */
+  readonly unmatched = output<string>();
 
   protected readonly text = signal('');
   protected readonly announcement = signal('');
   /** The chips still drawn while a press that left the field is under way. */
   private readonly held = signal<readonly string[] | undefined>(undefined);
   protected readonly drawn = computed(() => this.held() ?? this.values());
-  /** Whether a press that started outside the field is under way. */
-  private pressing = false;
   private readonly destroyRef = inject(DestroyRef);
   private readonly autocomplete = viewChild.required(RnfAutocomplete);
   private readonly injector = inject(Injector);
   private readonly baseId = `rnf-chips-${nextId++}`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly afterPress = afterOutsidePress(
+    this.host.nativeElement,
+    this.destroyRef,
+  );
 
   constructor() {
     // Capture phase: aria's combobox stops Enter from bubbling while its popup is expanded,
@@ -108,15 +137,11 @@ export class RnfChipsInput {
       true,
     );
     this.keepFocusOnPress();
-    this.holdDrawingDuringPress();
-    this.host.nativeElement.addEventListener('focusin', (event) => {
-      if (
-        !this.host.nativeElement.contains(event.relatedTarget as Node | null)
-      ) {
-        this.announcement.set('');
-      }
-    });
-    listenForLeave(this.host.nativeElement, () => this.leave());
+    listenForLeave(
+      this.host.nativeElement,
+      () => this.leave(),
+      () => this.announcement.set(''),
+    );
   }
 
   protected chipId(index: number): string {
@@ -139,22 +164,29 @@ export class RnfChipsInput {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key === this.separator()) {
+    const autocomplete = this.autocomplete();
+    const required = this.requireSelection();
+    if (required && event.key === 'Enter' && event.isComposing) {
+      return;
+    }
+    const separator = event.key === this.separator();
+    const modified =
+      event.ctrlKey || event.altKey || event.metaKey || event.shiftKey;
+    // Enter on a highlighted suggestion is aria's: it arrives through `selected`.
+    const enter =
+      event.key === 'Enter' &&
+      (modified || autocomplete.highlighted() === undefined);
+    if (separator || enter) {
       event.preventDefault();
-      this.autocomplete().close();
-      this.commit(this.text());
-    } else if (event.key === 'Enter') {
-      // Enter on a highlighted suggestion is aria's: it arrives through `selected`.
-      const modified =
-        event.ctrlKey || event.altKey || event.metaKey || event.shiftKey;
-      if (modified || this.autocomplete().highlighted() === undefined) {
-        event.preventDefault();
-        this.autocomplete().close();
-        this.commit(this.text());
+      if (required) {
+        autocomplete.chooseMatch();
+      } else {
+        autocomplete.close();
+        this.commit(autocomplete.text());
       }
     } else if (
       event.key === 'Backspace' &&
-      !this.text() &&
+      !autocomplete.text() &&
       this.values().length
     ) {
       this.values.set(this.values().slice(0, -1));
@@ -170,48 +202,33 @@ export class RnfChipsInput {
     });
   }
 
-  /**
-   * The blur comes at `mousedown`, and a chip drawn then can move the pressed button away
-   * before the click. So the drawing waits until after the click.
-   */
-  private holdDrawingDuringPress(): void {
-    const host = this.host.nativeElement;
-    const document = host.ownerDocument;
-    const listeners = new AbortController();
-    const options = { capture: true, signal: listeners.signal };
-    const release = () => {
-      this.pressing = false;
-      // A task later, which is after the `click`.
-      setTimeout(() => this.held.set(undefined));
-    };
-    document.addEventListener(
-      'mousedown',
-      (event) => {
-        this.pressing = !host.contains(event.target as Node);
-      },
-      options,
-    );
-    document.addEventListener('mouseup', release, options);
-    document.addEventListener('dragend', release, options);
-    // A native context menu can swallow the `mouseup`.
-    document.addEventListener('contextmenu', release, options);
-    document.defaultView?.addEventListener('blur', release, {
-      signal: listeners.signal,
-    });
-    this.destroyRef.onDestroy(() => listeners.abort());
-  }
-
   private leave(): void {
     // Emitting once destroyed throws. The `focusout` that Chromium sends as it removes a focused
     // text box comes before that, and is no different from `blur()`: the text is added.
-    if (this.destroyRef.destroyed || !this.text()) {
+    // With `requireSelection` the autocomplete settles the text.
+    if (this.destroyRef.destroyed || this.requireSelection()) {
       return;
     }
-    const before = this.values();
-    if (this.pressing) {
-      this.held.set(before);
+    const text = this.autocomplete().text();
+    if (text) {
+      this.addOnLeave(text);
     }
-    const added = this.text().trim();
+  }
+
+  protected onSelected(value: string): void {
+    if (this.autocomplete().settling) {
+      this.addOnLeave(value);
+    } else {
+      this.commit(value);
+    }
+  }
+
+  /** Adds the chip of a field being left: drawn after the press, and announced. */
+  private addOnLeave(text: string): void {
+    const before = this.values();
+    this.held.set(before);
+    this.afterPress(() => this.held.set(undefined));
+    const added = text.trim();
     this.commit(added);
     if (this.values() !== before) {
       const label = this.labels().added ?? ((value) => `${value} added`);
@@ -220,6 +237,9 @@ export class RnfChipsInput {
   }
 
   protected onPaste(event: ClipboardEvent): void {
+    if (this.requireSelection()) {
+      return;
+    }
     event.preventDefault();
     const pasted = event.clipboardData?.getData('text') ?? '';
     for (const part of pasted.split(this.separator())) {

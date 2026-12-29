@@ -37,7 +37,7 @@ palette's headless registry, in `@rn-forge/ng/core`, so any renderer can use it.
 | [F9.16 — A drawer can open from the start edge](F9.16-start-edge-drawer.md) | Closed | release-10 | 1 Closed |
 | [F9.17 — Segmented control](F9.17-segmented-control.md) | Closed | release-10 | 1 Closed |
 | [F9.18 — Popover](F9.18-popover.md) | Closed | release-10 | 1 Closed |
-| [F9.19 — Suggestions are chosen the same way in every autocomplete field](F9.19-suggestion-selection.md) | Active | release-11 | 2 New · 2 Closed |
+| [F9.19 — Suggestions are chosen the same way in every autocomplete field](F9.19-suggestion-selection.md) | Active | release-11 | 1 New · 3 Closed |
 
 <!-- END derived features -->
 

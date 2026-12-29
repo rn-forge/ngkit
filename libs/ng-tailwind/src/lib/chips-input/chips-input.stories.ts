@@ -1,4 +1,11 @@
-import { Component, inject, output, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
 import { type Meta, type StoryObj } from '@storybook/angular';
 import { type RnfSuggestion } from '../autocomplete/autocomplete.component';
 import { RnfField } from '../field/field.component';
@@ -170,6 +177,71 @@ class RnfChipsInputInOverlaysDemo {
   }
 }
 
+@Component({
+  selector: 'rnf-chips-input-require-selection-demo',
+  imports: [RnfButton, RnfField, RnfChipsInput],
+  template: `
+    <div style="${surface}">
+      <form (submit)="submit($event)">
+        <rnf-field label="Tags" [error]="error()">
+          <rnf-chips-input
+            [(values)]="values"
+            (valuesChange)="picks.set(picks() + 1)"
+            removeLabel="Remove"
+            [suggestions]="found()"
+            [requireSelection]="requireSelection()"
+            [loading]="waiting()"
+            (unmatched)="reject($event)"
+            (query)="search($event)" />
+        </rnf-field>
+        <button rnfButton type="submit">Save</button>
+      </form>
+      <button rnfButton type="button" (click)="waiting.set(false)">
+        Finish loading
+      </button>
+      <output data-testid="log"
+        >submits {{ submits() }}, picks {{ picks() }}, unmatched
+        {{ unmatched() }}, value {{ values().join('|') }}</output
+      >
+    </div>
+  `,
+})
+class RnfChipsInputRequireSelectionDemo {
+  readonly requireSelection = input(true);
+  readonly loading = input(false);
+
+  /** `loading`, until "Finish loading" ends it. */
+  protected readonly waiting = linkedSignal(() => this.loading());
+  protected readonly values = signal<readonly string[]>([]);
+  protected readonly found = signal<readonly RnfSuggestion[]>([]);
+  protected readonly error = signal<string | null>(null);
+  protected readonly unmatched = signal('none');
+  protected readonly submits = signal(0);
+  protected readonly picks = signal(0);
+
+  protected search(text: string): void {
+    this.error.set(null);
+    const needle = text.toLowerCase();
+    this.found.set(
+      needle
+        ? tags.filter((s) =>
+            (s.label ?? s.value).toLowerCase().startsWith(needle),
+          )
+        : [],
+    );
+  }
+
+  protected reject(text: string): void {
+    this.unmatched.set(text);
+    this.error.set('Choose one from the list');
+  }
+
+  protected submit(event: Event): void {
+    event.preventDefault();
+    this.submits.set(this.submits() + 1);
+  }
+}
+
 const meta: Meta<RnfChipsInput> = {
   title: 'Components/ChipsInput',
   component: RnfChipsInput,
@@ -208,5 +280,26 @@ export const InOverlays: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfChipsInputInOverlaysDemo] },
     template: '<rnf-chips-input-in-overlays-demo />',
+  }),
+};
+
+/**
+ * With `requireSelection`, only a suggestion is accepted; the field's error is driven by
+ * `unmatched`. With `loading`, leaving waits until "Finish loading".
+ */
+export const RequireSelection: StoryObj<{
+  requireSelection: boolean;
+  loading: boolean;
+}> = {
+  args: { requireSelection: true, loading: false },
+  argTypes: {
+    requireSelection: { control: 'boolean' },
+    loading: { control: 'boolean' },
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [RnfChipsInputRequireSelectionDemo] },
+    template:
+      '<rnf-chips-input-require-selection-demo [requireSelection]="requireSelection" [loading]="loading" />',
   }),
 };

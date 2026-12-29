@@ -50,6 +50,7 @@ export { RnfControl } from './lib/field/control.directive';
 export { RnfField } from './lib/field/field.component';
 export {
   RnfAutocomplete,
+  type RnfAutocompleteLabels,
   type RnfSuggestion,
 } from './lib/autocomplete/autocomplete.component';
 export {
