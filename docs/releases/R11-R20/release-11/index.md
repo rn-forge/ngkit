@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | in progress |
+| **Status** | shipped |
 | **Start Date** | 2026-12-29 |
+| **Finish Date** | 2026-12-30 |
 
 [Back to releases](../../index.md) · [Releasing](../../../runbooks/releasing.md)
 
@@ -84,7 +85,10 @@ F21.2 and E21, and so did S20.13.1, S20.14.1 and S20.15.1, closing F20.13 to
 F20.15 and E20. S9.19.1 to S9.19.4 closed the same day; the owner's Storybook
 check passed on 2026-12-29, closing F9.19 and E9. Dependabot #54 to #57 are
 absorbed. The release was cut as `v0.12.0` (`task version -- minor` on
-`feature/release-11`).
+`feature/release-11`). Pull request #58 merged 2026-12-30 as `064257f`, and
+Release 11 shipped as `v0.12.0`: the `main` run (52696914423) passed, including
+`release` and `verify-release`. Dependabot #54 to #57 are merged, and none is
+open against `main`. Nothing remains.
 
 ## Commits
 
@@ -100,3 +104,12 @@ $ git log --oneline -E --grep '[FS]21\.[12]|[FS]9\.19|[FS]20\.1[3-5]'
   the tarballs of every `publishable` project, per the runbook.
 - No Dependabot pull request is open against `main`, or each open one is listed
   here as deferred, with its reason.
+
+## Shipped
+
+| Deliverable | Version | Tag | Commit | Verification |
+| -- | -- | -- | -- | -- |
+| `@rn-forge/ng` | `0.12.0` | `v0.12.0` | `064257f` | `rn-forge-ng-0.12.0.tgz` attached to the published GitHub Release [v0.12.0](https://github.com/rn-forge/ngkit/releases/tag/v0.12.0) (2026-12-30T06:58:54Z); on [npm](https://www.npmjs.com/package/@rn-forge/ng/v/0.12.0) with provenance |
+| `@rn-forge/ng-bootstrap` | `0.12.0` | `v0.12.0` | `064257f` | `rn-forge-ng-bootstrap-0.12.0.tgz` attached to the published GitHub Release [v0.12.0](https://github.com/rn-forge/ngkit/releases/tag/v0.12.0) (2026-12-30T06:58:54Z); on [npm](https://www.npmjs.com/package/@rn-forge/ng-bootstrap/v/0.12.0) with provenance; the package declares `@rn-forge/ng` as `^0.12.0` |
+| `@rn-forge/ng-tailwind` | `0.12.0` | `v0.12.0` | `064257f` | `rn-forge-ng-tailwind-0.12.0.tgz` attached to the published GitHub Release [v0.12.0](https://github.com/rn-forge/ngkit/releases/tag/v0.12.0) (2026-12-30T06:58:54Z); on [npm](https://www.npmjs.com/package/@rn-forge/ng-tailwind/v/0.12.0) with provenance; the package declares `@rn-forge/ng` as `^0.12.0` |
+| `@rn-forge/ng-plugin` | `0.12.0` | `v0.12.0` | `064257f` | `rn-forge-ng-plugin-0.12.0.tgz` attached to the published GitHub Release [v0.12.0](https://github.com/rn-forge/ngkit/releases/tag/v0.12.0) (2026-12-30T06:58:54Z); on [npm](https://www.npmjs.com/package/@rn-forge/ng-plugin/v/0.12.0) with provenance; `verify-release` passed in `main` run 52696914423 |
