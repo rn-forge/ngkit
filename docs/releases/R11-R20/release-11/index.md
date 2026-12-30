@@ -39,7 +39,7 @@ finding or an owner request:
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F9.19 — Suggestions are chosen the same way in every autocomplete field](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-suggestion-selection.md) | E9 | Active |
+| [F9.19 — Suggestions are chosen the same way in every autocomplete field](../../../specs/epics/E1-E10/E9-presentation-primitives/F9.19-suggestion-selection.md) | E9 | Closed |
 | [F20.13 — An application can set the focused row](../../../specs/epics/E11-E20/E20-data-grid/F20.13-set-focused-row.md) | E20 | Closed |
 | [F20.14 — A finger can resize a column](../../../specs/epics/E11-E20/E20-data-grid/F20.14-touch-column-resize.md) | E20 | Closed |
 | [F20.15 — The grid's own messages line up with the header](../../../specs/epics/E11-E20/E20-data-grid/F20.15-state-block-alignment.md) | E20 | Closed |
@@ -81,9 +81,10 @@ to the pointer (S20.14.1). `CHANGELOG.md` lists them under Upgrading.
 Started 2026-12-29 on `feature/release-11`. S21.1.1 and S21.1.2 closed
 2026-12-29, closing F21.1. S21.2.1 and S21.2.2 closed the same day, closing
 F21.2 and E21, and so did S20.13.1, S20.14.1 and S20.15.1, closing F20.13 to
-F20.15 and E20. S9.19.1 to S9.19.4 closed the same day; F9.19 stays Active until
-the owner has done its Storybook check. Dependabot #54 to #57 are absorbed. The
-release was cut as `v0.12.0` (`task version -- minor` on `feature/release-11`).
+F20.15 and E20. S9.19.1 to S9.19.4 closed the same day; the owner's Storybook
+check passed on 2026-12-29, closing F9.19 and E9. Dependabot #54 to #57 are
+absorbed. The release was cut as `v0.12.0` (`task version -- minor` on
+`feature/release-11`).
 
 ## Commits
 
