@@ -13,5 +13,5 @@ docs = [
     "mdformat-front-matters>=2.2.0",
     "mdformat-gfm>=0.4",
     "mdformat-mkdocs>=6.0.2",
-    "mkdocs-material>=9.8.2",
+    "mkdocs-material>=9.8.3",
 ]

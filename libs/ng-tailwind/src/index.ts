@@ -50,9 +50,13 @@ export { RnfControl } from './lib/field/control.directive';
 export { RnfField } from './lib/field/field.component';
 export {
   RnfAutocomplete,
+  type RnfAutocompleteLabels,
   type RnfSuggestion,
 } from './lib/autocomplete/autocomplete.component';
-export { RnfChipsInput } from './lib/chips-input/chips-input.component';
+export {
+  RnfChipsInput,
+  type RnfChipsInputLabels,
+} from './lib/chips-input/chips-input.component';
 export {
   RnfTriStateField,
   type RnfTriState,

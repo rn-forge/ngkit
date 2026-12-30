@@ -1,5 +1,78 @@
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-29
+
+Release 11 makes `rnf-autocomplete` and `rnf-chips-input` in
+`@rn-forge/ng-tailwind` choose suggestions by the same rules (F9.19), lets an
+application set the grid's focused row and a finger resize its columns (F20.13
+to F20.15), and fits `configure-testing` to the application (F21.2). No API is
+removed; some defaults change.
+
+### ⬆️ Upgrading
+
+- `@rn-forge/ng-tailwind`: `rnf-autocomplete` and `rnf-chips-input` open their
+  list with nothing highlighted; the first suggestion used to be. Enter picks
+  a suggestion only after an arrow key, so a test that pressed Enter at once
+  must press ArrowDown first. Down now enters at the first suggestion and Up
+  at the last.
+- `@rn-forge/ng-tailwind`: with nothing highlighted, Enter in `rnf-autocomplete`
+  closes the list and can submit the form, and in `rnf-chips-input` it adds
+  the typed text, not the first suggestion. Home and End move the text caret.
+- `@rn-forge/ng-tailwind`: Tab on a highlighted suggestion now chooses it, with
+  `selected` or a new chip, and moves on.
+- `@rn-forge/ng-tailwind`: the highlighted option is marked
+  `data-highlighted="true"`. A style or test that used `data-active` for it
+  must change.
+- `@rn-forge/ng-tailwind`: text left in an `rnf-chips-input` becomes a chip when
+  the focus leaves the field, by Tab or a click elsewhere; it used to stay in
+  the box, outside `values`. The new chip is announced, "Jazz added" by
+  default (`labels.added`).
+- `@rn-forge/ng-tailwind`: where the main pointer is a finger
+  (`pointer: coarse`), each suggestion is at least 2.75rem high, and a grid
+  column's resize handle is 1.5rem wide instead of 0.5rem. A tap on the handle
+  does not sort.
+- `@rn-forge/ng-tailwind`: dragging a column's resize handle changes the width
+  by the distance dragged; the column edge used to jump to the pointer. A
+  press without movement changes no width. `GridHarness.resizeColumn` in a
+  browser therefore widens the column by `px`, and a `px` of 0 changes
+  nothing.
+- `@rn-forge/ng-tailwind`: the grid's built-in empty, loading and error blocks
+  are as wide as the header, wider than before by the cell padding on each
+  side. Content from your own templates does not move.
+
+### 🚀 Features
+
+- `@rn-forge/ng-tailwind`: `requireSelection` on `rnf-autocomplete` and
+  `rnf-chips-input` accepts only a suggestion, or a value the application
+  sets. Other text is cleared on leaving, emitted by the `unmatched` output
+  and announced, "… is not in the list and was cleared" by default
+  (`labels.cleared`). Set `loading` while suggestions are on their way.
+- `@rn-forge/ng-tailwind`: `labels` on both fields overrides their
+  announcements, typed `RnfAutocompleteLabels` and `RnfChipsInputLabels`.
+- `@rn-forge/ng-tailwind`: `focusRow(id)` on `rnf-grid` makes a loaded row the
+  focused row and scrolls to it, for an editor with Previous and Next buttons;
+  `{ domFocus: true }` also moves the browser's focus there.
+- `@rn-forge/ng-plugin`: `configure-testing` adds Vitest 5 when the declared
+  Angular accepts it (22.2.0 or later) and Vitest 4 otherwise, keeps `vitest`
+  and `@vitest/coverage-v8` in step, and warns when the result cannot install
+  Vitest 5.
+- `@rn-forge/ng-plugin`: `configure-testing` accepts a `test` target that runs
+  `@angular/build:unit-test`, which Nx gives a new Angular application, as
+  well as `@nx/angular:unit-test`. It now refuses a target that runs Karma.
+
+### 🩹 Fixes
+
+- `@rn-forge/ng-tailwind`: with no suggestions to show, `rnf-autocomplete` no
+  longer swallows Home, End, Enter and Escape.
+- `@rn-forge/ng-tailwind`: the grid no longer takes the focus back from an
+  element outside it.
+
+### 🏡 Chores
+
+- The development dependencies are updated (Vitest 5, Angular 22.3.4, Playwright
+  1.66.1, `eslint-plugin-storybook` 11, Verdaccio 7 and others). No dependency
+  or peer range of a published package changes.
+
 ## [0.11.0] - 2026-12-27
 
 Release 10 adds a segmented control, a popover, single-choice menu items and a

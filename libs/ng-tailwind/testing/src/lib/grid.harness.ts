@@ -179,9 +179,9 @@ export class GridHarness extends ComponentHarness {
   }
 
   /**
-   * Drags the column's resize handle so the column ends `px` pixels wide: `pointerdown` at 0,
-   * `pointermove` to `px`, `pointerup`. It is exact in a unit test, where the header cell's left
-   * edge is 0; in a browser the width is `px` minus the cell's left edge.
+   * Drags the column's resize handle: `pointerdown` at 0, `pointermove` to `px`, `pointerup`.
+   * In a unit test, where the header cell's edges are 0, the column ends `px` pixels wide. In a
+   * browser it widens by `px` from its current width. A `px` of 0 changes nothing.
    */
   async resizeColumn(id: string, px: number): Promise<void> {
     const handle = await this.locatorForOptional(

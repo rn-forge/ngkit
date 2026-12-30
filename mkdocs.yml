@@ -125,6 +125,7 @@ nav:
               - F9.16 — A drawer can open from the start edge: specs/epics/E1-E10/E9-presentation-primitives/F9.16-start-edge-drawer.md
               - F9.17 — Segmented control: specs/epics/E1-E10/E9-presentation-primitives/F9.17-segmented-control.md
               - F9.18 — Popover: specs/epics/E1-E10/E9-presentation-primitives/F9.18-popover.md
+              - F9.19 — Suggestions are chosen the same way in every autocomplete field: specs/epics/E1-E10/E9-presentation-primitives/F9.19-suggestion-selection.md
           - E10 — Connected menu:
               - specs/epics/E1-E10/E10-connected-menu/index.md
               - F10.1 — Menu: specs/epics/E1-E10/E10-connected-menu/F10.1-menu.md
@@ -195,7 +196,15 @@ nav:
               - F20.10 — A selected row can have an edge: specs/epics/E11-E20/E20-data-grid/F20.10-selected-row-edge.md
               - F20.11 — A grid can leave out "all matching": specs/epics/E11-E20/E20-data-grid/F20.11-all-matching-opt-out.md
               - F20.12 — Rows can be reordered: specs/epics/E11-E20/E20-data-grid/F20.12-row-reorder.md
+              - F20.13 — An application can set the focused row: specs/epics/E11-E20/E20-data-grid/F20.13-set-focused-row.md
+              - F20.14 — A finger can resize a column: specs/epics/E11-E20/E20-data-grid/F20.14-touch-column-resize.md
+              - F20.15 — The grid's own messages line up with the header: specs/epics/E11-E20/E20-data-grid/F20.15-state-block-alignment.md
               - E20 — Design: specs/epics/E11-E20/E20-data-grid/design.md
+      - E21–E30:
+          - E21 — Node 26:
+              - specs/epics/E21-E30/E21-node-26/index.md
+              - F21.1 — The tests pass on Node 26: specs/epics/E21-E30/E21-node-26/F21.1-tests-pass-on-node-26.md
+              - F21.2 — `configure-testing` picks a Vitest that fits the application: specs/epics/E21-E30/E21-node-26/F21.2-generator-picks-vitest-version.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

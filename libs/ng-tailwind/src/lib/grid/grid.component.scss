@@ -257,6 +257,10 @@
     padding: 1rem var(--rnf-grid-cell-padding-x);
   }
 
+  .rnf-grid-state-own {
+    padding-inline: 0;
+  }
+
   /* Visually hidden, still announced. */
   .rnf-grid-live {
     position: absolute;
@@ -278,6 +282,10 @@
     inline-size: 0.5rem;
     cursor: col-resize;
     touch-action: none;
+
+    @media (pointer: coarse) {
+      inline-size: 1.5rem;
+    }
 
     &::after {
       content: '';

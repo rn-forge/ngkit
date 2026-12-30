@@ -315,7 +315,7 @@ export type RnfGridRowClick = 'select' | 'activate' | 'focus';
         </div>
       </div>
       @if (state(); as s) {
-        <div class="rnf-grid-state">
+        <div class="rnf-grid-state" [class.rnf-grid-state-own]="ownBlock()">
           @switch (s) {
             @case ('error') {
               @if (errorSlot(); as tpl) {
@@ -445,6 +445,16 @@ export class RnfGrid<T, K> {
   private readonly emptySlot = contentChild(RnfGridEmpty);
   private readonly loadingSlot = contentChild(RnfGridLoading);
   private readonly errorSlot = contentChild(RnfGridError);
+  /** Whether the current state shows a built-in block, which has no side padding. */
+  protected readonly ownBlock = computed(() => {
+    const slots = {
+      empty: this.emptySlot,
+      loading: this.loadingSlot,
+      error: this.errorSlot,
+    };
+    const state = this.state();
+    return state !== null && !slots[state]();
+  });
   protected readonly retry = () => this.list().retry();
 
   private readonly definitions = contentChildren(RnfGridColumn);
@@ -457,6 +467,8 @@ export class RnfGrid<T, K> {
   protected readonly announcement = signal('');
   private hadFocus = false;
   private pendingFocus: number | null = null;
+  /** The row `focusRow` still has to scroll into view. */
+  private pendingReveal: number | null = null;
 
   protected readonly rowHeight = signal(FALLBACK_ROW_HEIGHT);
   private readonly range = signal({ start: 0, end: 0 });
@@ -623,6 +635,7 @@ export class RnfGrid<T, K> {
     });
     afterEveryRender(() => {
       this.syncCellControls();
+      this.revealPending();
       this.focusPending();
       this.restoreFocus();
     });
@@ -687,6 +700,22 @@ export class RnfGrid<T, K> {
       emitted = focused;
       untracked(() => this.rowFocus.emit(focused));
     });
+  }
+
+  /**
+   * Makes the loaded row with this id the focused row and scrolls the grid to show it; the page
+   * around the grid does not scroll. An id that is not loaded does nothing. The DOM focus stays
+   * where it is, unless `domFocus` asks to move it to the row, which may also scroll the page.
+   */
+  focusRow(id: K, options?: { readonly domFocus?: boolean }): void {
+    const list = this.list();
+    const index = list.rows().findIndex((r) => list.rowId(r) === id);
+    if (index < 0) return;
+    this.focus().focusId(id);
+    this.pendingReveal = index;
+    if (options?.domFocus) this.pendingFocus = index;
+    // A call for the row that is already focused changes no signal, so ask for a render.
+    afterNextRender(() => this.revealPending(), { injector: this.injector });
   }
 
   protected ariaSortOf(key: string): 'ascending' | 'descending' | 'none' {
@@ -787,8 +816,17 @@ export class RnfGrid<T, K> {
   }
 
   private readonly measured = signal<ReadonlyMap<string, number>>(new Map());
-  private drag: { readonly id: string; readonly pointerId: number } | null =
-    null;
+  /** The running resize drag. */
+  private drag: {
+    readonly id: string;
+    readonly pointerId: number;
+    /** Where the press was. */
+    readonly x: number;
+    /** From the header cell's right edge to the press. */
+    readonly offset: number;
+    /** Whether the pointer has left the press position, after which every move counts. */
+    moved: boolean;
+  } | null = null;
 
   protected minOf(def: RnfGridColumn): number {
     return parseFloat(def.minWidth());
@@ -851,15 +889,26 @@ export class RnfGrid<T, K> {
     event.preventDefault();
     event.stopPropagation();
     this.measure(id, event);
-    this.drag = { id, pointerId: event.pointerId };
+    const { right } = this.cellOf(event.target).getBoundingClientRect();
+    this.drag = {
+      id,
+      pointerId: event.pointerId,
+      x: event.clientX,
+      offset: event.clientX - right,
+      moved: false,
+    };
     const target = event.target as HTMLElement;
     if (target.setPointerCapture) target.setPointerCapture(event.pointerId);
   }
 
   protected onResizeMove(id: string, event: PointerEvent): void {
-    if (this.drag?.id !== id) return;
+    const drag = this.drag;
+    if (drag?.id !== id) return;
+    // A move in place would turn an `fr` width into pixels.
+    if (!drag.moved && event.clientX === drag.x) return;
+    drag.moved = true;
     const left = this.cellOf(event.target).getBoundingClientRect().left;
-    this.setWidth(id, event.clientX - left);
+    this.setWidth(id, event.clientX - drag.offset - left);
   }
 
   protected endResize(event: PointerEvent): void {
@@ -1132,6 +1181,31 @@ export class RnfGrid<T, K> {
     this.pendingFocus = index;
   }
 
+  /**
+   * Scrolls the viewport, and nothing around it, until the row of `focusRow` is fully visible
+   * below the header. It stays pending until the row is rendered: before that the content can
+   * be too short for the browser to reach the position.
+   */
+  private revealPending(): void {
+    const index = this.pendingReveal;
+    if (index === null) return;
+    if (index !== this.focus().index()) {
+      this.pendingReveal = null;
+      return;
+    }
+    // Nothing is rendered yet, so the row height is not measured.
+    if (this.range().end === 0) return;
+    const viewport: HTMLElement = this.viewport().elementRef.nativeElement;
+    const height = this.rowHeight();
+    const { scrollTop, clientHeight } = viewport;
+    // The sticky header is one row high and lies in the scrolled content.
+    const above = index * height;
+    const below = (index + 2) * height - clientHeight;
+    if (above < scrollTop) viewport.scrollTop = above;
+    else if (below > scrollTop) viewport.scrollTop = below;
+    if (this.rowElement(index)) this.pendingReveal = null;
+  }
+
   /** Moves DOM focus to the row a key moved to once the viewport has rendered it. */
   private focusPending(): void {
     const index = this.pendingFocus;
@@ -1147,11 +1221,15 @@ export class RnfGrid<T, K> {
   }
 
   private focusRowElement(index: number): boolean {
-    const row = this.host.nativeElement.querySelector<HTMLElement>(
-      `[data-row-index="${index}"]`,
-    );
+    const row = this.rowElement(index);
     row?.focus();
     return row !== null;
+  }
+
+  private rowElement(index: number): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>(
+      `[data-row-index="${index}"]`,
+    );
   }
 
   protected onGridFocus(): void {
@@ -1175,11 +1253,11 @@ export class RnfGrid<T, K> {
 
   /** Focus fell to the document when a scroll destroyed the focused row: take it back. */
   private restoreFocus(): void {
-    const host = this.host.nativeElement;
+    const active = document.activeElement;
     if (
       this.hadFocus &&
       document.hasFocus() &&
-      !host.contains(document.activeElement)
+      (active === null || active === document.body)
     ) {
       this.gridEl().nativeElement.focus({ preventScroll: true });
     }

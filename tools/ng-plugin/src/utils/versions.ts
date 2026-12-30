@@ -50,9 +50,11 @@ export const COMPODOC_DEPENDENCIES: Readonly<Record<string, string>> = {
   '@compodoc/compodoc': '^2.0.0',
 };
 
-/** Root devDependency versions `configure-testing` adds for Vitest. */
-export const VITEST_DEPENDENCIES: Readonly<Record<string, string>> = {
-  vitest: '^4.1.12',
-  '@vitest/coverage-v8': '^4.1.12',
-  jsdom: '^27.4.0',
-};
+/** The `vitest` and `@vitest/coverage-v8` range for Angular 22.2 and later. */
+export const VITEST_5_VERSION = '^5.1.2';
+
+/** The `vitest` and `@vitest/coverage-v8` range for older or unknown Angular. */
+export const VITEST_4_VERSION = '^4.1.12';
+
+/** The `jsdom` range `configure-testing` adds. */
+export const JSDOM_VERSION = '^27.4.0';

@@ -38,6 +38,10 @@ pnpm exec nx e2e ng-demo-e2e        # playwright e2e, run locally
 pnpm exec nx show project ng-demo   # list all available targets for a project
 ```
 
+The unit tests pass on Node 24 and Node 26; CI runs on Node 24. Nx saves test
+results separately for each Node major version, so a pass on one is never reused
+for the other.
+
 Targets are either
 [inferred automatically](https://nx.dev/concepts/inferred-tasks) from plugins
 (`nx.json#plugins`) or defined explicitly in each project's `project.json`.

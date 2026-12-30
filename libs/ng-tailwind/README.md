@@ -325,20 +325,115 @@ search(text: string) {
 
 | Input | Values | Default |
 | -- | -- | -- |
-| `value` | two-way; the input's text | `''` |
+| `value` | two-way; the input's text, or with `requireSelection` only a chosen or application-set value | `''` |
 | `suggestions` | `RnfSuggestion[]`: `value`, optional `label`, optional `existing` | `[]` |
 | `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
+| `requireSelection` | boolean; [requires a choice](#requiring-a-choice) | `false` |
+| `loading` | boolean; suggestions are on their way | `false` |
+| `labels` | `Partial<RnfAutocompleteLabels>`; the function `cleared(text)` returns the text announced when unmatched text is cleared | English |
 | `query` (output) | emits the text the user types |  |
 | `selected` (output) | emits the `value` of an option the user picks |  |
+| `unmatched` (output) | emits the trimmed text cleared because it matched no suggestion |  |
+
+#### Choosing a suggestion
+
+The list opens with nothing highlighted, and the focus stays in the text box.
+`rnf-chips-input` works the same way, except that Enter with nothing highlighted
+adds the typed text as a chip.
+
+| Key or action | What happens |
+| -- | -- |
+| Down or Up | the highlight enters at the first or last suggestion, then moves, wrapping at the ends |
+| Enter | chooses the highlighted suggestion; with none, closes the list and acts as in a plain text box, so it can submit a form |
+| Tab | chooses the highlighted suggestion, if any, and moves to the next field; Shift+Tab chooses nothing |
+| click or tap | chooses the suggestion, highlighted or not |
+| Escape | closes the list and keeps the text |
+| Space | types a space |
+
+Typing removes the highlight. So does replacing `suggestions` with a list that
+lacks the highlighted one.
+
+Where the main pointer is a finger (`pointer: coarse`), each suggestion is at
+least 2.75rem high, so that a tap does not land on its neighbour.
+
+#### Requiring a choice
+
+Turn on `requireSelection`, on `rnf-autocomplete` or `rnf-chips-input`, when
+only known values are valid. A match is the first suggestion whose `value` or
+`label` equals the text, ignoring case and surrounding spaces.
+
+- **Leaving the field** chooses the match. Without one it clears the text, tells
+  screen readers so, and emits the text through `unmatched`. When a click left
+  the field, `unmatched` waits until the click is done, so a message you show
+  cannot move the clicked button away.
+- **Enter** with nothing highlighted chooses the match, and without one keeps
+  the text. In neither case does it submit the form. In `rnf-autocomplete`,
+  Enter on an empty box or on a chosen value acts as in a plain text box; in
+  `rnf-chips-input` it never submits.
+- **The value** of `rnf-autocomplete` is empty from the first edit until a
+  suggestion is chosen. In `rnf-chips-input`, `values` changes only when a
+  chip is added or removed. What the application sets counts as chosen.
+  `query` emits as usual.
+
+Set `loading` while suggestions are on their way. Without it, a user who leaves
+early loses valid text, because its suggestion has not arrived. With it, leaving
+changes nothing, and the text is settled when `loading` turns false, unless the
+user is back in the field by then. Set the new suggestions no later than that,
+and end `loading` when the request fails too.
+
+```html
+<rnf-field label="Genre" [error]="error()">
+  <rnf-autocomplete
+    [(value)]="genre"
+    [suggestions]="genres()"
+    [loading]="loading()"
+    requireSelection
+    (query)="search($event)"
+    (unmatched)="error.set('Choose a genre from the list')" />
+</rnf-field>
+```
+
+```ts
+search(text: string) {
+  this.error.set(null);
+  this.loading.set(true);
+  // An answer to an earlier text must not end `loading`.
+  this.request?.unsubscribe();
+  this.request = this.api.genres(text).subscribe({
+    next: (found) => {
+      this.genres.set(found);
+      this.loading.set(false);
+    },
+    error: () => this.loading.set(false),
+  });
+}
+```
 
 ### ChipsInput
 
 A multi-value field: the values show as removable chips before a text input that
 commits typed or suggested text as new chips. The input and its suggestions are
-an `rnf-autocomplete`. Enter or the `separator` commits the typed text,
-Backspace on an empty input removes the last chip, and pasted text is split on
-the `separator`. Blank and duplicate values are skipped. Inside an `rnf-field`
-it is labelled like any control.
+an `rnf-autocomplete`. Enter chooses the highlighted suggestion, or with none
+commits the typed text; the `separator` always commits the typed text, Backspace
+on an empty input removes the last chip, and pasted text is split on the
+`separator`. Blank and duplicate values are skipped. Inside an `rnf-field` it is
+labelled like any control.
+
+Leaving the field, by Tab or by a click elsewhere, adds the typed text as a
+chip, so it is not lost. A screen reader hears "Jazz added"; pass a function to
+change the text, as in `[labels]="{ added: announceTag }"`. Only Tab on a
+highlighted suggestion differs: it adds the suggestion instead of the typed
+text, without the announcement, and moves on.
+
+The other keys are the autocomplete's
+([Choosing a suggestion](#choosing-a-suggestion)).
+
+With `requireSelection` ([Requiring a choice](#requiring-a-choice)) only
+suggestions become chips, and the paste and separator rules differ. The
+`separator` adds the suggestion that matches the typed text, even when another
+is highlighted, and otherwise keeps the text. Pasted text is not split but goes
+into the text box as if typed. Chips the application sets are kept. A match that
+is already a chip empties the box, without `unmatched`.
 
 ```ts
 import { RnfChipsInput } from '@rn-forge/ng-tailwind';
@@ -361,7 +456,11 @@ import { RnfChipsInput } from '@rn-forge/ng-tailwind';
 | `newLabel` | marker text for a suggestion with `existing: false` | a `+` |
 | `separator` | the key and pasted-text delimiter that commits | `','` |
 | `removeLabel` | required; accessible name of each remove button, described by its chip's text |  |
+| `requireSelection` | boolean; [requires a choice](#requiring-a-choice) | `false` |
+| `loading` | boolean; suggestions are on their way | `false` |
+| `labels` | `Partial<RnfChipsInputLabels>`; the functions `added(value)` and `cleared(text)` return the texts announced when leaving adds a chip or clears unmatched text | English |
 | `query` (output) | emits the text the user types |  |
+| `unmatched` (output) | emits the trimmed text cleared because it matched no suggestion |  |
 
 ### TriStateField
 
@@ -929,6 +1028,7 @@ import {
 | `rnf-grid` | `rowClick` | `'select'` (default); `'activate'`: a plain click emits `rowActivate` and leaves the selection alone; `'focus'`: a click only focuses and marks the row, and a double-click emits `rowActivate` |
 | `rnf-grid` | `rowActivate` | output; `{ row, index }` on Enter on the focused row, a plain click on a row with `rowClick="activate"`, or a double-click with `rowClick="focus"` |
 | `rnf-grid` | `rowFocus` | output; `{ row, index }` when the focused row changes, by pointer, key or a reload, and `null` when no row is focused any more; a click with `rowClick="activate"` emits `rowActivate` first |
+| `rnf-grid` | `focusRow(id, options?)` | method; makes the loaded row with that id the focused row and scrolls it into view; `{ domFocus: true }` also moves the DOM focus to it; an id that is not loaded does nothing |
 | `rnf-grid` | `reorderable` | `false` (default); `true`: each row starts with a drag handle, and Alt+ArrowUp and Alt+ArrowDown ask to move the focused row; the handles are disabled while the list is sorted, the keys while it is sorted or loading, and the new position is announced |
 | `rnf-grid` | `rowMove` | output; `{ row, from, to }`; the application moves the row at once, for example with the list's `moveRow`, and moves it back if its save fails |
 | `rnf-grid-column` | `id` | required; the row property the default cell shows |
@@ -943,7 +1043,9 @@ import {
 | `rnf-grid-column` | `visible` | `true`; `false` hides the column until `columnState` shows it, and is what Reset restores; `hideable: false` wins |
 
 Each resizable header has a resize handle (a `role="separator"` at its inline
-end). Dragging it, or pressing ArrowRight or ArrowLeft on it (16 px, 64 px with
+end). The handle covers the last 0.5rem of the header, or the last 1.5rem where
+the main pointer is a finger (`pointer: coarse`); a click or tap on it never
+sorts. Dragging it, or pressing ArrowRight or ArrowLeft on it (16 px, 64 px with
 Shift), writes the column's width in pixels, never below `minWidth`, to the
 grid's `columnState`, so the consumer can persist it. Enter or a double-click
 resets the column to its declared `width`.
@@ -977,10 +1079,12 @@ With no rows the header stays and the rest of the grid shows one state: an error
 (danger `rnf-state-block` with Retry), the first load (`rnf-page-skeleton`, and
 `aria-busy` on the grid) or empty (neutral block). Replace any of them with a
 content template: `ng-template[rnfGridEmpty]`, `ng-template[rnfGridLoading]`, or
-`ng-template[rnfGridError]` (`let-error`, `let-retry="retry"`). While more rows
-exist the last row is a loader row spanning every column: "Loading more rows…"
-with an indeterminate progress bar, or after a failed page the page error and
-Retry; the grid asks for no more pages until Retry.
+`ng-template[rnfGridError]` (`let-error`, `let-retry="retry"`). The built-in
+blocks are as wide as the header row; template content keeps the cell padding at
+its sides. While more rows exist the last row is a loader row spanning every
+column: "Loading more rows…" with an indeterminate progress bar, or after a
+failed page the page error and Retry; the grid asks for no more pages until
+Retry.
 
 Every string is a label. `provideRnForgeGridConfig({ labels })` overrides the
 English defaults for the application (the provider is optional), and the

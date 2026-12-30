@@ -134,8 +134,8 @@ An existing project of the same name is refused before any change. It writes:
 
 ## `configure-testing`
 
-Sets an Angular application's or library's Vitest Angular test target to the
-rn-forge defaults. It needs `@nx/angular` in the workspace.
+Sets up an Angular application's or library's unit tests on Vitest, with the
+rn-forge coverage defaults. It needs `@nx/angular` in the workspace.
 
 ```bash
 pnpm nx g @rn-forge/ng-plugin:configure-testing my-ui --coverageThreshold=80
@@ -148,8 +148,25 @@ pnpm nx g @rn-forge/ng-plugin:configure-testing my-ui --coverageThreshold=80
 | `reporters` | string | `text,html,json` | Comma-separated coverage reporters |
 | `skipInstall` | boolean | `false` | Skip dependency installation |
 
-It adds or updates the `@nx/angular:unit-test` `test` target (coverage on,
-reporters and thresholds), adds `vitest/globals`, the `src` includes and the
-story excludes to `tsconfig.spec.json`, and declares `vitest`,
-`@vitest/coverage-v8` and `jsdom` as root devDependencies; a `test` target with
-another executor is refused.
+It adds or updates the `test` target (coverage on, reporters and thresholds),
+adds `vitest/globals`, the `src` includes and the story excludes to
+`tsconfig.spec.json`, and declares `vitest`, `@vitest/coverage-v8` and `jsdom`
+as root devDependencies.
+
+An existing `test` target that runs `@nx/angular:unit-test` or
+`@angular/build:unit-test` keeps its executor; a project without a `test` target
+gets one that runs `@nx/angular:unit-test`. A target with any other executor, or
+with `runner: karma` in its options, stops the generator with an error.
+
+A version already declared in `dependencies` or `devDependencies` is kept. When
+only one of `vitest` and `@vitest/coverage-v8` is declared, the other gets the
+same range. When neither is, the version depends on Angular's: `^5.1.2` for
+Angular 22.2.0 or later, `^4.1.12` for an older or unknown one. Angular's
+version is the lowest that the declared range of `@angular/build` allows, or of
+`@angular/core` when `@angular/build` is not declared. It is unknown for a range
+without a number, such as `latest`.
+
+A warning is logged when the resulting `vitest` range excludes Vitest 5: with
+Vitest 4 or older, tests that use `localStorage` fail on Node 25 and later,
+which includes Node 26. Upgrade `vitest` and `@vitest/coverage-v8` to `^5.1.2`,
+after upgrading Angular to 22.2 or later if it is older.

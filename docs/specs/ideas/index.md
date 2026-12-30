@@ -10,4 +10,3 @@ epic or feature and deletes both; a dropped idea's row and page are deleted too.
 
 | Idea | Summary | Source |
 | -- | -- | -- |
-| Grid state block lines up with the header | The grid's empty, loading and error block sits 8 px inside the header on each side, because `.rnf-grid-state` has the cells' inline padding (`--rnf-grid-cell-padding-x`) around a block with an edge of its own. Rows are not affected. Removing that inline padding would line the edges up, but would also move content an application puts in the empty and error slots. Cosmetic only. | consumer finding, 2026-12-27 |

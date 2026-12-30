@@ -7,6 +7,7 @@ import {
   Injector,
   input,
   signal,
+  viewChild,
   type OnInit,
 } from '@angular/core';
 import {
@@ -21,10 +22,17 @@ import {
 } from '@rn-forge/ng/data';
 import { type Meta, type StoryObj } from '@storybook/angular';
 import { RnfButton } from '../button/button.component';
+import { RnfStateBlock } from '../state/state-block.component';
+import { RnfStateHeading } from '../state/state.directives';
 import { RnfStatusBadge } from '../status-badge/status-badge.component';
 import { type RnfTone } from '../tone';
 import { RnfGridColumn } from './grid-column.directive';
-import { RnfGridCell } from './grid-templates.directive';
+import {
+  RnfGridCell,
+  RnfGridEmpty,
+  RnfGridError,
+  RnfGridLoading,
+} from './grid-templates.directive';
 import { RnfGridColumnManager } from './grid-column-manager.component';
 import { RnfGrid, type RnfGridRowClick } from './grid.component';
 
@@ -250,6 +258,87 @@ export const PageError: Story = {
   render: () => ({
     moduleMetadata: { imports: [RnfGridStateDemo] },
     template: '<rnf-grid-state-demo kind="pageError" />',
+  }),
+};
+
+@Component({
+  selector: 'rnf-grid-state-templates-demo',
+  imports: [
+    RnfGrid,
+    RnfGridColumn,
+    RnfGridEmpty,
+    RnfGridLoading,
+    RnfGridError,
+    RnfStateBlock,
+    RnfStateHeading,
+  ],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <rnf-grid [list]="list" style="height: 300px">
+        <rnf-grid-column id="id" header="ID" width="80px" />
+        <rnf-grid-column id="name" header="Name" />
+        <ng-template rnfGridEmpty>
+          <div data-testid="custom">
+            <rnf-state-block tone="neutral">
+              <h3 rnfStateHeading>Nothing here</h3>
+            </rnf-state-block>
+          </div>
+        </ng-template>
+        @if (templates() === 'all') {
+          <ng-template rnfGridLoading>
+            <div data-testid="custom">Fetching rows</div>
+          </ng-template>
+          <ng-template rnfGridError>
+            <div data-testid="custom">Something failed</div>
+          </ng-template>
+        }
+      </rnf-grid>
+    </div>
+  `,
+})
+class RnfGridStateTemplatesDemo implements OnInit {
+  readonly kind = input<'empty' | 'loading' | 'error'>('empty');
+  readonly templates = input<'all' | 'empty'>('all');
+  private readonly injector = inject(Injector);
+  protected list!: WindowedList<StateRow, number>;
+
+  ngOnInit(): void {
+    const kind = this.kind();
+    const source = stateSource((_token, observer) => {
+      if (kind === 'empty') observer.next({ items: [] });
+      else if (kind === 'error') observer.error(new Error('Unavailable'));
+      // `loading` never answers.
+    });
+    this.list = createWindowedList(source, {
+      rowId: (r) => r.id,
+      pageSize: 3,
+      injector: this.injector,
+    });
+  }
+}
+
+type StateTemplatesArgs = {
+  kind: 'empty' | 'loading' | 'error';
+  templates: 'all' | 'empty';
+};
+
+/**
+ * The three states with application templates. With `templates: 'empty'` only `rnfGridEmpty`
+ * is supplied, so the other two states show the built-in blocks.
+ */
+export const StateTemplates: StoryObj<StateTemplatesArgs> = {
+  args: { kind: 'empty', templates: 'all' },
+  argTypes: {
+    kind: { control: 'inline-radio', options: ['empty', 'loading', 'error'] },
+    templates: { control: 'inline-radio', options: ['all', 'empty'] },
+  },
+  render: (args) => ({
+    moduleMetadata: { imports: [RnfGridStateTemplatesDemo] },
+    props: args,
+    template: `<rnf-grid-state-templates-demo
+      [kind]="kind"
+      [templates]="templates" />`,
   }),
 };
 
@@ -509,6 +598,118 @@ export const RowClick: StoryObj<RowClickArgs> = {
 export const RowClickFocus: StoryObj<RowClickArgs> = {
   ...RowClick,
   args: { rowClick: 'focus' },
+};
+
+@Component({
+  selector: 'rnf-grid-focus-row-demo',
+  imports: [RnfGrid, RnfGridColumn, RnfButton],
+  template: `
+    <div
+      style="background-color:var(--rnf-surface-0);color:var(--rnf-text);padding:1rem;color-scheme:light dark">
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">
+        <label>Note <input type="text" /></label>
+        <button
+          rnfButton
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="move(-1)">
+          Previous
+        </button>
+        <button
+          rnfButton
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="move(1)">
+          Next
+        </button>
+        <button
+          rnfButton
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="goTo(80)">
+          Go to 80
+        </button>
+        <button
+          rnfButton
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="goTo(5000)">
+          Go to 5000
+        </button>
+        <button
+          rnfButton
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="close()">
+          Close
+        </button>
+        <output data-testid="log"
+          >row {{ row() }}, emitted {{ emitted() }}</output
+        >
+      </div>
+      <div style="height: 500px"></div>
+      <rnf-grid
+        [list]="list"
+        rowClick="focus"
+        (rowFocus)="onFocus($event)"
+        style="height: 400px">
+        <rnf-grid-column id="id" header="ID" align="end" width="80px" />
+        <rnf-grid-column id="customer" header="Customer" width="2fr" />
+        <rnf-grid-column id="region" header="Region" width="120px" />
+      </rnf-grid>
+    </div>
+  `,
+})
+class RnfGridFocusRowDemo {
+  private readonly grid = viewChild.required(RnfGrid);
+  private readonly injector = inject(Injector);
+  protected readonly list = createWindowedList(fromArray(signal(orders)), {
+    rowId: (row) => row.id,
+    pageSize: 100,
+    injector: this.injector,
+  });
+  private readonly current = signal<{ id: number; index: number } | null>(null);
+  protected readonly row = computed(() => {
+    const current = this.current();
+    return current ? current.index + 1 : 'none';
+  });
+  protected readonly emitted = signal(0);
+
+  protected onFocus(focused: { row: unknown; index: number } | null): void {
+    this.emitted.update((n) => n + 1);
+    this.current.set(
+      focused && { id: (focused.row as Order).id, index: focused.index },
+    );
+  }
+
+  protected move(step: -1 | 1): void {
+    const current = this.current();
+    const next = current && this.list.rows()[current.index + step];
+    if (next) this.goTo(next.id);
+  }
+
+  protected goTo(id: number): void {
+    (this.grid() as RnfGrid<Order, number>).focusRow(id);
+  }
+
+  protected close(): void {
+    const current = this.current();
+    if (!current) return;
+    (this.grid() as RnfGrid<Order, number>).focusRow(current.id, {
+      domFocus: true,
+    });
+  }
+}
+
+/**
+ * `focusRow` from outside the grid, as an editor over it would call it. "Previous", "Next" and
+ * "Go to" leave the DOM focus where it is; "Close" moves it to the row. Row 5000 is not loaded.
+ */
+export const FocusRow: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [RnfGridFocusRowDemo] },
+    template: '<rnf-grid-focus-row-demo />',
+  }),
 };
 
 @Component({
